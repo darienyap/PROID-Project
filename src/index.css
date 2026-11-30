@@ -1,0 +1,19 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root{color-scheme:dark}
+html{scroll-behavior:smooth}
+body{@apply bg-ink text-slate-100 font-sans antialiased; background-image:radial-gradient(1100px 600px at 85% -10%,rgba(139,114,217,.18),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(32,184,165,.14),transparent 60%);background-attachment:fixed}
+*:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:8px}
+@layer components{
+ .glass{@apply rounded-2xl border border-white/10 bg-white/[.045] backdrop-blur}
+ .panel{@apply rounded-2xl border border-white/10 bg-navy/80}
+ .btn{@apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition active:scale-[.97] disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px]}
+ .btn-primary{@apply btn bg-teal text-ink hover:brightness-110}
+ .btn-ghost{@apply btn border border-white/20 text-white hover:bg-white/10}
+ .btn-violet{@apply btn bg-violet text-ink hover:brightness-110}
+ .btn-coral{@apply btn bg-coral text-ink hover:brightness-110}
+ .btn-pink{@apply btn bg-pink text-ink hover:brightness-110}
+ .eyebrow{@apply text-xs font-bold uppercase tracking-[.18em]}
+ .h-display{@apply font-display font-bold tracking-tight}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.scrollbar-thin::-webkit-scrollbar{width:6px}.scrollbar-thin::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:9px}
