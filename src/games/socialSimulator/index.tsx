@@ -1,18 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ChevronRight, Check, RotateCcw, Lightbulb } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronRight, Check, RotateCcw, Lightbulb, Trophy } from 'lucide-react'
 import GameHeader from '../../components/GameHeader'
 import CompletionScreen from '../../components/CompletionScreen'
 import { useProgress } from '../../hooks/useProgress'
-import { THREADS } from '../../data/socialScenarios'
+import { THREADS, FLAG_COUNT, MY_COMMENTS, type Flag, type Msg, type Reply } from '../../data/socialScenarios'
 import Phone from './Phone'
 import Redesign from './Redesign'
-import { DEFAULTS, SETTING_HELP, PICKS, type Coach, type Pick5, type Screen, type Settings, type Status } from './types'
+import { DEFAULTS, SETTING_HELP, PICKS, ACHIEVEMENTS, MAX_POINTS, type AchId, type Coach, type CommentAct, type LeakState, type Pick5, type Screen, type Settings, type Status } from './types'
 
 const STAGES = [
   { n:1, name:'Enter the platform', task:'You are Ari, 19. Scroll the feed and like a post or two. Not everything online is a risk.' },
-  { n:2, name:'An unexpected message', task:'A message request just arrived. Open it, then restrict, block, report or return to the feed. Try the ⋯ menu.' },
-  { n:3, name:'Investigate the profile', task:'Open the account\'s profile (tap its name in the chat, or use the button below). Tap at least three details.' },
-  { n:4, name:'The Privacy Lab', task:'Open Me › Settings and change at least three settings. Then check Messages, Alerts and Me to see what changed.' },
+  { n:2, name:'An unexpected message', task:'A message request just arrived. Open it, try "Spot the red flags", then restrict, block, report or return to the feed. You can also try replying.' },
+  { n:3, name:'Investigate the profile', task:'Open the account\'s profile (tap its name in the chat, or use the button below). Tap at least three details. Then check the feed: something new is trending.' },
+  { n:4, name:'The Privacy Lab', task:'Open Me › Settings and change at least three settings. Then check Messages, Alerts and Me (tap the comments on your post) to see what changed.' },
   { n:5, name:'The second account', task:'A new account is trying again. See what your settings and past choices did, then read why this happens.' },
   { n:6, name:'Redesign the platform', task:'Become the platform designer.' },
 ]
@@ -36,6 +36,27 @@ export default function SocialSimulator() {
   const [picks, setPicks] = useState<Set<Pick5>>(new Set())
   const [done, setDone] = useState(false)
   const [blockedFirst, setBlockedFirst] = useState(false)
+  // interactive extras
+  const [sent, setSent] = useState<Record<string, Msg[]>>({})
+  const [typing, setTyping] = useState<string | null>(null)
+  const [replied, setReplied] = useState<Set<string>>(new Set())
+  const [seen, setSeen] = useState<Set<string>>(new Set())
+  const [flags, setFlags] = useState<Set<string>>(new Set())
+  const [comments, setComments] = useState<Record<string, CommentAct>>({})
+  const [leak, setLeak] = useState<LeakState>({ reported: false, checked: false })
+  const [ach, setAch] = useState<Set<AchId>>(new Set())
+  const [toast, setToast] = useState<AchId | null>(null)
+  const achRef = useRef<Set<AchId>>(new Set())
+  const [wide] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 1024px)').matches)
+  const timers = useRef<number[]>([])
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  const award = useCallback((id: AchId) => {
+    if (achRef.current.has(id)) return
+    achRef.current = new Set(achRef.current).add(id)
+    setAch(achRef.current); setToast(id)
+  }, [])
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2600); return () => clearTimeout(t) }, [toast])
+  const points = ACHIEVEMENTS.filter(a => ach.has(a.id)).reduce((s, a) => s + a.pts, 0)
 
   const arrived = useMemo(() => {
     const s = new Set<string>(['t2'])
@@ -96,19 +117,75 @@ export default function SocialSimulator() {
     setCoach({ title:'Report sent (simulated)', body:`You reported this as "${reason}". Nothing is really sent in this prototype. On a real platform, reports are reviewed against its rules.`, limit:'No outcome is guaranteed. Platforms differ in how fast and how fully they act, which is why Safety Guard explains next steps.' })
   }, [])
   const like = (id: string) => setLiked(l => { const n = new Set(l); if (n.has(id)) n.delete(id); else n.add(id); return n })
-  const reveal = (id: string) => setRevealed(r => new Set(r).add(id))
+  const reveal = (id: string) => {
+    setRevealed(r => new Set(r).add(id))
+    if (id === 'p5') setCoach({ title:'You chose to view it', body:'Content warnings give you the choice. Reading other people\'s experiences can help you spot harm and know you\'re not alone, but it\'s fine to scroll past if today isn\'t the day.', limit:'Not every platform uses warnings, and creators decide whether to add them.' })
+  }
   const inspect = (tid: string, did: string) => setInspected(i => new Set(i).add(`${tid}:${did}`))
+
+  const reply = useCallback((tid: string, r: Reply) => {
+    setReplied(s => new Set(s).add(tid))
+    setSent(m => ({ ...m, [tid]: [...(m[tid] ?? []), { from: 'me', text: r.text }] }))
+    setCoach({ title: r.title, body: r.body, limit: r.limit })
+    if (r.kind === 'good') award('firmno')
+    if (r.them) {
+      setTyping(tid)
+      timers.current.push(window.setTimeout(() => { setTyping(null); setSent(m => ({ ...m, [tid]: [...(m[tid] ?? []), { from: 'them', text: r.them! }] })) }, 1600))
+    }
+  }, [award])
+  const paused = useCallback(() => {
+    award('pause')
+    setCoach({ title:'You paused', body:'Noticing pressure and stopping is a real skill. Someone who keeps pushing after a no is showing you exactly why not to send.', limit:'If someone threatens to share an image of you, it is not your fault. Keep evidence, tell someone you trust, and see Safety Guard for reporting options.' })
+  }, [award])
+  const markSeen = useCallback((tid: string) => setSeen(s => s.has(tid) ? s : new Set(s).add(tid)), [])
+  const findFlag = useCallback((f: Flag) => setFlags(s => new Set(s).add(f.id)), [])
+  const moderate = useCallback((cid: string, a: CommentAct | 'undo') => {
+    setComments(m => { const n = { ...m }; if (a === 'undo') delete n[cid]; else n[cid] = a; return n })
+    const creepy = MY_COMMENTS.find(c => c.id === cid)?.creepy
+    if (a === 'hidden') setCoach(creepy ? { title:'Comment hidden', body:'It\'s your post, so you decide what stays on it. Hiding removes it from view and the commenter usually isn\'t told.', limit:'Hiding doesn\'t stop them commenting elsewhere. Reporting tells the platform about the behaviour.' } : { title:'Comment hidden', body:'That one looked friendly, but it\'s your post: you can hide anything you like.' })
+    if (a === 'reported') setCoach({ title:'Comment reported (simulated)', body: creepy ? 'Sexual comments from strangers break most platforms\' rules. Reporting helps them spot accounts doing this to many people.' : 'You can report anything that feels wrong. This one looked harmless, though.', limit:'Outcomes are not guaranteed.' })
+    if (creepy && a !== 'undo') award('cleaner')
+  }, [award])
+  const leakAct = useCallback((a: 'share' | 'laugh' | 'report' | 'check') => {
+    if (a === 'share') setCoach({ title:'Stopped before sharing', body:'Sharing it, even to call it out or ask who it is, puts the image in front of more people. In Singapore, distributing an intimate image without consent can be a criminal offence.', limit:'The simulator won\'t let you share it. In real life, nothing stops you except your choice.' })
+    if (a === 'laugh') setCoach({ title:'Reactions boost posts', body:'A laugh react tells the algorithm this post is engaging, so more people see it. It also tells Rina that people found it funny.', limit:'Not reacting is a small step. Reporting and checking on Rina are bigger ones.' })
+    if (a === 'report') { setLeak(l => ({ ...l, reported: true })); setCoach({ title:'Reported (simulated)', body:'"Intimate image shared without consent" is a priority category on most platforms. In Singapore, the Online Safety Commission can also act on intimate image abuse.', limit:'Copies may already exist in chats. Reporting helps, but it cannot pull back every copy.' }) }
+    if (a === 'check') { setLeak(l => ({ ...l, checked: true })); setCoach({ title:'You checked on Rina', body:'A private, no-pressure message tells Rina she isn\'t alone, without asking her to explain anything.', limit:'Don\'t forward the post to her, and let her decide what happens next.' }) }
+  }, [])
+
+  // achievements derived from state
+  const t1Found = THREADS[0].msgs.flatMap(m => m.flags ?? []).filter(f => flags.has(f.id)).length
+  const t3Found = (THREADS.find(t => t.id === 't3')?.msgs ?? []).flatMap(m => m.flags ?? []).filter(f => flags.has(f.id)).length
+  const fortress = settings.profilePrivate && settings.msgReq !== 'everyone' && settings.comment !== 'everyone' && settings.tag !== 'everyone' && settings.sensitive && settings.restrictUnknown
+  useEffect(() => {
+    if (liked.size >= 1) award('like')
+    if (t1Found >= FLAG_COUNT.t1) award('spot1')
+    if (t3Found >= FLAG_COUNT.t3) award('spot2')
+    if ([...inspected].filter(x => x.startsWith('t1:')).length >= 5) award('detective')
+    if (changed.size >= 3) award('lab')
+    if (fortress) award('fortress')
+    if (Object.values(status).some(s => s === 'blocked' || s === 'restricted')) award('boundary')
+    if (Object.values(status).some(s => s === 'reported')) award('report')
+    if (leak.reported && leak.checked) award('upstander')
+  }, [liked, t1Found, t3Found, inspected, changed, fortress, status, leak, award])
 
   const goStage = (n: number) => { setStage(n); if (n > max) setMax(n); setCoach(INTRO); setScreen('feed') }
   const next = () => { if (stage < 6) { goStage(stage + 1) } }
   const toggle = (id: Pick5) => setPicks(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else if (n.size < 3) n.add(id); return n })
   const finish = () => { patch(s => ({ ...s, optional: { ...s.optional, redesign: s.optional.redesign + 1 } })); complete('boundaries'); setDone(true) }
-  const restart = () => { setStage(1); setMax(1); setScreen('feed'); setSettings(DEFAULTS); setStatusMap({}); setLiked(new Set()); setRevealed(new Set()); setInspected(new Set()); setChanged(new Set()); setLastSetting(null); setBanner(false); setCoach(INTRO); setWhy5(false); setPicks(new Set()); setDone(false); setBlockedFirst(false) }
+  const restart = () => { setStage(1); setMax(1); setScreen('feed'); setSettings(DEFAULTS); setStatusMap({}); setLiked(new Set()); setRevealed(new Set()); setInspected(new Set()); setChanged(new Set()); setLastSetting(null); setBanner(false); setCoach(INTRO); setWhy5(false); setPicks(new Set()); setDone(false); setBlockedFirst(false)
+    timers.current.forEach(clearTimeout); timers.current = []
+    setSent({}); setTyping(null); setReplied(new Set()); setSeen(new Set()); setFlags(new Set()); setComments({}); setLeak({ reported: false, checked: false })
+    achRef.current = new Set(); setAch(new Set()); setToast(null) }
 
   if (done) return (
     <div><GameHeader id="boundaries" title="SOCIAL SIMULATOR COMPLETE" tagline="Experience a fictional platform from the inside." />
       <div className="px-4 py-8"><CompletionScreen id="boundaries" title="SOCIAL SIMULATOR COMPLETE" unlocked="BOUNDARY BUILDER" onReplay={restart} replayLabel="Replay the simulator"
-        extra={<div className="rounded-xl bg-white/5 p-4 text-sm"><p className="eyebrow text-teal">Your redesign</p><ul className="mt-2 space-y-1">{PICKS.filter(x => picks.has(x.id)).map(x => <li key={x.id} className="flex gap-2"><Check aria-hidden size={16} className="mt-0.5 shrink-0 text-teal" />{x.label}</li>)}</ul>
+        extra={<div className="rounded-xl bg-white/5 p-4 text-sm">
+          <p className="eyebrow text-teal">Shield points</p><p className="h-display text-3xl">{points} <span className="text-base text-slate-400">/ {MAX_POINTS}</span></p>
+          <div className="mt-2 flex flex-wrap gap-1.5">{ACHIEVEMENTS.map(a => <span key={a.id} title={a.hint} className={`rounded-full px-2.5 py-1 text-xs font-bold ${ach.has(a.id) ? 'bg-teal/20 text-teal' : 'bg-white/5 text-slate-500'}`}>{ach.has(a.id) ? a.emoji : '🔒'} {a.label}</span>)}</div>
+          {ach.size < ACHIEVEMENTS.length && <p className="mt-2 text-xs text-slate-400">Replay to find the {ACHIEVEMENTS.length - ach.size} you missed. Hover a locked one for a hint.</p>}
+          <p className="eyebrow mt-4 text-teal">Your redesign</p><ul className="mt-2 space-y-1">{PICKS.filter(x => picks.has(x.id)).map(x => <li key={x.id} className="flex gap-2"><Check aria-hidden size={16} className="mt-0.5 shrink-0 text-teal" />{x.label}</li>)}</ul>
           <p className="mt-3 text-slate-300">Settings changed: {changed.size}. You learned that controls help manage unwanted contact, and that safer design should not depend on each person finding and using them.</p></div>} /></div></div>)
 
   const cur = STAGES[stage - 1]
@@ -125,13 +202,22 @@ export default function SocialSimulator() {
                 className={`flex w-full items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition disabled:opacity-40 ${on ? 'border-teal bg-teal/15' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}>
                 <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] ${s.n < max || (s.n === max && cond[s.n - 1] && s.n < 6) ? 'bg-teal text-ink' : 'bg-white/15'}`}>{s.n < max ? <Check aria-hidden size={13} /> : s.n}</span><span className="whitespace-nowrap lg:whitespace-normal">{s.name}</span></button></li> })}
           </ol>
+          <details className="glass group p-3" open={wide}>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-xs font-extrabold tracking-widest text-amber-300"><Trophy aria-hidden size={14} /> SHIELD POINTS</span><span className="font-display text-lg font-bold" aria-live="polite">{points}<span className="text-xs text-slate-400">/{MAX_POINTS}</span></span></summary>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-amber-300 transition-all duration-700" style={{ width: `${(points / MAX_POINTS) * 100}%` }} /></div>
+            <p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Side quests · {ach.size}/{ACHIEVEMENTS.length}</p>
+            <ul className="mt-1 space-y-1">{ACHIEVEMENTS.map(a => { const got = ach.has(a.id)
+              return <li key={a.id} className={`flex items-start gap-2 rounded-lg px-2 py-1 text-[11px] ${got ? 'bg-teal/10' : ''}`}><span aria-hidden>{got ? a.emoji : '◻️'}</span><span><b className={got ? 'text-teal' : 'text-slate-200'}>{a.label}</b> <span className="text-slate-400">+{a.pts}</span>{!got && <span className="block text-slate-400">{a.hint}</span>}</span></li> })}</ul>
+          </details>
           <button className="hidden items-center gap-1 text-xs text-slate-400 underline lg:inline-flex" onClick={restart}><RotateCcw aria-hidden size={12} /> Restart simulator</button>
         </aside>
         <div>
           {stage < 6 ? (
             <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
               <Phone screen={screen} go={go} settings={settings} setSetting={setSetting} status={status} setStatus={setStatus} arrived={arrived} liked={liked} like={id => { like(id); setCoach({ title:'Looks harmless', body:'Most posts and people are completely fine. The goal is not to fear everything. It is to notice what is not.' }) }}
-                banner={banner} dismissBanner={() => setBanner(false)} openBanner={() => { setBanner(false); go('thread:t1') }} report={report} inspected={inspected} inspect={inspect} revealed={revealed} reveal={reveal} lastSetting={lastSetting} />
+                banner={banner} dismissBanner={() => setBanner(false)} openBanner={() => { setBanner(false); go('thread:t1') }} report={report} inspected={inspected} inspect={inspect} revealed={revealed} reveal={reveal} lastSetting={lastSetting}
+                sent={sent} typing={typing} replied={replied} reply={reply} paused={paused} seen={seen} markSeen={markSeen} flags={flags} findFlag={findFlag}
+                comments={comments} moderate={moderate} leakVisible={max >= 3} leak={leak} leakAct={leakAct} />
               <div className="space-y-4">
                 <div className="glass p-4" style={{ borderColor: '#20B8A5aa' }}>
                   <p className="eyebrow text-teal">Stage {cur.n} · {cur.name}</p>
@@ -169,6 +255,9 @@ export default function SocialSimulator() {
         </div>
       </div>
       {p.done.boundaries && <p className="mx-auto mt-4 max-w-6xl px-4 text-xs text-slate-400">You've completed this before. Replaying won't award more XP, but it's good practice.</p>}
+      {toast && (() => { const a = ACHIEVEMENTS.find(x => x.id === toast)!
+        return <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4"><div key={toast} role="status" className="flex animate-pop items-center gap-3 rounded-2xl border border-amber-300/60 bg-navy px-4 py-3 shadow-2xl shadow-black/50">
+          <span className="text-2xl" aria-hidden>{a.emoji}</span><span><span className="block text-[10px] font-extrabold tracking-widest text-amber-300">SIDE QUEST COMPLETE</span><span className="font-bold">{a.label}</span> <span className="text-amber-300">+{a.pts}</span></span></div></div> })()}
     </div>
   )
 }

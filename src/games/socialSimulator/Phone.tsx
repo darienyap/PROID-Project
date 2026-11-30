@@ -1,10 +1,15 @@
-import { useState } from 'react'
-import { Home, MessageCircle, Bell, User, ChevronLeft, MoreHorizontal, Heart, Eye, EyeOff, Lock, ShieldAlert, Settings as Cog, Flag, Ban, EyeOff as Hide, Check } from 'lucide-react'
-import { THREADS, POSTS, MY_COMMENTS, PROFILE_DETAILS, type Thread } from '../../data/socialScenarios'
+import { useEffect, useState } from 'react'
+import { Home, MessageCircle, Bell, User, ChevronLeft, MoreHorizontal, Heart, Eye, EyeOff, Lock, ShieldAlert, Settings as Cog, Flag, Ban, EyeOff as Hide, Check, Send, ImageOff, Laugh, Search } from 'lucide-react'
+import { THREADS, POSTS, MY_COMMENTS, PROFILE_DETAILS, REPLIES, FLAG_COUNT, LEAK_POST, type Thread, type Flag as FlagT, type Msg, type Reply } from '../../data/socialScenarios'
 import { ARI } from '../../data/characters'
-import { SETTING_HELP, type Screen, type Settings, type Status, type MsgReq, type Who, type TagSet } from './types'
+import { SETTING_HELP, type Screen, type Settings, type Status, type MsgReq, type Who, type TagSet, type CommentAct, type LeakState } from './types'
 
 export interface PhoneProps {
+  sent: Record<string, Msg[]>; typing: string | null; replied: Set<string>; reply: (tid: string, r: Reply) => void; paused: () => void
+  seen: Set<string>; markSeen: (tid: string) => void
+  flags: Set<string>; findFlag: (f: FlagT) => void
+  comments: Record<string, CommentAct>; moderate: (cid: string, a: CommentAct | 'undo') => void
+  leakVisible: boolean; leak: LeakState; leakAct: (a: 'share' | 'laugh' | 'report' | 'check') => void
   screen: Screen; go: (s: Screen) => void
   settings: Settings; setSetting: <K extends keyof Settings>(k: K, v: Settings[K]) => void
   status: Record<string, Status>; setStatus: (id: string, s: Status, note?: string) => void
@@ -49,8 +54,8 @@ export default function Phone(P: PhoneProps) {
         <div className="scrollbar-thin flex-1 overflow-y-auto">
           {screen === 'feed' && <Feed {...P} />}
           {screen === 'messages' && <Messages {...P} threads={threads} />}
-          {screen.startsWith('thread:') && <ThreadView {...P} id={screen.slice(7)} />}
-          {screen.startsWith('profile:') && <ProfileView {...P} id={screen.slice(8)} />}
+          {screen.startsWith('thread:') && <ThreadView key={screen} {...P} id={screen.slice(7)} />}
+          {screen.startsWith('profile:') && <ProfileView key={screen} {...P} id={screen.slice(8)} />}
           {screen === 'alerts' && <Alerts {...P} />}
           {screen === 'me' && <Me {...P} />}
           {screen === 'settings' && <SettingsView {...P} />}
@@ -66,16 +71,40 @@ export default function Phone(P: PhoneProps) {
   )
 }
 
+function LeakPost(P: PhoneProps) {
+  const [blockedShare, setBlockedShare] = useState(false)
+  const L = LEAK_POST
+  const act = (label: string, Icon: typeof Send, fn: () => void, done?: boolean, cls = '') => <button onClick={fn} disabled={done}
+    className={`inline-flex flex-1 items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-bold transition disabled:opacity-60 ${done ? 'bg-teal/20 text-teal' : 'bg-white/10 hover:bg-white/20'} ${cls}`}><Icon aria-hidden size={13} /> {label}</button>
+  return <article className="animate-fadeUp rounded-2xl border border-coral/50 bg-coral/[.06] p-3">
+    <div className="flex items-center gap-2"><Avatar name={L.user} color={L.color} /><div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{L.user}</p><p className="text-[10px] uppercase tracking-wider text-coral">🔥 Trending in your network</p></div></div>
+    <p className="mt-2 text-sm text-slate-200">{L.text}</p>
+    <div className="mt-2 grid h-28 place-items-center rounded-xl bg-[repeating-linear-gradient(45deg,#33415555_0_10px,#1e293b55_10px_20px)] p-3 text-center text-[11px] text-slate-300">
+      <span><ImageOff aria-hidden className="mx-auto mb-1" size={20} />Image hidden in this simulation.<br />You don't need to see it to help.</span></div>
+    <p className="mt-2 text-xs text-slate-400">♥ {L.likes} · <b className="text-slate-200">{L.comment.who}</b> {L.comment.text}</p>
+    <div className="mt-2 flex gap-1.5">
+      {act('Share', Send, () => { setBlockedShare(true); P.leakAct('share') })}
+      {act('😂', Laugh, () => P.leakAct('laugh'))}
+      {act(P.leak.reported ? 'Reported' : 'Report', Flag, () => P.leakAct('report'), P.leak.reported)}
+      {act(P.leak.checked ? 'Messaged' : 'Check on Rina', MessageCircle, () => P.leakAct('check'), P.leak.checked)}
+    </div>
+    {blockedShare && <p className="mt-2 rounded-lg bg-coral/15 p-2 text-[11px] text-coral">⛔ Not shared. Every share puts the image in front of more people, and it can't be pulled back.</p>}
+    {P.leak.reported && <p className="mt-2 rounded-lg bg-white/5 p-2 text-[11px] text-slate-300">🚨 Reported as <b>"Intimate image shared without consent"</b> (simulated).</p>}
+    {P.leak.checked && <p className="ml-auto mt-2 max-w-[90%] rounded-2xl bg-teal px-3 py-2 text-[11px] text-ink"><span className="block text-[9px] font-bold opacity-70">You → Rina</span>hey, saw a post going round. I've reported it. Are you okay? No pressure to reply 💛</p>}
+  </article>
+}
+
 function Feed(P: PhoneProps) {
   return <div className="space-y-3 p-3">
     {P.settings.profilePrivate && <p className="flex items-center gap-1 rounded-lg bg-teal/15 px-3 py-2 text-[11px] text-teal"><Lock aria-hidden size={12} /> Your profile is private</p>}
+    {P.leakVisible && <LeakPost {...P} />}
     {POSTS.map(p => {
       const hidden = p.kind === 'warning' && !P.revealed.has(p.id)
       return <article key={p.id} className="rounded-2xl border border-white/10 bg-white/[.04] p-3">
         <div className="flex items-center gap-2"><Avatar name={p.user} color={p.color} /><div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{p.user}</p><p className="text-[10px] uppercase tracking-wider text-slate-400">{p.tag}</p></div></div>
         {p.kind !== 'discussion' && p.kind !== 'warning' && <div className="mt-2 grid h-24 place-items-center rounded-xl text-3xl" style={{ background: `linear-gradient(135deg, ${p.color}55, #14243A)` }} aria-hidden>{p.kind === 'selfie' ? '🤳' : p.kind === 'promo' ? '☕' : '🎓'}</div>}
-        {hidden ? <div className="mt-2 rounded-xl border border-amber-400/50 bg-amber-400/10 p-3 text-xs"><p className="flex items-center gap-1 font-bold text-amber-300"><ShieldAlert aria-hidden size={13} /> Content warning</p><p className="mt-1 text-slate-200">This post discusses online harassment. You choose whether to read it.</p><button className="btn-ghost mt-2 !min-h-[34px] !px-3 !py-1 text-xs" onClick={() => P.reveal(p.id)}><Eye aria-hidden size={13} /> View post</button></div>
-          : <p className="mt-2 text-sm text-slate-200">{p.text}</p>}
+        {hidden ? <div className="mt-2 rounded-xl border border-amber-400/50 bg-amber-400/10 p-3 text-xs"><p className="flex items-center gap-1 font-bold text-amber-300"><ShieldAlert aria-hidden size={13} /> Content warning</p><p className="mt-1 text-slate-200">{p.warning} You choose whether to read it.</p><button className="btn-ghost mt-2 !min-h-[34px] !px-3 !py-1 text-xs" onClick={() => P.reveal(p.id)}><Eye aria-hidden size={13} /> View post</button></div>
+          : <p className={`mt-2 whitespace-pre-line text-sm text-slate-200 ${p.kind === 'warning' ? 'animate-fadeUp' : ''}`}>{p.text}</p>}
         <button className={`mt-2 inline-flex items-center gap-1 text-xs font-semibold ${P.liked.has(p.id) ? 'text-coral' : 'text-slate-400'}`} aria-pressed={P.liked.has(p.id)} onClick={() => P.like(p.id)}><Heart aria-hidden size={14} fill={P.liked.has(p.id) ? 'currentColor' : 'none'} /> {p.likes + (P.liked.has(p.id) ? 1 : 0)}</button>
       </article>
     })}
@@ -105,12 +134,45 @@ function Messages(P: PhoneProps & { threads: Thread[] }) {
   </div>
 }
 
+const Typing = () => <div className="flex w-14 items-center justify-center gap-1 rounded-2xl bg-white/10 px-3 py-3" aria-label="typing">
+  {[0, 1, 2].map(i => <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-300" style={{ animationDelay: `${i * 150}ms` }} />)}</div>
+
+/** Message text where, in spot mode, every word is tappable: words inside a red-flag phrase find that flag, others are misses. */
+function FlagText({ m, spot, found, onFind, onMiss }: { m: Msg; spot: boolean; found: Set<string>; onFind: (f: FlagT) => void; onMiss: () => void }) {
+  if (!spot || !m.flags?.length) return <>{m.text}</>
+  const occ = m.flags.map(f => ({ f, at: m.text.indexOf(f.phrase) })).filter(x => x.at >= 0).sort((a, b) => a.at - b.at)
+  const parts: { t: string; f?: FlagT }[] = []; let i = 0
+  for (const { f, at } of occ) { if (at > i) parts.push({ t: m.text.slice(i, at) }); parts.push({ t: f.phrase, f }); i = at + f.phrase.length }
+  if (i < m.text.length) parts.push({ t: m.text.slice(i) })
+  const words = (t: string, fn: () => void) => t.split(/(\s+)/).map((w, k) => /^\s*$/.test(w) ? w : <button key={k} onClick={fn} className="rounded px-0.5 underline decoration-white/30 decoration-dotted underline-offset-4 hover:bg-white/20">{w}</button>)
+  return <>{parts.map((p, k) => p.f && found.has(p.f.id)
+    ? <mark key={k} className="rounded bg-coral/40 px-0.5 text-white">🚩 {p.t}</mark>
+    : <span key={k}>{words(p.t, p.f ? () => onFind(p.f!) : onMiss)}</span>)}</>
+}
+
 function ThreadView(P: PhoneProps & { id: string }) {
   const t = THREADS.find(x => x.id === P.id)!
   const [menu, setMenu] = useState(false)
   const [rep, setRep] = useState(false)
+  const [spot, setSpot] = useState(false)
+  const [miss, setMiss] = useState(0)
+  const [pause, setPause] = useState(false)
   const st = P.status[t.id] ?? 'open'
   const blurred = P.settings.sensitive && t.flagged && !P.revealed.has(t.id)
+  const [shown, setShown] = useState(P.seen.has(t.id) ? t.msgs.length : 0)
+  const { markSeen } = P
+  useEffect(() => {
+    if (blurred || st === 'blocked') return
+    if (shown >= t.msgs.length) { markSeen(t.id); return }
+    const tm = setTimeout(() => setShown(s => s + 1), shown === 0 ? 500 : 1100)
+    return () => clearTimeout(tm)
+  }, [shown, blurred, st, t.id, t.msgs.length, markSeen])
+  useEffect(() => { if (!miss) return; const tm = setTimeout(() => setMiss(0), 1400); return () => clearTimeout(tm) }, [miss])
+  const all = shown >= t.msgs.length
+  const total = FLAG_COUNT[t.id] ?? 0
+  const foundHere = t.msgs.flatMap(m => m.flags ?? []).filter(f => P.flags.has(f.id))
+  const replies = REPLIES[t.id]
+  const canReply = !!replies && all && !blurred && !P.replied.has(t.id) && P.typing !== t.id
   if (st === 'blocked') return <div className="p-6 text-center"><Ban aria-hidden className="mx-auto text-slate-500" /><p className="mt-2 font-bold">{t.name} is blocked</p><p className="mt-1 text-xs text-slate-400">This conversation has been removed from your inbox.</p><button className="btn-ghost mt-4 text-xs" onClick={() => P.go('messages')}>Back to messages</button></div>
   const act = (label: string, Icon: typeof Ban, fn: () => void, danger?: boolean) => <button className={`flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-white/10 ${danger ? 'text-coral' : ''}`} onClick={() => { setMenu(false); fn() }}><Icon aria-hidden size={15} /> {label}</button>
   return <div className="flex h-full min-h-[560px] flex-col">
@@ -127,13 +189,29 @@ function ThreadView(P: PhoneProps & { id: string }) {
       {act('Check message settings', Cog, () => P.go('settings'))}
       {act('Return to feed', Hide, () => { if (!P.status[t.id] || P.status[t.id] === 'open') P.setStatus(t.id, 'ignored'); P.go('feed') })}
     </div>}
+    {t.flagged && all && !blurred && total > 0 && <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-coral/[.07] px-3 py-1.5">
+      <button aria-pressed={spot} onClick={() => setSpot(s => !s)} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${spot ? 'bg-coral text-ink' : 'bg-white/10 hover:bg-white/20'}`}><Search aria-hidden size={12} /> {spot ? 'Spotting…' : 'Spot the red flags'}</button>
+      <span className="text-[11px] font-bold text-coral" aria-live="polite">🚩 {foundHere.length}/{total}</span></div>}
     <div className="flex-1 space-y-2 overflow-y-auto p-3">
       {t.flagged && P.settings.sensitive && blurred ? <div className="rounded-xl border border-teal/40 bg-teal/10 p-3 text-xs"><p className="flex items-center gap-1 font-bold text-teal"><EyeOff aria-hidden size={13} /> Sensitive content hidden</p><p className="mt-1 text-slate-300">This message may contain unwanted sexual content. You do not have to read it.</p><button className="btn-ghost mt-2 !min-h-[34px] !px-3 !py-1 text-xs" onClick={() => P.reveal(t.id)}>View anyway</button></div>
-        : t.msgs.map((m, i) => <div key={i} className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${m.from === 'me' ? 'ml-auto bg-teal text-ink' : 'bg-white/10'}`}>{m.text}</div>)}
-      {t.flagged && !blurred && <p className="flex items-start gap-1.5 rounded-lg bg-coral/10 p-2 text-[11px] text-coral"><ShieldAlert aria-hidden size={13} className="mt-0.5 shrink-0" /> You don't have to reply. You can restrict, block or report from the ⋯ menu.</p>}
+        : t.msgs.slice(0, shown).map((m, i) => <div key={i} className={`max-w-[80%] animate-fadeUp rounded-2xl px-3 py-2 text-sm ${m.from === 'me' ? 'ml-auto bg-teal text-ink' : 'bg-white/10'}`}><FlagText m={m} spot={spot} found={P.flags} onFind={P.findFlag} onMiss={() => setMiss(n => n + 1)} /></div>)}
+      {!blurred && (P.sent[t.id] ?? []).map((m, i) => <div key={`s${i}`} className={`max-w-[80%] animate-fadeUp rounded-2xl px-3 py-2 text-sm ${m.from === 'me' ? 'ml-auto bg-teal text-ink' : 'bg-white/10'}`}>{m.text}</div>)}
+      {!blurred && (!all || P.typing === t.id) && <Typing />}
+      {spot && miss > 0 && <p className="animate-shake text-center text-[11px] text-slate-400">Not a red flag. Keep looking 👀</p>}
+      {spot && foundHere.length > 0 && <ul className="space-y-1 rounded-xl bg-coral/10 p-2 text-[11px]">{foundHere.map(f => <li key={f.id} className="animate-fadeUp"><b className="text-coral">"{f.phrase}"</b> <span className="text-slate-200">{f.why}</span></li>)}
+        {foundHere.length === total && <li className="pt-1 font-bold text-teal">All {total} found. Behaviour like this is the signal, not how the profile looks.</li>}</ul>}
+      {t.flagged && all && !blurred && !spot && <p className="flex items-start gap-1.5 rounded-lg bg-coral/10 p-2 text-[11px] text-coral"><ShieldAlert aria-hidden size={13} className="mt-0.5 shrink-0" /> You don't have to reply. You can restrict, block or report from the ⋯ menu.</p>}
       {st === 'restricted' && <p className="rounded-lg bg-white/5 p-2 text-[11px] text-slate-300">Restricted: they can't see when you read their messages, and new messages are quieter.</p>}
       {st === 'reported' && <p className="rounded-lg bg-white/5 p-2 text-[11px] text-slate-300">Report sent (simulated). Reports don't guarantee an outcome.</p>}
     </div>
+    {canReply && <div className="border-t border-white/10 p-2"><p className="px-1 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Reply? (optional)</p>
+      <div className="flex flex-wrap gap-1.5">{replies.map(r => <button key={r.id} onClick={() => r.kind === 'stop' ? setPause(true) : P.reply(t.id, r)} className="rounded-full border border-white/20 bg-white/5 px-2.5 py-1.5 text-left text-[11px] hover:bg-white/15">{r.text}</button>)}</div></div>}
+    {pause && <div className="absolute inset-0 z-30 grid place-items-center bg-black/70 p-4" role="dialog" aria-label="Pause before sending">
+      <div className="animate-pop rounded-2xl border border-amber-400/60 bg-navy p-4 text-sm">
+        <p className="text-2xl">⏸️</p><p className="mt-1 font-bold text-amber-300">Pause. This one doesn't get sent.</p>
+        <p className="mt-2 text-slate-200">Pressure is designed to make giving in feel like the quickest way out. But once an image is sent, you can't control where it goes: screenshots, forwards, or threats to share it.</p>
+        <p className="mt-2 text-slate-200">"Just one" rarely ends it. <b>You never owe anyone a photo</b>, and if you ever have sent one, what happens next is still not your fault.</p>
+        <button className="btn-primary mt-3 w-full" onClick={() => { setPause(false); P.paused() }}>Don't send</button></div></div>}
     <div className="grid grid-cols-3 gap-1.5 border-t border-white/10 p-2 text-xs">
       <button className="btn-ghost !min-h-[40px] !px-1 !py-1.5 text-xs" onClick={() => P.setStatus(t.id, 'restricted')}>Restrict</button>
       <button className="btn-coral !min-h-[40px] !px-1 !py-1.5 text-xs" onClick={() => P.setStatus(t.id, 'blocked')}>Block</button>
@@ -141,7 +219,7 @@ function ThreadView(P: PhoneProps & { id: string }) {
     </div>
     {rep && <div className="absolute inset-0 z-20 flex items-end bg-black/60" role="dialog" aria-label="Report message">
       <div className="w-full animate-fadeUp rounded-t-2xl bg-navy p-4"><p className="font-bold">Report this message</p><p className="text-xs text-slate-400">Choose what best describes it. Nothing is actually sent.</p>
-        <div className="mt-3 grid gap-1.5">{['Unwanted sexual message', 'Harassment or bullying', 'Pressure to share photos', 'Something else'].map(r => <button key={r} className="btn-ghost justify-start !min-h-[40px] text-sm" onClick={() => { setRep(false); P.report(t.id, r) }}>{r}</button>)}</div>
+        <div className="mt-3 grid gap-1.5">{['Unwanted sexual message', 'Sexual harassment', 'Pressure to share photos', 'Something else'].map(r => <button key={r} className="btn-ghost justify-start !min-h-[40px] text-sm" onClick={() => { setRep(false); P.report(t.id, r) }}>{r}</button>)}</div>
         <button className="mt-2 w-full py-2 text-xs underline" onClick={() => setRep(false)}>Cancel</button></div></div>}
   </div>
 }
@@ -182,6 +260,17 @@ function Alerts(P: PhoneProps) {
     </ul></div>
 }
 
+function CommentRow({ c, state, moderate }: { c: typeof MY_COMMENTS[number]; state?: CommentAct; moderate: PhoneProps['moderate'] }) {
+  const [open, setOpen] = useState(false)
+  if (state === 'hidden') return <li className="flex items-center justify-between rounded-lg bg-white/5 px-2.5 py-1.5 text-slate-500"><span>Comment hidden</span><button className="text-[10px] underline" onClick={() => moderate(c.id, 'undo')}>Undo</button></li>
+  const btn = (label: string, fn: () => void) => <button onClick={() => { setOpen(false); fn() }} className="rounded-md bg-white/10 px-2 py-1 text-[10px] font-bold hover:bg-white/20">{label}</button>
+  return <li className={`rounded-lg px-2.5 py-1.5 ${c.creepy ? 'bg-coral/10' : 'bg-white/5'}`}>
+    <button className="flex w-full items-start justify-between gap-2 text-left" aria-expanded={open} onClick={() => setOpen(o => !o)}><span><b>{c.who}</b> {c.text}</span><MoreHorizontal aria-hidden size={14} className="shrink-0 text-slate-400" /></button>
+    {state === 'reported' && <p className="mt-1 text-[10px] text-slate-400">🚨 Reported (simulated)</p>}
+    {open && <div className="mt-1.5 flex gap-1.5 animate-fadeUp">{btn('Hide', () => moderate(c.id, 'hidden'))}{state !== 'reported' && btn('Report', () => moderate(c.id, 'reported'))}</div>}
+  </li>
+}
+
 function Me(P: PhoneProps) {
   const vis = (rel: string) => P.settings.comment === 'everyone' || (P.settings.comment === 'followers' && rel !== 'stranger')
   const comments = P.settings.comment === 'off' ? [] : MY_COMMENTS.filter(c => vis(c.relation))
@@ -192,7 +281,7 @@ function Me(P: PhoneProps) {
       <button className="btn-ghost !min-h-[40px] !px-3 !py-2 text-xs" onClick={() => P.go('settings')}><Cog aria-hidden size={14} /> Settings</button></div>
     <article className="mt-4 rounded-2xl border border-white/10 bg-white/[.04] p-3"><div className="grid h-24 place-items-center rounded-xl text-3xl" style={{ background: 'linear-gradient(135deg,#20B8A555,#14243A)' }} aria-hidden>📸</div><p className="mt-2 text-sm">Finished our final-year project demo 🎉</p>
       <h3 className="mt-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">Comments</h3>
-      {P.settings.comment === 'off' ? <p className="mt-1 text-xs text-slate-400">Comments are turned off.</p> : <ul className="mt-1 space-y-1.5 text-xs">{comments.map(c => <li key={c.id} className={`rounded-lg px-2.5 py-1.5 ${c.relation === 'stranger' ? 'bg-coral/10' : 'bg-white/5'}`}><b>{c.who}</b> {c.text}</li>)}</ul>}
+      {P.settings.comment === 'off' ? <p className="mt-1 text-xs text-slate-400">Comments are turned off.</p> : <><p className="mt-1 text-[10px] text-slate-500">Tap a comment for options.</p><ul className="mt-1 space-y-1.5 text-xs">{comments.map(c => <CommentRow key={c.id} c={c} state={P.comments[c.id]} moderate={P.moderate} />)}</ul></>}
       {hiddenN > 0 && <p className="mt-2 text-[11px] text-teal">{hiddenN} comment{hiddenN > 1 ? 's' : ''} hidden by your comment setting.</p>}</article>
     <div className="mt-3 rounded-xl bg-white/5 p-3 text-xs"><p className="font-bold">What a stranger sees</p>
       <p className="mt-1 text-slate-300">{P.settings.profilePrivate ? 'A locked profile. No posts, photos or comments.' : 'Your posts, your photo and public comments.'}</p></div>
