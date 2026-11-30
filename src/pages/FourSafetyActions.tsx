@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { ACTIONS, type ActionId } from '../data/actions'
 import ShieldProgress from '../components/ShieldProgress'
-import ScrollLink from '../components/ScrollLink'
 import { useProgress } from '../hooks/useProgress'
 
 const PREVIEW: Record<ActionId, string[]> = {
@@ -40,11 +39,10 @@ export default function FourSafetyActions() {
           <button className={`mt-5 ${a.id === 'boundaries' ? 'btn-primary' : a.id === 'think' ? 'btn-violet' : a.id === 'report' ? 'btn-coral' : 'btn-pink'}`} onClick={() => nav(a.route)}>START {a.feature.toUpperCase()} <ArrowRight aria-hidden size={16} /></button>
         </div>
       </div>
-      <div className="mt-10 flex flex-wrap justify-center gap-3">
+      <div className="mt-10 flex justify-center">
         <button className="btn-primary" onClick={() => nav(first.route)}>START MY SAFETY JOURNEY</button>
-        <ScrollLink to="choose" className="btn-ghost">CHOOSE AN EXPERIENCE</ScrollLink>
       </div>
-      <div id="choose" className="mt-10 grid scroll-mt-24 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {ACTIONS.map(x => <Link key={x.id} to={x.route} className="glass p-4 transition hover:-translate-y-1" style={{ borderTop: `4px solid ${x.hex}` }}>
           <p className="text-xs font-bold tracking-widest" style={{ color: x.hex }}>{x.verb}{p.done[x.id] ? ' · COMPLETED' : ''}</p><p className="font-display text-lg font-semibold">{x.feature}</p></Link>)}
       </div>
