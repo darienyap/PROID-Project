@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Send, Lightbulb, SkipForward, Zap, CalendarDays, RotateCcw, ArrowRight, CheckCircle2, HelpCircle, ShieldAlert } from 'lucide-react'
+import { Send, Lightbulb, SkipForward, Zap, CalendarDays, RotateCcw, ArrowRight, CheckCircle2, HelpCircle, ShieldAlert, Timer, TimerOff } from 'lucide-react'
 import GameHeader from '../../components/GameHeader'
 import CompletionScreen from '../../components/CompletionScreen'
 import { QUESTIONS, DAILY_POOL, TIERS, ROUNDS, type Concept, type Question } from '../../data/shieldionAnswerBank'
@@ -10,7 +10,8 @@ import { useProgress } from '../../hooks/useProgress'
 import RarityReveal from './RarityReveal'
 
 type Mode = 'menu' | 'main' | 'daily'
-interface RoundResult { q: Question; concept: Concept | null; points: number; answer: string }
+interface RoundResult { q: Question; concept: Concept | null; points: number; answer: string; timedOut?: boolean }
+const ROUND_SECONDS = 20
 type Feedback = { kind: 'unknown' | 'unsafe' | 'empty'; text: string } | null
 
 /** Random sample of `n` questions, preferring ones not played last time. */
@@ -38,10 +39,28 @@ export default function Shieldion() {
   const q = questions[idx]
   const score = results.reduce((s, r) => s + r.points, 0)
 
+  // Per-round countdown. `round` bumps on every new round (incl. restarts) so the clock always resets.
+  // Wrong/unknown answers don't stop it; a valid answer or skip does. Players can switch it off on the menu.
+  const [timed, setTimed] = useState(true)
+  const [round, setRound] = useState(0)
+  const [left, setLeft] = useState(ROUND_SECONDS)
+  const playing = mode !== 'menu' && !finished && !current && !!q
+  useEffect(() => {
+    if (!playing || !timed) return
+    const end = Date.now() + ROUND_SECONDS * 1000
+    setLeft(ROUND_SECONDS)
+    const t = setInterval(() => {
+      const s = Math.max(0, Math.ceil((end - Date.now()) / 1000))
+      setLeft(s)
+      if (s === 0) { clearInterval(t); setFb(null); setCurrent(c => c ?? { q, concept: null, points: 0, answer: '', timedOut: true }) }
+    }, 200)
+    return () => clearInterval(t)
+  }, [playing, timed, round, q])
+
   const start = (m: Mode) => {
     if (m === 'daily') setQuestions(dailyIndexes(DAILY_POOL.length).map(i => DAILY_POOL[i]))
     else if (m === 'main') { const picked = pickQuestions(QUESTIONS, ROUNDS, lastMain.current); lastMain.current = new Set(picked.map(x => x.id)); setQuestions(picked) }
-    setMode(m); setIdx(0); setResults([]); setCurrent(null); setFb(null); setText(''); setShowEx(false); setTries(0); setFinished(false) }
+    setMode(m); setIdx(0); setResults([]); setCurrent(null); setFb(null); setText(''); setShowEx(false); setTries(0); setFinished(false); setRound(r => r + 1); setLeft(ROUND_SECONDS) }
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (current) return
@@ -62,7 +81,7 @@ export default function Shieldion() {
       const total = all.reduce((s, r) => s + r.points, 0)
       if (mode === 'main') { patch(s => ({ ...s, best: { shieldion: Math.max(s.best.shieldion, total) } })); complete('think') }
       else patch(s => ({ ...s, optional: { ...s.optional, daily: s.optional.daily + 1 } }))
-    } else { setIdx(idx + 1); setTimeout(() => input.current?.focus(), 50) }
+    } else { setIdx(idx + 1); setRound(r => r + 1); setLeft(ROUND_SECONDS); setTimeout(() => input.current?.focus(), 50) }
   }
 
   if (mode === 'menu') return (
@@ -75,7 +94,7 @@ export default function Shieldion() {
             <div>
               <p className="eyebrow text-violet">A rare-answer word game</p>
               <h2 className="h-display mt-2 text-3xl sm:text-4xl">Name it. Make it count.</h2>
-              <p className="mt-3 text-slate-200">Five rounds, drawn at random from a bank of {QUESTIONS.length} questions, so every game is different. Each one asks you to name something about online sexual harm, digital consent or how to respond. Your answer must be <b>correct, relevant and safe</b> first. Only then does rarity score it: less common valid answers earn more.</p>
+              <p className="mt-3 text-slate-200">Five rounds, drawn at random from a bank of {QUESTIONS.length} questions, so every game is different. You get {ROUND_SECONDS} seconds per round. Each one asks you to name something about online sexual harm, digital consent or how to respond. Your answer must be <b>correct, relevant and safe</b> first. Only then does rarity score it: less common valid answers earn more.</p>
               <div className="mt-5 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
                 {Object.values(TIERS).map(t => <div key={t.label} className="rounded-xl border p-3 text-center" style={{ borderColor: t.color + '88' }}><p className="text-[11px] font-extrabold tracking-widest" style={{ color: t.color }}>{t.label}</p><p className="h-display text-2xl">{t.pts}</p></div>)}
               </div>
@@ -84,6 +103,10 @@ export default function Shieldion() {
                 <button className="btn-violet" onClick={() => start('main')}><Zap aria-hidden size={16} /> {p.done.think ? 'REPLAY SHIELDION' : 'START SHIELDION'}</button>
                 <button className="btn-ghost" onClick={() => start('daily')}><CalendarDays aria-hidden size={16} /> Daily challenge (3 questions)</button>
               </div>
+              <button role="switch" aria-checked={timed} onClick={() => setTimed(t => !t)} className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/10">
+                {timed ? <Timer aria-hidden size={14} className="text-violet" /> : <TimerOff aria-hidden size={14} />} {ROUND_SECONDS}-second timer: {timed ? 'On' : 'Off'}
+                <span className={`relative h-4 w-7 rounded-full transition ${timed ? 'bg-violet' : 'bg-slate-600'}`}><span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all ${timed ? 'left-[14px]' : 'left-0.5'}`} /></span></button>
+              <p className="mt-1 text-xs text-slate-400">Need more time to read or type? Turn the timer off. Scoring stays the same.</p>
               {p.best.shieldion > 0 && <p className="mt-3 text-sm text-slate-300">Your best score: <b className="text-white">{p.best.shieldion}</b> / 500</p>}
             </div>
             <div className="hidden items-center md:flex"><div className="w-full space-y-3" aria-hidden>
@@ -108,7 +131,7 @@ export default function Shieldion() {
         </div>
         <div><p className="eyebrow text-violet">Rarity tiers achieved</p><div className="mt-2 flex flex-wrap gap-2">{(Object.keys(TIERS) as (keyof typeof TIERS)[]).map(t => <span key={t} className="rounded-full border px-3 py-1 text-xs font-bold" style={{ borderColor: TIERS[t].color, color: TIERS[t].color }}>{TIERS[t].label} × {byTier(t)}</span>)}</div></div>
         <div><p className="eyebrow text-violet">Educational takeaways</p>
-          <ul className="mt-2 space-y-2 text-sm">{results.map(r => <li key={r.q.id} className="rounded-xl bg-white/5 p-3"><b>{r.q.title}:</b> {r.concept ? <>{r.concept.label}. <span className="text-slate-300">{r.concept.why}</span></> : <span className="text-slate-300">Skipped. Valid answers include {r.q.examples.join(', ')}.</span>}</li>)}</ul></div>
+          <ul className="mt-2 space-y-2 text-sm">{results.map(r => <li key={r.q.id} className="rounded-xl bg-white/5 p-3"><b>{r.q.title}:</b> {r.concept ? <>{r.concept.label}. <span className="text-slate-300">{r.concept.why}</span></> : <span className="text-slate-300">{r.timedOut ? 'Time ran out.' : 'Skipped.'} Valid answers include {r.q.examples.join(', ')}.</span>}</li>)}</ul></div>
         {mode === 'main' && missed.length > 0 && <div><p className="eyebrow text-violet">More valid answers to discover next time</p><ul className="mt-2 grid gap-1.5 text-sm sm:grid-cols-2">{missed.slice(0, 6).map(m => <li key={m.q.id + m.c.id} className="rounded-lg bg-white/5 px-3 py-2 text-slate-300">{m.c.label}</li>)}</ul></div>}
       </div>)
     if (mode === 'main') return <div><GameHeader id="think" title="SHIELDION COMPLETE" tagline="Think before you act." /><div className="px-4 py-8"><CompletionScreen id="think" title="SHIELDION COMPLETE" unlocked="SMART THINKER" extra={body} onReplay={() => start('main')} replayLabel="TRY ANOTHER CHALLENGE" /></div></div>
@@ -128,6 +151,17 @@ export default function Shieldion() {
           <span className="rounded-full bg-violet/20 px-3 py-1 text-violet">Round {idx + 1} / {questions.length}</span>
           <span aria-live="polite" className="rounded-full bg-white/10 px-3 py-1">Score: <span className="text-white">{score + (current?.points ?? 0)}</span></span>
         </div>
+        {timed && (() => {
+          const frac = current ? (current.timedOut ? 0 : left / ROUND_SECONDS) : left / ROUND_SECONDS
+          const col = left <= 5 ? 'bg-coral' : left <= 10 ? 'bg-amber-400' : 'bg-violet'
+          const txt = left <= 5 ? 'text-coral' : left <= 10 ? 'text-amber-300' : 'text-slate-200'
+          return <div className="mb-3 flex items-center gap-3" role="timer" aria-label={`${left} seconds left`}>
+            <span className={`inline-flex w-16 shrink-0 items-center gap-1 text-sm font-extrabold tabular-nums ${txt} ${!current && left <= 5 && left > 0 ? 'animate-pulse' : ''}`}><Timer aria-hidden size={16} /> {current ? (current.timedOut ? '0s' : 'Done') : `${left}s`}</span>
+            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10"><div className={`h-full rounded-full transition-all duration-200 ease-linear ${current && !current.timedOut ? 'bg-teal' : col}`} style={{ width: `${frac * 100}%` }} /></div>
+            {/* screen readers: announce only at 10s and 5s, not every tick */}
+            <span className="sr-only" aria-live="polite">{!current && (left === 10 || left === 5) ? `${left} seconds left` : ''}</span>
+          </div>
+        })()}
         <div className="mb-5 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={idx + (current ? 1 : 0)} aria-label="Round progress"><div className="h-full rounded-full bg-violet transition-all duration-500" style={{ width: `${((idx + (current ? 1 : 0)) / questions.length) * 100}%` }} /></div>
 
         <div key={q.id} className="relative animate-fadeUp overflow-hidden rounded-3xl border border-violet/50 bg-gradient-to-br from-violet/25 to-navy p-6 sm:p-9">
@@ -159,7 +193,9 @@ export default function Shieldion() {
                 <p className="mt-4 flex items-start gap-2 text-lg font-semibold"><CheckCircle2 aria-hidden className="mt-1 shrink-0 text-teal" size={20} /> {current.concept.label}</p>
                 <p className="mt-1 text-sm text-slate-400">You answered: "{current.answer}"</p>
                 <p className="mt-3 rounded-xl bg-black/30 p-4 text-slate-100"><b className="text-violet">Why it matters: </b>{current.concept.why}</p>
-              </> : <p className="rounded-xl bg-black/30 p-4 text-slate-200">Round skipped, no points this time. Some valid answers: {q.examples.join(' · ')}.</p>}
+              </> : current.timedOut
+                ? <div className="animate-shake rounded-xl border border-coral/50 bg-coral/10 p-4 text-slate-200"><p className="flex items-center gap-2 text-lg font-bold text-coral"><Timer aria-hidden size={20} /> Time's up!</p><p className="mt-1">No points this round. Some valid answers: {q.examples.join(' · ')}.</p></div>
+                : <p className="rounded-xl bg-black/30 p-4 text-slate-200">Round skipped, no points this time. Some valid answers: {q.examples.join(' · ')}.</p>}
               <details className="mt-3 text-sm text-slate-300"><summary className="cursor-pointer font-semibold">Other valid answers in this round</summary>
                 <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">{q.concepts.filter(c => c.id !== current.concept?.id).map(c => <li key={c.id} className="rounded-lg bg-white/5 px-3 py-2"><span className="text-[10px] font-bold" style={{ color: TIERS[c.tier].color }}>{TIERS[c.tier].label}</span> {c.label}</li>)}</ul></details>
               <button className="btn-violet mt-5" onClick={next} autoFocus>{idx + 1 >= questions.length ? 'See my results' : 'Next round'} <ArrowRight aria-hidden size={16} /></button>

@@ -38,7 +38,7 @@ export default function SafetyRoom() {
         <p className="eyebrow text-pink">An exploration game</p><h2 className="h-display mt-2 text-3xl sm:text-4xl">Ari is afraid to tell anyone.</h2>
         <p className="mt-3 max-w-xl text-slate-200">Ari, 19, has discovered that an AI-generated intimate image of them is circulating online. This is a fictional story, and nothing in it is graphic. The room represents the thoughts and choices around speaking up. Explore it at your own pace, find four pieces, and open the door.</p>
         <ul className="mt-4 space-y-1.5 text-sm text-slate-300"><li>• No timers. No penalties. You can retry anything.</li><li>• Nobody has to solve puzzles to deserve help. You can skip any puzzle.</li><li>• Ari isn't escaping from being a victim. The room is about finding support.</li></ul>
-        <div className="mt-6 flex flex-wrap gap-3"><button className="btn-pink" onClick={() => setEntered(true)}><DoorOpen aria-hidden size={16} /> ENTER THE ROOM</button><Link to="/support" className="btn-ghost">Go to Get Support</Link><Link to="/actions" className="btn-ghost">Not now</Link></div>
+        <div className="mt-6 flex flex-wrap gap-3"><button className="btn-pink" onClick={() => setEntered(true)}><DoorOpen aria-hidden size={16} /> ENTER THE ROOM</button><Link to="/actions" className="btn-ghost">Not now</Link></div>
         <p className="mt-4 text-xs text-slate-400">If this topic feels close to home, it is okay to stop. Support is on the Get Support page, and in immediate danger you can call 999.</p></div></div></div>)
 
   return (
