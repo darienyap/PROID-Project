@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { ACTIONS, type ActionId } from '../data/actions'
 import ShieldProgress from '../components/ShieldProgress'
+import ScrollLink from '../components/ScrollLink'
 import { useProgress } from '../hooks/useProgress'
 
 const PREVIEW: Record<ActionId, string[]> = {
@@ -41,7 +42,7 @@ export default function FourSafetyActions() {
       </div>
       <div className="mt-10 flex flex-wrap justify-center gap-3">
         <button className="btn-primary" onClick={() => nav(first.route)}>START MY SAFETY JOURNEY</button>
-        <a href="#choose" className="btn-ghost">CHOOSE AN EXPERIENCE</a>
+        <ScrollLink to="choose" className="btn-ghost">CHOOSE AN EXPERIENCE</ScrollLink>
       </div>
       <div id="choose" className="mt-10 grid scroll-mt-24 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {ACTIONS.map(x => <Link key={x.id} to={x.route} className="glass p-4 transition hover:-translate-y-1" style={{ borderTop: `4px solid ${x.hex}` }}>

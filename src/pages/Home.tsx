@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ChevronDown, ShieldAlert, Bell, UserX, ArrowRight } from 'lucide-react'
 import { ACTIONS, type ActionId } from '../data/actions'
+import ScrollLink from '../components/ScrollLink'
 
 const THREATS = [
   { t:'Online Sexual Harassment', d:'Repeated or unwelcome sexual comments, messages or behaviour directed at someone online.', e:'A fictional account keeps replying to Ari\'s stories with sexual comments after being told to stop.', w:'It is humiliating, can make people feel unsafe, and is often brushed off as "just a joke", which makes it harder to speak up.' },
@@ -31,7 +32,7 @@ export default function Home() {
           <p className="mt-5 max-w-xl text-lg text-slate-300">From unwanted sexual messages and sextortion to intimate-image abuse and AI-generated deepfakes, online sexual harms can take many forms. Learn to recognise harmful interactions, navigate reporting and support others without judgement.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link to="/actions" className="btn-primary">BUILD MY DIGITAL SHIELD <ArrowRight aria-hidden size={16} /></Link>
-            <a href="#threats" className="btn-ghost">EXPLORE THE PROBLEM</a>
+            <ScrollLink to="threats" className="btn-ghost">EXPLORE THE PROBLEM</ScrollLink>
           </div>
           <p className="mt-4 text-sm text-slate-400">Built for youths aged 16–24 in Singapore · four experiences · no login · nothing you do here is sent anywhere.</p>
         </div>

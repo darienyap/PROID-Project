@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, Link } from 'react-router-dom'
 import { Menu, X, Shield } from 'lucide-react'
 import { useProgress } from '../hooks/useProgress'
+import ScrollLink from './ScrollLink'
 const LINKS = [
   ['/', 'Home'], ['/actions', 'Four Actions'], ['/simulator', 'Simulator'], ['/shieldion', 'SHIELDION'],
   ['/safety-guard', 'Safety Guard'], ['/safety-room', 'Unsent Room'], ['/dashboard', 'My Shield'], ['/support', 'Get Support'],
@@ -12,7 +13,7 @@ export default function Navbar() {
   const cls = ({ isActive }: { isActive: boolean }) => `rounded-lg px-3 py-2 text-sm font-semibold transition ${isActive ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-ink/85 backdrop-blur">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-ink">Skip to content</a>
+      <ScrollLink to="main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-ink">Skip to content</ScrollLink>
       <nav aria-label="Main" className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5">
         <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold" onClick={() => setOpen(false)}>
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-teal to-violet text-ink"><Shield aria-hidden size={18} /></span>
