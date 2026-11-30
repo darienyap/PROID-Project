@@ -22,11 +22,36 @@ export const MIRROR = [
     { t:'Then I\'ll just stay quiet so nobody finds out.', ok:false, why:'That is a very human reaction, but silence can leave you alone with it. Reaching one safe person is a gentler step.' },
     { t:'They\'re probably right.', ok:false, why:'Fear can make the worst reactions feel certain. They are not.' }] },
 ]
-export const NEEDS: { id: string; text: string; good: string[]; soft: string[] }[] = [
-  { id:'listen', text:'I need someone to listen.', good:['friend','parent','counsellor','prof'], soft:['teacher'] },
-  { id:'reporting', text:'I want to understand reporting options.', good:['teacher','counsellor','prof','parent'], soft:['friend'] },
-  { id:'emotional', text:'I need professional emotional support.', good:['counsellor','prof'], soft:['friend','parent','teacher'] },
-  { id:'communicate', text:'I want help communicating what happened.', good:['friend','counsellor','teacher','parent'], soft:['prof'] },
+/** good = a reasonable pathway, soft = can help a little. `why` gives a one-sentence reason for every source, shown when it is picked. */
+export const NEEDS: { id: string; text: string; good: string[]; soft: string[]; why: Record<string, string> }[] = [
+  { id:'listen', text:'I need someone to listen.', good:['friend','parent','counsellor','prof'], soft:['teacher'], why:{
+    friend:'A friend you trust already knows you and can just listen, without making it formal.',
+    parent:'A parent or guardian who cares about you can give you time and comfort at home, at your pace.',
+    counsellor:'Counsellors are trained to listen without judging, and what you share is kept confidential in most cases.',
+    prof:'Support services like SHECARES have people trained to listen to exactly this kind of experience.',
+    teacher:'A teacher can listen, but their role may mean they need to act on what you share, so someone else may suit just being heard.',
+  } },
+  { id:'reporting', text:'I want to understand reporting options.', good:['teacher','counsellor','prof','parent'], soft:['friend'], why:{
+    teacher:'Teachers know the school\'s reporting processes and can help you take the next step if you want to.',
+    counsellor:'Counsellors can explain your options, including school and police routes, without pressuring you to choose one.',
+    prof:'Specialist services know the reporting and takedown routes for online harm and can guide you through them.',
+    parent:'A parent or guardian can help you look into options and come with you if you decide to make a report.',
+    friend:'A friend can keep you company while you look into it, but may not know how the reporting routes actually work.',
+  } },
+  { id:'emotional', text:'I need professional emotional support.', good:['counsellor','prof'], soft:['friend','parent','teacher'], why:{
+    counsellor:'A school counsellor is a trained professional who can support you over time and is easy to reach at school.',
+    prof:'Professional support services offer trained counsellors who understand online harm and how it affects people.',
+    friend:'A friend can comfort you, but isn\'t trained to give professional support, so they work best alongside a professional.',
+    parent:'A parent can care for you and help you find professional help, though they can\'t provide that support themselves.',
+    teacher:'A teacher can point you to the school counsellor, but isn\'t the professional support you\'re asking for.',
+  } },
+  { id:'communicate', text:'I want help communicating what happened.', good:['friend','counsellor','teacher','parent'], soft:['prof'], why:{
+    friend:'A friend can help you find the words and practise saying it, or come with you when you tell someone.',
+    counsellor:'Counsellors can help you plan what to say and can be there when you talk to others.',
+    teacher:'A teacher can help you explain what happened to the school and make sure the right people hear it.',
+    parent:'A parent or guardian can speak up with you, or for you, when you\'re dealing with school or other adults.',
+    prof:'Services can help you work out what to say, but they aren\'t usually there in person when you talk to people in your life.',
+  } },
 ]
 export const SOURCES = [
   { id:'friend', label:'Trusted friend' }, { id:'teacher', label:'Teacher' }, { id:'counsellor', label:'School counsellor' }, { id:'parent', label:'Parent or guardian' }, { id:'prof', label:'Professional support service (e.g. SHECARES)' },

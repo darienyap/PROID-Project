@@ -81,7 +81,8 @@ export function TrustMap({ onSolve, solved }: Done) {
       <div className="mt-2 flex flex-wrap gap-1.5">{SOURCES.map(s => { const on = (links[n.id] ?? []).includes(s.id); const good = n.good.includes(s.id)
         return <button key={s.id} aria-pressed={on} onClick={() => toggle(n.id, s.id)} className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${on ? (good ? 'border-teal bg-teal/20' : 'border-amber-400 bg-amber-400/15') : 'border-white/20 hover:bg-white/10'}`}>{s.label}</button> })}</div>
       {(links[n.id] ?? []).length > 0 && <ul className="mt-2 space-y-1 text-xs text-slate-300">{(links[n.id] ?? []).map(sid => { const good = n.good.includes(sid); const s = SOURCES.find(x => x.id === sid)!
-        return <li key={sid}>{good ? '✓' : '→'} <b>{s.label}:</b> {good ? 'A reasonable pathway for this.' : n.soft.includes(sid) ? 'This can help a little, though another source may fit better for this need.' : 'May not be the best fit for this need.'}</li> })}</ul>}
+        const verdict = good ? 'A reasonable pathway.' : n.soft.includes(sid) ? 'Can help a little, but there may be better choices.' : 'May not be the best fit for this need.'
+        return <li key={sid}>{good ? '✓' : '→'} <b>{s.label}:</b> <span className={good ? 'text-teal' : 'text-amber-300'}>{verdict}</span>{n.why[sid] ? ` ${n.why[sid]}` : ''}</li> })}</ul>}
     </div>)}</div>
     <button className="btn-pink mt-4" disabled={!all || solved} onClick={() => { setFin(true); onSolve() }}>{all ? 'Reveal the clue' : 'Connect each need to at least one good source'}</button>
     {(fin || solved) && <><p className="mt-4 animate-pop rounded-xl bg-pink/15 p-3 text-center font-semibold">A clue is revealed behind the notes: "Trusted Support."</p><Takeaway>Support can take different forms. Friends, family, school staff and professional services each help in different ways, and you can start with whoever feels safest.</Takeaway></>}
