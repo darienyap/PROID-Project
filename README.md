@@ -1,11 +1,6 @@
 # Digital Harm Shield
 Recognise. Respond. Report. Support. A React + TypeScript + Vite + Tailwind prototype for youths aged 16-24 (IMDA four online safety actions).
 
-## Run
-npm install
-npm run dev        # development
-npm run build      # type-check + production build (dist/)
-npm run build:single   # one self-contained index.html (dist-single/)
 
 ## Features (all tested in a browser, desktop and mobile)
 - Home, Four Safety Actions (clickable shield), Dashboard, Get Support, Journey Complete (reflection)
