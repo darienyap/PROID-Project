@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronRight, Check, RotateCcw, Lightbulb, Trophy } from 'lucide-react'
+import { ChevronRight, Check, RotateCcw, Lightbulb, Trophy, Navigation } from 'lucide-react'
 import GameHeader from '../../components/GameHeader'
 import CompletionScreen from '../../components/CompletionScreen'
 import { useProgress } from '../../hooks/useProgress'
@@ -9,13 +9,22 @@ import Redesign from './Redesign'
 import { DEFAULTS, SETTING_HELP, PICKS, ACHIEVEMENTS, MAX_POINTS, type AchId, type Coach, type CommentAct, type LeakState, type Pick5, type Screen, type Settings, type Status } from './types'
 
 const STAGES = [
-  { n:1, name:'Enter the platform', task:'You are Ari, 19. Scroll the feed and like a post or two. Not everything online is a risk.' },
-  { n:2, name:'An unexpected message', task:'A message request just arrived. Open it, try "Spot the red flags", then restrict, block, report or return to the feed. You can also try replying.' },
-  { n:3, name:'Investigate the profile', task:'Open the account\'s profile (tap its name in the chat, or use the button below). Tap at least three details. Then check the feed: something new is trending.' },
-  { n:4, name:'The Privacy Lab', task:'Open Me › Settings and change at least three settings. Then check Messages, Alerts and Me (tap the comments on your post) to see what changed.' },
-  { n:5, name:'The second account', task:'A new account is trying again. See what your settings and past choices did, then read why this happens.' },
-  { n:6, name:'Redesign the platform', task:'Become the platform designer.' },
+  { n:1, name:'Enter the platform', short:'like a post in the feed', task:'You are Ari, 19. Scroll the feed and like a post or two. Not everything online is a risk.' },
+  { n:2, name:'An unexpected message', short:'open the message request and deal with it', task:'A message request just arrived. Open it, try "Spot the red flags", then restrict, block, report or return to the feed. You can also try replying.' },
+  { n:3, name:'Investigate the profile', short:'tap at least 3 profile details', task:'Look at the account\'s profile and tap at least three details. Then check the feed: something new is trending.' },
+  { n:4, name:'The Privacy Lab', short:'change 3 settings', task:'Change at least three settings. Then check Messages, Alerts and Me (tap the comments on your post) to see what changed.' },
+  { n:5, name:'The second account', short:'check Messages and read why this happens', task:'A new account is trying again. See what your settings and past choices did, then read why this happens.' },
+  { n:6, name:'Redesign the platform', short:'', task:'Become the platform designer.' },
 ]
+/** Phone screens unlock stage by stage so players can't wander into later tasks and lose their place. */
+const UNLOCKS: { stage: number; test: (s: Screen) => boolean }[] = [
+  { stage: 2, test: s => s === 'messages' || s === 'alerts' || s.startsWith('thread:') },
+  { stage: 3, test: s => s.startsWith('profile:') },
+  { stage: 4, test: s => s === 'me' || s === 'settings' },
+]
+const unlockStage = (s: Screen, stage: number): number | null => { const u = UNLOCKS.find(x => x.test(s)); return u && stage < u.stage ? u.stage : null }
+/** Where "Take me there" goes for each stage. */
+const TARGET: Record<number, Screen> = { 1: 'feed', 2: 'thread:t1', 3: 'profile:t1', 4: 'settings', 5: 'messages' }
 const INTRO: Coach = { title:'Welcome to Loop', body:'Loop is a fictional social media app. Everything is clickable. Use the stage list to move on at your own pace.' }
 
 export default function SocialSimulator() {
@@ -92,7 +101,13 @@ export default function SocialSimulator() {
     `${picks.size}/3 improvements chosen`,
   ]
 
-  const go = useCallback((s: Screen) => { setScreen(s); setBanner(false) }, [])
+  const [lockNote, setLockNote] = useState<string | null>(null)
+  useEffect(() => { if (!lockNote) return; const t = setTimeout(() => setLockNote(null), 3500); return () => clearTimeout(t) }, [lockNote])
+  const go = useCallback((s: Screen) => {
+    const ls = unlockStage(s, stage)
+    if (ls) { setLockNote(`Unlocks in Stage ${ls}: ${STAGES[ls - 1].name}. Right now, ${STAGES[stage - 1].short}.`); return }
+    setScreen(s); setBanner(false); setLockNote(null)
+  }, [stage])
   const setSetting = useCallback(<K extends keyof Settings>(k: K, v: Settings[K]) => {
     setSettings(s => ({ ...s, [k]: v }))
     setChanged(c => new Set(c).add(k))
@@ -115,7 +130,8 @@ export default function SocialSimulator() {
   const report = useCallback((id: string, reason: string) => {
     setStatusMap(m => ({ ...m, [id]: m[id] === 'blocked' ? 'blocked' : 'reported' }))
     setCoach({ title:'Report sent (simulated)', body:`You reported this as "${reason}". Nothing is really sent in this prototype. On a real platform, reports are reviewed against its rules.`, limit:'No outcome is guaranteed. Platforms differ in how fast and how fully they act, which is why Safety Guard explains next steps.' })
-  }, [])
+    award('report') // a blocked chat stays 'blocked' when reported, so award directly
+  }, [award])
   const like = (id: string) => setLiked(l => { const n = new Set(l); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const reveal = (id: string) => {
     setRevealed(r => new Set(r).add(id))
@@ -124,7 +140,7 @@ export default function SocialSimulator() {
   const inspect = (tid: string, did: string) => setInspected(i => new Set(i).add(`${tid}:${did}`))
 
   const reply = useCallback((tid: string, r: Reply) => {
-    setReplied(s => new Set(s).add(tid))
+    setReplied(s => new Set(s).add(`${tid}:${r.id}`))
     setSent(m => ({ ...m, [tid]: [...(m[tid] ?? []), { from: 'me', text: r.text }] }))
     setCoach({ title: r.title, body: r.body, limit: r.limit })
     if (r.kind === 'good') award('firmno')
@@ -169,14 +185,15 @@ export default function SocialSimulator() {
     if (leak.reported && leak.checked) award('upstander')
   }, [liked, t1Found, t3Found, inspected, changed, fortress, status, leak, award])
 
-  const goStage = (n: number) => { setStage(n); if (n > max) setMax(n); setCoach(INTRO); setScreen('feed') }
+  // stages 1-2 start on the feed (stage 2's request arrives as a banner); later stages open straight on their task
+  const goStage = (n: number) => { setStage(n); if (n > max) setMax(n); setCoach(INTRO); setLockNote(null); setBanner(false); setScreen(n <= 2 ? 'feed' : TARGET[n] ?? 'feed') }
   const next = () => { if (stage < 6) { goStage(stage + 1) } }
   const toggle = (id: Pick5) => setPicks(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else if (n.size < 3) n.add(id); return n })
   const finish = () => { patch(s => ({ ...s, optional: { ...s.optional, redesign: s.optional.redesign + 1 } })); complete('boundaries'); setDone(true) }
   const restart = () => { setStage(1); setMax(1); setScreen('feed'); setSettings(DEFAULTS); setStatusMap({}); setLiked(new Set()); setRevealed(new Set()); setInspected(new Set()); setChanged(new Set()); setLastSetting(null); setBanner(false); setCoach(INTRO); setWhy5(false); setPicks(new Set()); setDone(false); setBlockedFirst(false)
     timers.current.forEach(clearTimeout); timers.current = []
     setSent({}); setTyping(null); setReplied(new Set()); setSeen(new Set()); setFlags(new Set()); setComments({}); setLeak({ reported: false, checked: false })
-    achRef.current = new Set(); setAch(new Set()); setToast(null) }
+    achRef.current = new Set(); setAch(new Set()); setToast(null); setLockNote(null) }
 
   if (done) return (
     <div><GameHeader id="boundaries" title="SOCIAL SIMULATOR COMPLETE" tagline="Experience a fictional platform from the inside." />
@@ -217,14 +234,17 @@ export default function SocialSimulator() {
               <Phone screen={screen} go={go} settings={settings} setSetting={setSetting} status={status} setStatus={setStatus} arrived={arrived} liked={liked} like={id => { like(id); setCoach({ title:'Looks harmless', body:'Most posts and people are completely fine. The goal is not to fear everything. It is to notice what is not.' }) }}
                 banner={banner} dismissBanner={() => setBanner(false)} openBanner={() => { setBanner(false); go('thread:t1') }} report={report} inspected={inspected} inspect={inspect} revealed={revealed} reveal={reveal} lastSetting={lastSetting}
                 sent={sent} typing={typing} replied={replied} reply={reply} paused={paused} seen={seen} markSeen={markSeen} flags={flags} findFlag={findFlag}
-                comments={comments} moderate={moderate} leakVisible={max >= 3} leak={leak} leakAct={leakAct} />
+                comments={comments} moderate={moderate} leakVisible={max >= 3} leak={leak} leakAct={leakAct}
+                lockedAt={s => unlockStage(s, stage)} lockNote={lockNote} dismissLock={() => setLockNote(null)} />
               <div className="space-y-4">
                 <div className="glass p-4" style={{ borderColor: '#20B8A5aa' }}>
                   <p className="eyebrow text-teal">Stage {cur.n} · {cur.name}</p>
                   <p className="mt-1 text-slate-200">{cur.task}</p>
                   <p className="mt-2 text-xs font-bold text-slate-300" aria-live="polite">Progress: {progressText[stage - 1]}</p>
-                  {stage === 3 && <button className="btn-ghost mt-3 text-sm" onClick={() => go('profile:t1')}>Open user_88213's profile</button>}
-                  {stage === 5 && <div className="mt-3 flex flex-wrap gap-2"><button className="btn-ghost text-sm" onClick={() => go('messages')}>Open Messages</button><button className="btn-ghost text-sm" onClick={() => setWhy5(true)}><Lightbulb aria-hidden size={15} /> Why does this happen?</button></div>}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {screen !== TARGET[stage] && <button className="btn-ghost text-sm" onClick={() => go(TARGET[stage])}><Navigation aria-hidden size={15} /> Take me there</button>}
+                    {stage === 5 && <button className="btn-ghost text-sm" onClick={() => setWhy5(true)}><Lightbulb aria-hidden size={15} /> Why does this happen?</button>}
+                  </div>
                   <div className="mt-3">
                     <button className="btn-primary" disabled={!cond[stage - 1]} onClick={next}>{cond[stage - 1] ? 'Next stage' : 'Complete the task to continue'} <ChevronRight aria-hidden size={16} /></button>
                     {!cond[stage - 1] && <button className="ml-3 text-xs underline text-slate-400" onClick={() => { if (stage === 2) setStatus('t1', 'ignored'); else if (stage === 5) setWhy5(true); else next() }}>Skip this stage</button>}

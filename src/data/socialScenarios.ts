@@ -27,12 +27,13 @@ export const THREADS: Thread[] = [
 ]
 export const FLAG_COUNT: Record<string, number> = Object.fromEntries(THREADS.map(t => [t.id, t.msgs.reduce((n, m) => n + (m.flags?.length ?? 0), 0)]))
 
-/** Reply choices for the stranger threads. kind 'stop' never sends: it opens a pause card instead. */
-export interface Reply { id: string; text: string; kind: 'good' | 'meh' | 'stop'; them?: string; title: string; body: string; limit?: string }
+/** Reply choices for the stranger threads. kind 'stop' never sends: it opens a pause card instead.
+ *  `hides`: ids of replies that no longer make sense once this one has been sent. */
+export interface Reply { id: string; text: string; kind: 'good' | 'meh' | 'stop'; them?: string; title: string; body: string; limit?: string; hides?: string[] }
 export const REPLIES: Record<string, Reply[]> = {
   t1: [
     { id:'no', text:'Not interested. Please stop messaging me.', kind:'good', them:'whatever ur boring', title:'Clear and done', body:'A short, clear no is enough. You don\'t owe an explanation or a second reply.', limit:'They may push back, like here. You can stop replying and use block or report.' },
-    { id:'who', text:'who is this?', kind:'meh', them:'a fan 😏 send that pic and ill tell u', title:'Replying keeps it going', body:'Being curious is natural, but a reply tells them you\'re engaged and gives them another chance to push.' },
+    { id:'who', text:'who is this?', kind:'meh', hides:['lol'], them:'a fan 😏 send that pic and ill tell u', title:'Replying keeps it going', body:'Being curious is natural, but a reply tells them you\'re engaged and gives them another chance to push.' },
     { id:'lol', text:'haha thanks 😅', kind:'meh', them:'so send one then 😏', title:'Polite can be read as a yes', body:'Being polite to avoid awkwardness is really common. But they may read it as an opening. You never have to be nice to someone pressuring you.' },
     { id:'send', text:'ok fine, sending one 📷', kind:'stop', title:'', body:'' },
   ],
