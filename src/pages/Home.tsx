@@ -111,13 +111,14 @@ function PhoneHero() {
       <div className="relative rounded-[2.4rem] border-[6px] border-slate-700 bg-ink p-3 shadow-2xl">
         <div className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-slate-700" />
         <div className="space-y-2.5 rounded-2xl bg-navy p-3 text-xs">
+          {/* notification sits in the layout (not absolutely positioned) so it can't overlap the phone edge or the messages */}
+          <div className="flex animate-glow items-center gap-1.5 rounded-xl bg-teal px-2.5 py-1.5 text-[11px] font-extrabold text-ink shadow-lg"><Bell size={13} /> New message request</div>
           <div className="flex items-center justify-between font-bold"><span>Messages</span><span className="rounded-full bg-coral px-2 py-0.5 text-ink">3 requests</span></div>
           <div className="flex items-center gap-2 rounded-xl bg-white/5 p-2.5"><span className="grid h-9 w-9 place-items-center rounded-full bg-slate-600"><UserX size={16} /></span><div><p className="font-bold">user_88213 <span className="font-normal text-slate-400">· joined 2 days ago</span></p><p className="text-slate-400">Hey cutie, want to chat privately?</p></div></div>
           <div className="rounded-xl border border-coral/50 bg-coral/10 p-3"><p className="flex items-center gap-1 font-bold text-coral"><ShieldAlert size={14} /> Content warning</p><p className="mt-1 text-slate-200">This message may contain unwanted sexual content. You can ignore, block or report it.</p><div className="mt-2 flex gap-2"><span className="rounded-lg bg-white/10 px-2 py-1 font-bold">Block</span><span className="rounded-lg bg-white/10 px-2 py-1 font-bold">Report</span></div></div>
           <div className="grid grid-cols-4 gap-1.5 pt-1">{ACTIONS.map(a => <div key={a.id} className="h-2 rounded-full" style={{ background: a.hex }} />)}</div>
           <p className="text-center text-[10px] text-slate-400">Fictional interface · four-part digital shield</p>
         </div>
-        <div className="absolute -right-3 top-16 animate-glow rounded-xl bg-teal px-2.5 py-1.5 text-[11px] font-extrabold text-ink shadow-lg">New message request</div>
       </div>
     </div>
   )
