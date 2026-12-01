@@ -14,7 +14,7 @@ export default function Dashboard() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <p className="eyebrow text-teal">My Digital Shield</p>
-      <h1 className="h-display mt-1 text-4xl sm:text-5xl">Your game profile</h1>
+      <h1 className="h-display mt-1 text-4xl sm:text-5xl">Your Game Profile</h1>
       <p className="mt-2 text-slate-300">Only non-sensitive progress is saved, in this browser only. No names, no messages, no incident details.</p>
       <div className="mt-8 grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
         <div className="glass flex flex-col items-center p-6">
