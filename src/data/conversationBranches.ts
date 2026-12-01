@@ -65,6 +65,6 @@ export const JAMIE_1: Choice[] = [
 export const JAMIE_2: Choice[] = [
   { t:'"I\'ll tell everyone it\'s fake so they know."', ok:false, why:'It\'s kind, but acting without asking can take control away from Ari. Ask what they want first.' },
   { t:'"I promise nobody will ever find out."', ok:false, why:'It\'s a promise nobody can keep, and it can break trust later. Honest reassurance works better.' },
-  { t:'"That sounds really scary. I won\'t share this unless you want me to. What would help most right now?"', ok:true, why:'Listens without blame, respects privacy and asks what support Ari wants.' },
-  { t:'"We can look at reporting options together whenever you\'re ready, no rush."', ok:true, why:'Offers information without pressure. Ari sets the pace.' },
+  { t:'"That sounds really scary. I won\'t share this unless you want me to. What would help most right now?"', ok:true, why:'It listens without blame, respects Ari\'s privacy and asks what support Ari actually wants.' },
+  { t:'"We can look at reporting options together whenever you\'re ready, no rush."', ok:true, why:'It offers a helpful next step without pressure, so Ari stays in control of the pace.' },
 ]

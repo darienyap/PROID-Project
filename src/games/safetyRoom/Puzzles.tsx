@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, RotateCcw, ExternalLink, Lock, Heart, CloudOff, Users, MessageCircle } from 'lucide-react'
 import { FRAGMENTS, MIRROR, NEEDS, SOURCES, JAMIE_1, JAMIE_2, type Choice } from '../../data/conversationBranches'
@@ -108,28 +108,43 @@ export function TrustMap({ onSolve, solved }: Done) {
 
 /* 4 · Laptop */
 export function ConversationPuzzle({ onSolve, solved }: Done) {
+  const first = { from: 'ari' as const, t: 'Someone shared a fake intimate picture of me. I\'m scared people will judge me.' }
   const [step, setStep] = useState(0)
   const [fb, setFb] = useState<Choice | null>(null)
-  const [log, setLog] = useState<{ from: 'ari' | 'jamie'; t: string }[]>([{ from: 'ari', t: 'Someone shared a fake intimate picture of me. I\'m scared people will judge me.' }])
-  const choose = (c: Choice) => {
-    setFb(c)
-    if (!c.ok) return
-    if (step === 0) { setLog(l => [...l, { from: 'jamie', t: c.t.replace(/"/g, '') }, { from: 'ari', t: 'Thank you. I\'m afraid everyone at school will find out.' }]); setStep(1) }
-    else if (step === 1) { setLog(l => [...l, { from: 'jamie', t: c.t.replace(/"/g, '') }, { from: 'ari', t: 'Thanks. I think I want to look at my options, a bit at a time.' }]); setStep(2); onSolve() }
+  const [typing, setTyping] = useState(false)
+  const [log, setLog] = useState<{ from: 'ari' | 'jamie'; t: string }[]>([first])
+  const timer = useRef<number>()
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  const choose = (c: Choice) => { if (fb?.ok) return; setFb(c) }
+  const send = () => {
+    if (!fb?.ok) return
+    const reply = step === 0 ? 'Thank you. I\'m afraid everyone at school will find out.' : 'Thanks. I think I want to look at my options, a bit at a time.'
+    setLog(l => [...l, { from: 'jamie', t: fb.t.replace(/"/g, '') }])
+    setStep(step + 1); setTyping(true)
+    timer.current = window.setTimeout(() => { setTyping(false); setLog(l => [...l, { from: 'ari', t: reply }]) }, 900)
+    if (step === 1) onSolve()
+    else setFb(null)
   }
-  const choices = step === 0 ? JAMIE_1 : step === 1 ? JAMIE_2 : []
+  const shuffle = <T,>(arr: T[]) => { const a = [...arr]; for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]] } return a }
+  const order = useMemo(() => [shuffle(JAMIE_1), shuffle(JAMIE_2)], [])
+  const choices = step < 2 ? order[step] : []
+  const restart = () => { window.clearTimeout(timer.current); setTyping(false); setStep(0); setFb(null); setLog([first]) }
   return <div>
     <p className="text-sm text-slate-200">You're Jamie. Ari has messaged you. Choose how to reply. Different choices lead to different conversations. Try them all.</p>
     <div className="mt-3 space-y-2 rounded-2xl border border-white/10 bg-black/30 p-3 text-sm" aria-live="polite">
-      {log.map((m, i) => <p key={i} className={`max-w-[85%] rounded-2xl px-3 py-2 ${m.from === 'jamie' ? 'ml-auto bg-pink text-ink' : 'bg-white/10'}`}><span className="block text-[10px] font-bold opacity-70">{m.from === 'ari' ? 'Ari' : 'You (Jamie)'}</span>{m.t}</p>)}</div>
-    {choices.length > 0 && <div className="mt-3 grid gap-2">{choices.map(c => <button key={c.t} onClick={() => choose(c)} className="rounded-xl border border-white/15 bg-white/5 p-3 text-left text-sm hover:border-pink hover:bg-pink/10">{c.t}</button>)}</div>}
-    {fb && !fb.ok && <div role="alert" className="mt-3 animate-fadeUp rounded-xl bg-amber-400/10 p-3 text-sm text-amber-100"><p><b>How that might land:</b> {fb.why}</p><p className="mt-1 text-xs">Ari goes quiet for a moment. Try another reply.</p></div>}
-    {fb && fb.ok && step < 2 && <p className="mt-3 animate-fadeUp rounded-xl bg-teal/10 p-3 text-sm"><b className="text-teal">That helps:</b> {fb.why}</p>}
-    {fb && fb.ok && step === 2 && <><p className="mt-3 rounded-xl bg-teal/10 p-3 text-sm"><b className="text-teal">That helps:</b> {fb.why}</p>
+      {log.map((m, i) => <p key={i} className={`max-w-[85%] rounded-2xl px-3 py-2 ${i > 0 ? 'animate-pop' : ''} ${m.from === 'jamie' ? 'ml-auto origin-bottom-right bg-pink text-ink' : 'origin-bottom-left bg-white/10'}`}><span className="block text-[10px] font-bold opacity-70">{m.from === 'ari' ? 'Ari' : 'You (Jamie)'}</span>{m.t}</p>)}
+      {typing && <p className="flex w-fit origin-bottom-left animate-pop items-center gap-1 rounded-2xl bg-white/10 px-3 py-3" aria-label="Ari is typing">{[0, 150, 300].map(d => <span key={d} className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-300" style={{ animationDelay: `${d}ms` }} />)}</p>}</div>
+    {choices.length > 0 && <div className="mt-3 grid gap-2">{choices.map(c => { const hit = fb?.ok && fb.t === c.t; const locked = !!fb?.ok
+      return <button key={c.t} onClick={() => choose(c)} disabled={locked} className={`flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition-colors ${hit ? 'border-emerald-400/70 bg-black/40' : locked ? 'border-white/15 bg-white/5 opacity-40' : 'border-white/15 bg-white/5 hover:border-pink hover:bg-pink/10'}`}>
+        {hit && <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500 text-white"><Check aria-hidden size={13} strokeWidth={3} /></span>}{c.t}</button> })}</div>}
+    {fb && !fb.ok && <div key={fb.t} role="alert" className="mt-3 animate-fadeUp rounded-xl bg-amber-400/10 p-3 text-sm text-amber-100"><p><b>How that might land:</b> {fb.why}</p><p className="mt-1 text-xs">Ari goes quiet for a moment. Try another reply.</p></div>}
+    {fb && fb.ok && step < 2 && <div className="mt-3 animate-fadeUp rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-3 text-sm text-emerald-100"><b className="text-emerald-300">That's right. </b>{fb.why}
+      <div className="mt-3"><button className="btn-pink !min-h-[40px] !py-2" onClick={send}>Send reply</button></div></div>}
+    {fb && fb.ok && step === 2 && !typing && <div className="animate-fadeUp">
       <ul className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">{['Listening without blame', 'Respecting privacy', 'Avoiding unrealistic promises', 'Asking what support is wanted', 'Offering information without pressure'].map(x => <li key={x} className="flex gap-1.5 rounded-lg bg-white/5 px-3 py-2"><Check aria-hidden size={15} className="mt-0.5 shrink-0 text-teal" />{x}</li>)}</ul>
-      <Takeaway>A supportive response doesn't fix everything. It tells the person they are not alone, not to blame, and in control of what happens next.</Takeaway></>}
+      <Takeaway>A supportive response doesn't fix everything. It tells the person they are not alone, not to blame, and in control of what happens next.</Takeaway></div>}
     {solved && step < 2 && <p className="mt-3 text-xs text-slate-400">Piece collected. You can keep exploring the conversation.</p>}
-    <div className="mt-3 flex gap-2"><button className="btn-ghost !min-h-[40px]" onClick={() => { setStep(0); setFb(null); setLog([log[0]]) }}><RotateCcw aria-hidden size={14} /> Start the chat again</button></div>
+    <div className="mt-3 flex gap-2"><button className="btn-ghost !min-h-[40px]" onClick={restart}><RotateCcw aria-hidden size={14} /> Start the chat again</button></div>
     <Skip solved={solved} onSkip={onSolve} />
   </div>
 }

@@ -12,10 +12,12 @@ export interface Progress {
   reflection: Record<string, number>
   preSurvey: Record<string, number>
   best: { shieldion: number }
+  room: { pieces: number[]; explored: string[]; mirror: boolean; door: boolean }
 }
 const empty = (): Progress => ({
   xp: 0, done: { boundaries:false, think:false, report:false, support:false }, badges: [],
   optional: { daily:0, scanner:0, redesign:0, cases:[] }, reflection: {}, preSurvey: {}, best: { shieldion: 0 },
+  room: { pieces: [], explored: [], mirror: false, door: false },
 })
 interface Ctx {
   p: Progress; completed: number; allDone: boolean; toast: string | null

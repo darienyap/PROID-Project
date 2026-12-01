@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { X, RotateCcw, ArrowRight, DoorOpen, Moon } from 'lucide-react'
 import GameHeader from '../../components/GameHeader'
@@ -11,18 +11,25 @@ const PIECE_OF: Partial<Record<Obj, number>> = { phone: 1, mirror: 2, board: 3, 
 const TITLE: Record<Obj, string> = { phone:'The Unsent Message', mirror:'The Mirror of Blame', board:'The Trust Map', laptop:'Be Their Safe Person', drawer:'The Desk Drawer', diary:'The Locked Digital Diary', door:'Open the Door' }
 
 export default function SafetyRoom() {
-  const { complete } = useProgress()
+  const { p, patch, complete } = useProgress()
+  const saved = p.room
+  const hasSaved = saved.pieces.length > 0 || saved.explored.length > 0
   const [entered, setEntered] = useState(false)
   const [open, setOpen] = useState<Obj | null>(null)
-  const [pieces, setPieces] = useState<Set<number>>(new Set())
-  const [explored, setExplored] = useState<Set<Obj>>(new Set())
-  const [mirrorClear, setMirrorClear] = useState(false)
-  const [doorOpen, setDoorOpen] = useState(false)
+  const [pieces, setPieces] = useState<Set<number>>(() => new Set(saved.pieces))
+  const [explored, setExplored] = useState<Set<Obj>>(() => new Set(saved.explored as Obj[]))
+  const [mirrorClear, setMirrorClear] = useState(saved.mirror)
+  const [doorOpen, setDoorOpen] = useState(saved.door)
   const [finished, setFinished] = useState(false)
+
+  // Keep room progress in saved progress so leaving the page doesn't restart it.
+  useEffect(() => {
+    patch(s => ({ ...s, room: { pieces: [...pieces], explored: [...explored], mirror: mirrorClear, door: doorOpen } }))
+  }, [pieces, explored, mirrorClear, doorOpen, patch])
 
   const solve = (o: Obj) => () => { const n = PIECE_OF[o]; if (n) setPieces(s => new Set(s).add(n)); setExplored(e => new Set(e).add(o)) }
   const reset = () => { setEntered(false); setOpen(null); setPieces(new Set()); setExplored(new Set()); setMirrorClear(false); setDoorOpen(false); setFinished(false) }
-  const finish = () => { complete('support'); setFinished(true) }
+  const finish = () => { complete('support'); setFinished(true); setOpen(null); setPieces(new Set()); setExplored(new Set()); setMirrorClear(false); setDoorOpen(false) }
   const solved = new Set<Obj>(explored)
   const hasPiece = (o: Obj) => { const n = PIECE_OF[o]; return n ? pieces.has(n) : explored.has(o) }
   const objs = Object.keys(OBJ_LABEL) as Obj[]
@@ -38,7 +45,11 @@ export default function SafetyRoom() {
         <p className="eyebrow text-pink">An exploration game</p><h2 className="h-display mt-2 text-3xl sm:text-4xl">Ari is afraid to tell anyone.</h2>
         <p className="mt-3 max-w-xl text-slate-200">Ari, 19, has discovered that an AI-generated intimate image of them is circulating online. This is a fictional story, and nothing in it is graphic. The room represents the thoughts and choices around speaking up. Explore it at your own pace, find four pieces, and open the door.</p>
         <ul className="mt-4 space-y-1.5 text-sm text-slate-300"><li>• No timers. No penalties. You can retry anything.</li><li>• Nobody has to solve puzzles to deserve help. You can skip any puzzle.</li><li>• Ari isn't escaping from being a victim. The room is about finding support.</li></ul>
-        <div className="mt-6 flex flex-wrap gap-3"><button className="btn-pink" onClick={() => setEntered(true)}><DoorOpen aria-hidden size={16} /> ENTER THE ROOM</button><Link to="/actions" className="btn-ghost">Not now</Link></div>
+        {(hasSaved || p.done.support) && <p className="mt-4 rounded-xl border border-teal/40 bg-teal/10 p-3 text-sm text-teal">
+          {p.done.support ? 'You\'ve completed the Unsent Room before. Replaying won\'t award more XP, but you can revisit it anytime.' : `Welcome back. You've collected ${pieces.size} of 4 pieces so far, and your progress is saved.`}</p>}
+        <div className="mt-6 flex flex-wrap gap-3"><button className="btn-pink" onClick={() => setEntered(true)}><DoorOpen aria-hidden size={16} /> {hasSaved ? 'CONTINUE IN THE ROOM' : 'ENTER THE ROOM'}</button>
+          {hasSaved && <button className="btn-ghost" onClick={reset}><RotateCcw aria-hidden size={14} /> Start over</button>}
+          <Link to="/actions" className="btn-ghost">Not now</Link></div>
         <p className="mt-4 text-xs text-slate-400">If this topic feels close to home, it is okay to stop. Support is on the Get Support page, and call 999 if in immediate danger.</p></div></div></div>)
 
   return (
