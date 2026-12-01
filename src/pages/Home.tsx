@@ -34,7 +34,7 @@ export default function Home() {
             <Link to="/actions" className="btn-primary">BUILD MY DIGITAL SHIELD <ArrowRight aria-hidden size={16} /></Link>
             <ScrollLink to="threats" className="btn-ghost">EXPLORE THE PROBLEM</ScrollLink>
           </div>
-          <p className="mt-4 text-sm text-slate-400">Built for youths aged 16–24 in Singapore · four experiences · no login · nothing you do here is sent anywhere.</p>
+          <p className="mt-4 text-sm text-slate-400">Four Experiences · No Login · Nothing you do here is sent anywhere.</p>
         </div>
         <PhoneHero />
       </section>

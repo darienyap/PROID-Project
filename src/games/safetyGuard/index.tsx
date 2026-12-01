@@ -71,7 +71,7 @@ export default function SafetyGuard() {
         </div>
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
           <section className="glass min-h-[520px] p-4 sm:p-6" aria-label="Safety Guard main panel">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4 sm:-mt-2">
               <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full bg-coral text-ink"><Bot aria-hidden size={20} /></span><div><p className="font-display font-bold leading-tight">SAFETY GUARD</p><p className="text-[11px] font-semibold text-coral">Simulated AI-Style Educational Assistant</p></div></div>
               <p className="max-w-xs text-[11px] text-slate-400">Rule-based prototype. It cannot identify people, predict outcomes or read your real conversations, and it does not submit reports.</p>
             </div>
