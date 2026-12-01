@@ -10,15 +10,15 @@ export const FRAGMENTS: { id: string; text: string; kind: 'open' | 'context' | '
 ]
 export const MIRROR = [
   { q:'I should have known better.', opts:[
-    { t:'Someone chose to create and share abusive material. They are responsible for that choice.', ok:true },
+    { t:'Someone chose to create and share abusive material. They are responsible for that choice.', ok:true, why:'It puts responsibility where it belongs, on the person who chose to cause harm, instead of on Ari.' },
     { t:'You\'re right. Next time I\'ll be more careful.', ok:false, why:'That turns the blame inward. Responsibility belongs to the person who caused the harm, not to anyone\'s past choices.' },
     { t:'I should just delete everything and pretend it never happened.', ok:false, why:'That is understandable, but hiding does not change who is responsible, and it can leave you carrying it alone.' }] },
   { q:'This happened because I trusted someone.', opts:[
-    { t:'Trusting people is normal. Breaking that trust is on the other person.', ok:true },
+    { t:'Trusting people is normal. Breaking that trust is on the other person.', ok:true, why:'Trust is a normal part of relationships, so the fault lies with the person who broke it, not the person who gave it.' },
     { t:'I\'ll never trust anyone again.', ok:false, why:'Being betrayed can make that feel true, but support and trust are still possible, at your own pace.' },
     { t:'I should have trusted my gut and said no earlier.', ok:false, why:'Looking back makes things seem clearer than they were. It is not a reason to blame yourself.' }] },
   { q:'Everyone will think it\'s my fault.', opts:[
-    { t:'Some people may react badly, but others will support me. Blame belongs to whoever did this.', ok:true },
+    { t:'Some people may react badly, but others will support me. Blame belongs to whoever did this.', ok:true, why:'It is honest that some reactions may hurt, while reminding Ari that support exists and the blame is not theirs.' },
     { t:'Then I\'ll just stay quiet so nobody finds out.', ok:false, why:'That is a very human reaction, but silence can leave you alone with it. Reaching one safe person is a gentler step.' },
     { t:'They\'re probably right.', ok:false, why:'Fear can make the worst reactions feel certain. They are not.' }] },
 ]

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, RotateCcw, ExternalLink, Lock, Heart, CloudOff, Users, MessageCircle } from 'lucide-react'
 import { FRAGMENTS, MIRROR, NEEDS, SOURCES, JAMIE_1, JAMIE_2, type Choice } from '../../data/conversationBranches'
@@ -49,11 +49,23 @@ export function MirrorPuzzle({ onSolve, solved, onClear }: Done & { onClear: () 
   const [i, setI] = useState(0)
   const [wrong, setWrong] = useState<string | null>(null)
   const [cleared, setCleared] = useState<number[]>([])
+  const [right, setRight] = useState(false)
   const done = cleared.length === MIRROR.length || solved
   const pick = (o: { ok: boolean; why?: string }) => {
-    if (o.ok) { setWrong(null); const n = [...cleared, i]; setCleared(n); if (n.length === MIRROR.length) { onSolve(); onClear() } else setI(i + 1) }
+    if (right) return
+    if (o.ok) { setWrong(null); setRight(true) }
     else setWrong(o.why ?? '')
   }
+  const next = () => {
+    const n = [...cleared, i]; setCleared(n); setRight(false)
+    if (n.length === MIRROR.length) { onSolve(); onClear() } else setI(i + 1)
+  }
+  const correct = MIRROR[i]?.opts.find(o => o.ok)
+  const opts = useMemo(() => {
+    const a = [...(MIRROR[i]?.opts ?? [])]
+    for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]] }
+    return a
+  }, [i])
   if (done) return <div><div className="grid h-28 place-items-center rounded-2xl bg-gradient-to-b from-sky-200/40 to-pink/30 text-center text-lg font-semibold animate-pop">The mirror clears. A clue appears: <br />"Freedom From Self-Blame."</div>
     <Takeaway>Internalised shame can make seeking help more difficult, even though the responsibility for abuse belongs to the person causing it.</Takeaway></div>
   return <div>
@@ -61,8 +73,12 @@ export function MirrorPuzzle({ onSolve, solved, onClear }: Done & { onClear: () 
     <div className="mt-3 flex gap-1.5" aria-label="Mirror progress">{MIRROR.map((_, k) => <span key={k} className={`h-2 flex-1 rounded-full ${cleared.includes(k) ? 'bg-pink' : k === i ? 'bg-white/50' : 'bg-white/15'}`} />)}</div>
     <div key={i} className="mt-3 animate-fadeUp rounded-2xl border border-pink/40 bg-gradient-to-b from-[#3b3668] to-[#2b2b55] p-4"><p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Thought {i + 1} of {MIRROR.length}</p><p className="mt-1 font-display text-xl italic">"{MIRROR[i].q}"</p></div>
     <p className="mt-3 text-sm font-semibold">A supportive, accurate response:</p>
-    <div className="mt-2 grid gap-2">{MIRROR[i].opts.map(o => <button key={o.t} onClick={() => pick(o)} className="rounded-xl border border-white/15 bg-white/5 p-3 text-left text-sm hover:border-pink hover:bg-pink/10">{o.t}</button>)}</div>
-    {wrong && <p role="alert" className="mt-3 animate-fadeUp rounded-xl bg-amber-400/10 p-3 text-sm text-amber-100">{wrong} Try another response.</p>}
+    <div className="mt-2 grid gap-2">{opts.map(o => { const hit = right && o.ok
+      return <button key={o.t} onClick={() => pick(o)} disabled={right} className={`flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition-colors ${hit ? 'border-emerald-400/70 bg-black/40' : right ? 'border-white/15 bg-white/5 opacity-40' : 'border-white/15 bg-white/5 hover:border-pink hover:bg-pink/10'}`}>
+        {hit && <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500 text-white"><Check aria-hidden size={13} strokeWidth={3} /></span>}{o.t}</button> })}</div>
+    {wrong && !right && <p role="alert" className="mt-3 animate-fadeUp rounded-xl bg-amber-400/10 p-3 text-sm text-amber-100">{wrong} Try another response.</p>}
+    {right && correct && <div className="mt-3 animate-fadeUp rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-3 text-sm text-emerald-100" aria-live="polite"><b className="text-emerald-300">That's right. </b>{correct.why}
+      <div className="mt-3"><button className="btn-pink !min-h-[40px] !py-2" onClick={next}>{cleared.length + 1 === MIRROR.length ? 'Clear the mirror' : 'Next thought'}</button></div></div>}
     <Skip solved={solved} onSkip={() => { onSolve(); onClear() }} />
   </div>
 }
