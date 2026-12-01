@@ -26,7 +26,7 @@ export default function Home() {
   return (
     <div>
       <section className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-12 lg:grid-cols-[1.15fr_.85fr] lg:pt-20">
-        <div className="animate-fadeUp">
+        <div>
           <p className="eyebrow text-teal">Digital Harm Shield · Recognise. Respond. Report. Support.</p>
           <h1 className="h-display mt-3 text-4xl leading-[1.05] sm:text-6xl">Online Sexual Harm Doesn't End When You Close the App.</h1>
           <p className="mt-5 max-w-xl text-lg text-slate-300">From unwanted sexual messages and sextortion to intimate-image abuse and AI-generated deepfakes, online sexual harms can take many forms. Learn to recognise harmful interactions, navigate reporting and support others without judgement.</p>

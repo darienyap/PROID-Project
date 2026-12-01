@@ -22,6 +22,8 @@ export default function App() {
     <>
       <Navbar />
       <main id="main" className="min-h-[70vh]">
+        {/* Keyed by path so the fade-up replays on every page change */}
+        <div key={pathname} className="animate-fadeUp">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/actions" element={<FourSafetyActions />} />
@@ -34,6 +36,7 @@ export default function App() {
           <Route path="/journey-complete" element={<JourneyComplete />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </div>
       </main>
       <Footer />
       <SupportShortcut />
