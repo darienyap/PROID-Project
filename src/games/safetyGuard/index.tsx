@@ -79,11 +79,19 @@ export default function SafetyGuard() {
             {tab === 'chat' && <>
               {!kase && msgs.length === 0 && <div className="animate-fadeUp">
                 <div className="rounded-2xl rounded-tl-sm bg-white/10 p-4"><p className="text-slate-100">Not sure what to do about an online sexual harm situation? Explore a fictional case to understand your options, reporting channels and possible next steps.</p></div>
-                {!showCases ? <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                {!showCases ? <><div className="mt-4 grid gap-2 sm:grid-cols-2">
                   <button className="btn-coral" onClick={() => setShowCases(true)}><Search aria-hidden size={16} /> EXPLORE A CASE</button>
                   <button className="btn-ghost" onClick={() => setTab('navigator')}><Compass aria-hidden size={16} /> UNDERSTAND REPORTING OPTIONS</button>
                   <button className="btn-ghost" onClick={() => setTab('outcomes')}><FileSearch aria-hidden size={16} /> WHAT HAPPENS AFTER REPORTING?</button>
                   <Link className="btn-ghost" to="/support"><LifeBuoy aria-hidden size={16} /> GET SUPPORT IN SINGAPORE</Link></div>
+                  <div className="mt-6"><p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Or jump straight into a fictional case</p>
+                    <div className="grid gap-2 sm:grid-cols-2">{CASES.map(c => <button key={c.id} onClick={() => pickCase(c)} className="group rounded-xl border border-white/10 bg-white/5 p-3 text-left transition hover:border-coral hover:bg-coral/10"><p className="flex items-center justify-between gap-2 text-sm font-bold text-coral">{c.title}<ChevronRight aria-hidden size={14} className="shrink-0 opacity-50 transition group-hover:translate-x-0.5 group-hover:opacity-100" /></p><p className="mt-1 text-xs text-slate-300">{c.situation}</p>{p.optional.cases.includes(c.id) && <p className="mt-1 text-[11px] text-teal"><Check aria-hidden size={11} className="mr-1 inline" />Completed before</p>}</button>)}</div></div>
+                  <div className="mt-6"><p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Good to know</p>
+                    <div className="grid gap-2 sm:grid-cols-3">{[
+                      ['It is not your fault', 'Whatever happened, the person causing harm is responsible, not you.'],
+                      ['Save evidence first', 'Screenshot messages, usernames and links before you block or delete.'],
+                      ['You can get support anytime', 'Talking to someone is an option whether or not you report.'],
+                    ].map(([t, d]) => <div key={t} className="rounded-lg bg-black/25 p-3 text-xs" style={{ borderLeft: '3px solid #FF8066' }}><p className="font-bold text-slate-100">{t}</p><p className="mt-1 text-slate-300">{d}</p></div>)}</div></div></>
                   : <div className="mt-4 animate-fadeUp"><p className="mb-2 text-sm font-semibold">Choose a fictional case (all non-explicit):</p><div className="grid gap-2 sm:grid-cols-2">{CASES.map(c => <button key={c.id} onClick={() => pickCase(c)} className="rounded-xl border border-white/15 bg-white/5 p-3 text-left transition hover:border-coral hover:bg-coral/10"><p className="text-sm font-bold text-coral">{c.title}</p><p className="mt-1 text-xs text-slate-300">{c.situation}</p></button>)}</div></div>}
               </div>}
               {msgs.length > 0 && kase && <div className="space-y-3" aria-live="polite">
