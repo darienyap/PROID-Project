@@ -9,7 +9,7 @@ export interface Coach { title: string; body: string; limit?: string }
 export type AchId = 'like' | 'spot1' | 'firmno' | 'pause' | 'boundary' | 'report' | 'detective' | 'lab' | 'fortress' | 'cleaner' | 'upstander' | 'spot2'
 export const ACHIEVEMENTS: { id: AchId; label: string; emoji: string; pts: number; hint: string }[] = [
   { id:'like', label:'Good vibes', emoji:'💛', pts:10, hint:'Like a post. Most of the internet is fine.' },
-  { id:'spot1', label:'Red flag spotter', emoji:'🚩', pts:30, hint:'Find all 5 red flags in user_88213\'s messages.' },
+  { id:'spot1', label:'Red flag spotter', emoji:'🚩', pts:30, hint:'Find all 6 red flags in user_88213\'s messages.' },
   { id:'firmno', label:'Firm no', emoji:'✋', pts:20, hint:'Send a clear "no" to a stranger.' },
   { id:'pause', label:'Pause power', emoji:'⏸️', pts:20, hint:'Stop and think when you feel pressured.' },
   { id:'boundary', label:'Boundary set', emoji:'🧱', pts:20, hint:'Block or restrict an account.' },

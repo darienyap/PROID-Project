@@ -9,6 +9,7 @@ import { CASES, TOPICS, OUTCOMES, NAVIGATOR, type Case, type TopicId } from '../
 import { RESOURCES, DIFFS } from '../../data/safetyResources'
 import { SAMPLES, scan, type ScanResult } from '../../utils/detection'
 import { useProgress } from '../../hooks/useProgress'
+import { usePersistedState } from '../../hooks/usePersistedState'
 
 type Tab = 'chat' | 'navigator' | 'journey' | 'outcomes' | 'scanner'
 interface Msg { from: 'bot' | 'me'; text: string; topic?: TopicId; part?: 'lead' | 'body' }
@@ -16,19 +17,21 @@ const res = (id: string) => RESOURCES.find(r => r.id === id)!
 
 export default function SafetyGuard() {
   const { p, patch, complete } = useProgress()
-  const [tab, setTab] = useState<Tab>('chat')
-  const [kase, setKase] = useState<Case | null>(null)
-  const [msgs, setMsgs] = useState<Msg[]>([])
-  const [explored, setExplored] = useState<Set<TopicId>>(new Set())
-  const [stage, setStage] = useState(1)
-  const [visited, setVisited] = useState<Set<number>>(new Set([1]))
-  const [harmPick, setHarmPick] = useState<number | null>(null)
-  const [infoSel, setInfoSel] = useState<Set<number>>(new Set())
-  const [infoChecked, setInfoChecked] = useState(false)
-  const [channelsSeen, setChannelsSeen] = useState<Set<string>>(new Set())
-  const [submitted, setSubmitted] = useState(false)
-  const [outSeen, setOutSeen] = useState<Set<string>>(new Set())
-  const [finished, setFinished] = useState(false)
+  const [tab, setTab] = usePersistedState<Tab>('guard.tab', 'chat')
+  const [kaseId, setKaseId] = usePersistedState<string | null>('guard.case', null)
+  const kase = CASES.find(c => c.id === kaseId) ?? null
+  const setKase = (c: Case | null) => setKaseId(c?.id ?? null)
+  const [msgs, setMsgs] = usePersistedState<Msg[]>('guard.msgs', [])
+  const [explored, setExplored] = usePersistedState<Set<TopicId>>('guard.explored', new Set())
+  const [stage, setStage] = usePersistedState('guard.stage', 1)
+  const [visited, setVisited] = usePersistedState<Set<number>>('guard.visited', new Set([1]))
+  const [harmPick, setHarmPick] = usePersistedState<number | null>('guard.harmPick', null)
+  const [infoSel, setInfoSel] = usePersistedState<Set<number>>('guard.infoSel', new Set())
+  const [infoChecked, setInfoChecked] = usePersistedState('guard.infoChecked', false)
+  const [channelsSeen, setChannelsSeen] = usePersistedState<Set<string>>('guard.channelsSeen', new Set())
+  const [submitted, setSubmitted] = usePersistedState('guard.submitted', false)
+  const [outSeen, setOutSeen] = usePersistedState<Set<string>>('guard.outSeen', new Set())
+  const [finished, setFinished] = usePersistedState('guard.finished', false)
   const [showCases, setShowCases] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
   const [typing, setTyping] = useState(false)

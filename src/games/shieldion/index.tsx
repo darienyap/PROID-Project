@@ -8,11 +8,15 @@ import { validate } from '../../utils/answerValidation'
 import { dailyIndexes } from '../../utils/scoring'
 import { useProgress } from '../../hooks/useProgress'
 import RarityReveal from './RarityReveal'
+import { usePersistedState } from '../../hooks/usePersistedState'
 import Rich, { SAFETY_KEYS } from '../../components/Rich'
 
 type Mode = 'menu' | 'main' | 'daily'
 interface RoundResult { q: Question; concept: Concept | null; points: number; answer: string; timedOut?: boolean }
 const ROUND_SECONDS = 20
+const ALL_Q = [...QUESTIONS, ...DAILY_POOL]
+/** A run in progress, saved as ids because questions hold regexes that can't be stored. */
+interface SavedRun { mode: 'main' | 'daily'; qIds: string[]; idx: number; results: { qId: string; cId: string | null; points: number; answer: string; timedOut?: boolean }[] }
 type Feedback = { kind: 'unknown' | 'unsafe' | 'empty'; text: string } | null
 
 /** Random sample of `n` questions, preferring ones not played last time. */
@@ -42,7 +46,7 @@ export default function Shieldion() {
 
   // Per-round countdown. `round` bumps on every new round (incl. restarts) so the clock always resets.
   // Wrong/unknown answers don't stop it; a valid answer or skip does. Players can switch it off on the menu.
-  const [timed, setTimed] = useState(true)
+  const [timed, setTimed] = usePersistedState('shieldion.timed', true)
   const [round, setRound] = useState(0)
   const [left, setLeft] = useState(ROUND_SECONDS)
   const playing = mode !== 'menu' && !finished && !current && !!q
@@ -57,6 +61,22 @@ export default function Shieldion() {
     }, 200)
     return () => clearInterval(t)
   }, [playing, timed, round, q])
+
+  // Remember the run as it goes, so leaving the page (or "Exit to menu") can be continued later.
+  const [saved, setSaved] = usePersistedState<SavedRun | null>('shieldion.run', null)
+  useEffect(() => {
+    if (mode === 'menu') return
+    if (finished) { setSaved(null); return }
+    setSaved({ mode, qIds: questions.map(x => x.id), idx, results: results.map(r => ({ qId: r.q.id, cId: r.concept?.id ?? null, points: r.points, answer: r.answer, timedOut: r.timedOut })) })
+  }, [mode, finished, questions, idx, results, setSaved])
+  const resume = () => {
+    if (!saved) return
+    const qs = saved.qIds.map(id => ALL_Q.find(x => x.id === id))
+    if (qs.some(x => !x)) { setSaved(null); return }
+    const rs: RoundResult[] = saved.results.map(r => { const qq = ALL_Q.find(x => x.id === r.qId)!; return { q: qq, concept: qq.concepts.find(c => c.id === r.cId) ?? null, points: r.points, answer: r.answer, timedOut: r.timedOut } })
+    setQuestions(qs as Question[]); setMode(saved.mode); setIdx(saved.idx); setResults(rs); setCurrent(null); setFb(null); setText(''); setShowEx(false); setTries(0); setFinished(false); setRound(r => r + 1); setLeft(ROUND_SECONDS)
+  }
+  const canResume = !!saved && saved.idx < saved.qIds.length
 
   const start = (m: Mode) => {
     if (m === 'daily') setQuestions(dailyIndexes(DAILY_POOL.length).map(i => DAILY_POOL[i]))
@@ -101,7 +121,8 @@ export default function Shieldion() {
               </div>
               <p className="mt-3 text-xs text-slate-400">Rarity tiers are a demo, based on a predefined answer bank. They do not reflect real community response frequencies.</p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <button className="btn-violet" onClick={() => start('main')}><Zap aria-hidden size={16} /> {p.done.think ? 'REPLAY SHIELDION' : 'START SHIELDION'}</button>
+                {canResume && saved && <button className="btn-violet" onClick={resume}><RotateCcw aria-hidden size={16} /> CONTINUE {saved.mode === 'daily' ? 'DAILY CHALLENGE' : 'GAME'} · ROUND {saved.idx + 1} OF {saved.qIds.length}</button>}
+                <button className={canResume ? 'btn-ghost' : 'btn-violet'} onClick={() => start('main')}><Zap aria-hidden size={16} /> {canResume ? 'START A NEW GAME' : p.done.think ? 'REPLAY SHIELDION' : 'START SHIELDION'}</button>
                 <button className="btn-ghost" onClick={() => start('daily')}><CalendarDays aria-hidden size={16} /> Daily challenge (3 questions)</button>
               </div>
               <button role="switch" aria-checked={timed} onClick={() => setTimed(t => !t)} className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/10">

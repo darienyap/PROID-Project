@@ -5,6 +5,7 @@ import CompletionScreen from '../../components/CompletionScreen'
 import { useProgress } from '../../hooks/useProgress'
 import { THREADS, FLAG_COUNT, MY_COMMENTS, type Flag, type Msg, type Reply } from '../../data/socialScenarios'
 import Phone from './Phone'
+import { usePersistedState } from '../../hooks/usePersistedState'
 import Rich, { SAFETY_KEYS } from '../../components/Rich'
 import Redesign from './Redesign'
 import { DEFAULTS, SETTING_HELP, PICKS, ACHIEVEMENTS, MAX_POINTS, type AchId, type Coach, type CommentAct, type LeakState, type Pick5, type Screen, type Settings, type Status } from './types'
@@ -30,33 +31,33 @@ const INTRO: Coach = { title:'Welcome to Loop', body:'Loop is a fictional social
 
 export default function SocialSimulator() {
   const { p, patch, complete } = useProgress()
-  const [stage, setStage] = useState(1)
-  const [max, setMax] = useState(1)
-  const [screen, setScreen] = useState<Screen>('feed')
-  const [settings, setSettings] = useState<Settings>(DEFAULTS)
-  const [status, setStatusMap] = useState<Record<string, Status>>({})
-  const [liked, setLiked] = useState<Set<string>>(new Set())
-  const [revealed, setRevealed] = useState<Set<string>>(new Set())
-  const [inspected, setInspected] = useState<Set<string>>(new Set())
-  const [changed, setChanged] = useState<Set<string>>(new Set())
+  const [stage, setStage] = usePersistedState('sim.stage', 1)
+  const [max, setMax] = usePersistedState('sim.max', 1)
+  const [screen, setScreen] = usePersistedState<Screen>('sim.screen', 'feed')
+  const [settings, setSettings] = usePersistedState<Settings>('sim.settings', DEFAULTS)
+  const [status, setStatusMap] = usePersistedState<Record<string, Status>>('sim.status', {})
+  const [liked, setLiked] = usePersistedState<Set<string>>('sim.liked', new Set())
+  const [revealed, setRevealed] = usePersistedState<Set<string>>('sim.revealed', new Set())
+  const [inspected, setInspected] = usePersistedState<Set<string>>('sim.inspected', new Set())
+  const [changed, setChanged] = usePersistedState<Set<string>>('sim.changed', new Set())
   const [lastSetting, setLastSetting] = useState<string | null>(null)
   const [banner, setBanner] = useState(false)
-  const [coach, setCoach] = useState<Coach>(INTRO)
-  const [why5, setWhy5] = useState(false)
-  const [picks, setPicks] = useState<Set<Pick5>>(new Set())
-  const [done, setDone] = useState(false)
-  const [blockedFirst, setBlockedFirst] = useState(false)
+  const [coach, setCoach] = usePersistedState<Coach>('sim.coach', INTRO)
+  const [why5, setWhy5] = usePersistedState('sim.why5', false)
+  const [picks, setPicks] = usePersistedState<Set<Pick5>>('sim.picks', new Set())
+  const [done, setDone] = usePersistedState('sim.done', false)
+  const [blockedFirst, setBlockedFirst] = usePersistedState('sim.blockedFirst', false)
   // interactive extras
-  const [sent, setSent] = useState<Record<string, Msg[]>>({})
+  const [sent, setSent] = usePersistedState<Record<string, Msg[]>>('sim.sent', {})
   const [typing, setTyping] = useState<string | null>(null)
-  const [replied, setReplied] = useState<Set<string>>(new Set())
-  const [seen, setSeen] = useState<Set<string>>(new Set())
-  const [flags, setFlags] = useState<Set<string>>(new Set())
-  const [comments, setComments] = useState<Record<string, CommentAct>>({})
-  const [leak, setLeak] = useState<LeakState>({ reported: false, checked: false })
-  const [ach, setAch] = useState<Set<AchId>>(new Set())
+  const [replied, setReplied] = usePersistedState<Set<string>>('sim.replied', new Set())
+  const [seen, setSeen] = usePersistedState<Set<string>>('sim.seen', new Set())
+  const [flags, setFlags] = usePersistedState<Set<string>>('sim.flags', new Set())
+  const [comments, setComments] = usePersistedState<Record<string, CommentAct>>('sim.comments', {})
+  const [leak, setLeak] = usePersistedState<LeakState>('sim.leak', { reported: false, checked: false })
+  const [ach, setAch] = usePersistedState<Set<AchId>>('sim.ach', new Set())
   const [toast, setToast] = useState<AchId | null>(null)
-  const achRef = useRef<Set<AchId>>(new Set())
+  const achRef = useRef<Set<AchId>>(ach)
   const [wide] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 1024px)').matches)
   const timers = useRef<number[]>([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])

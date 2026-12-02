@@ -7,20 +7,21 @@ export const THREADS: Thread[] = [
   { id:'t1', name:'user_88213', handle:'@user_88213', relation:'stranger', color:'#64748b', flagged:true, request:true, preview:'hey cutie 😏',
     msgs:[
       {from:'them',text:'hey cutie 😏',flags:[{id:'t1-cutie',phrase:'hey cutie 😏',why:'A sexualised opener from someone you have never met.'}]},
-      {from:'them',text:'ur so hot in ur pics',flags:[{id:'t1-hot',phrase:'ur so hot',why:'Comments about your body from a stranger are unwanted sexual attention, and often a warm-up for a request.'}]},
-      {from:'them',text:'send me a pic so i know ur real. dont tell anyone ok?',flags:[
+      {from:'them',text:'saw ur ig stories, ur so hot in ur pics leh',flags:[{id:'t1-hot',phrase:'ur so hot',why:'Comments about your body from a stranger are unwanted sexual attention, and often a warm-up for a request.'}]},
+      {from:'them',text:'add me on tele, then send me a pic so i know ur real. dont tell anyone ok?',flags:[
+        {id:'t1-tele',phrase:'add me on tele',why:'Moving you to a more private app like Telegram makes the chat harder for others to see or for the platform to act on.'},
         {id:'t1-pic',phrase:'send me a pic',why:'A stranger asking for photos is a classic warning sign, especially this early.'},
         {id:'t1-real',phrase:'so i know ur real',why:'A made-up reason to make the request sound normal. You do not have to prove anything.'},
         {id:'t1-secret',phrase:'dont tell anyone',why:'Secrecy requests isolate you. Safe people do not need you to keep secrets.'}]},
     ] },
-  { id:'t2', name:'Jamie', handle:'@jamie.tan', relation:'friend', color:'#D677A8', flagged:false, request:false, preview:'are you coming to the study session later?',
-    msgs:[{from:'them',text:'are you coming to the study session later?'},{from:'me',text:'yep, saving you a seat'},{from:'them',text:'legend 🙏'}] },
-  { id:'t4', name:'Rina (new classmate)', handle:'@rina.k', relation:'follower', color:'#20B8A5', flagged:false, request:true, preview:'Hi! Adding you to the Y2 project chat. Is that ok?',
-    msgs:[{from:'them',text:'Hi! Adding you to the Y2 project chat. Is that ok?'}] },
+  { id:'t2', name:'Jamie', handle:'@jamie.tan', relation:'friend', color:'#D677A8', flagged:false, request:false, preview:'eh u coming for study sesh later?',
+    msgs:[{from:'them',text:'eh u coming for study sesh later?'},{from:'me',text:'can, i chope seat for u'},{from:'them',text:'shiok, legend 🙏'}] },
+  { id:'t4', name:'Rina (new classmate)', handle:'@rina.k', relation:'follower', color:'#20B8A5', flagged:false, request:true, preview:'Hi! Can I add you to the Y2 project tele group?',
+    msgs:[{from:'them',text:'Hi! Can I add you to the Y2 project tele group? 😊'}] },
   { id:'t3', name:'n1ght.v1b3s_7', handle:'@n1ght.v1b3s_7', relation:'stranger', color:'#7c3aed', flagged:true, request:true, preview:'its me again 🙂',
     msgs:[
-      {from:'them',text:'its me again 🙂 u blocked me?? rude',flags:[{id:'t3-rude',phrase:'u blocked me?? rude',why:'Guilt-tripping you for setting a boundary. Blocking someone is never rude.'}]},
-      {from:'them',text:'dont be like that. just one pic and i will leave u alone',flags:[
+      {from:'them',text:'its me again 🙂 u blocked me?? rude sia',flags:[{id:'t3-rude',phrase:'u blocked me?? rude',why:'Guilt-tripping you for setting a boundary. Blocking someone is never rude.'}]},
+      {from:'them',text:'dont like that la. just one pic and i will leave u alone',flags:[
         {id:'t3-one',phrase:'just one pic',why:'"Just one" tries to make a big ask sound small. It rarely ends at one.'},
         {id:'t3-leave',phrase:'i will leave u alone',why:'Offering to stop only if you comply is pressure, not a deal.'}]},
     ] },
@@ -32,14 +33,14 @@ export const FLAG_COUNT: Record<string, number> = Object.fromEntries(THREADS.map
 export interface Reply { id: string; text: string; kind: 'good' | 'meh' | 'stop'; them?: string; title: string; body: string; limit?: string; hides?: string[] }
 export const REPLIES: Record<string, Reply[]> = {
   t1: [
-    { id:'no', text:'Not interested. Please stop messaging me.', kind:'good', them:'whatever ur boring', title:'Clear and done', body:'A short, clear no is enough. You don\'t owe an explanation or a second reply.', limit:'They may push back, like here. You can stop replying and use block or report.' },
-    { id:'who', text:'who is this?', kind:'meh', hides:['lol'], them:'a fan 😏 send that pic and ill tell u', title:'Replying keeps it going', body:'Being curious is natural, but a reply tells them you\'re engaged and gives them another chance to push.' },
-    { id:'lol', text:'haha thanks 😅', kind:'meh', them:'so send one then 😏', title:'Polite can be read as a yes', body:'Being polite to avoid awkwardness is really common. But they may read it as an opening. You never have to be nice to someone pressuring you.' },
+    { id:'no', text:'Not interested. Please stop messaging me.', kind:'good', them:'whatever, so boring one', title:'Clear and done', body:'A short, clear no is enough. You don\'t owe an explanation or a second reply.', limit:'They may push back, like here. You can stop replying and use block or report.' },
+    { id:'who', text:'who is this?', kind:'meh', hides:['lol'], them:'a fan lor 😏 send that pic then i tell u', title:'Replying keeps it going', body:'Being curious is natural, but a reply tells them you\'re engaged and gives them another chance to push.' },
+    { id:'lol', text:'haha thanks 😅', kind:'meh', them:'so send one la 😏', title:'Polite can be read as a yes', body:'Being polite to avoid awkwardness is really common. But they may read it as an opening. You never have to be nice to someone pressuring you.' },
     { id:'send', text:'ok fine, sending one 📷', kind:'stop', title:'', body:'' },
   ],
   t3: [
     { id:'no', text:'Stop contacting me. I\'m reporting this account.', kind:'good', title:'Boundary stated', body:'Naming the boundary and the consequence is clear and firm. Now follow through: report, then block.', limit:'They may just make another account. That is a platform design problem, not your failure.' },
-    { id:'why', text:'why are you doing this', kind:'meh', them:'cos ur cute. one pic and im gone', title:'You don\'t need their reasons', body:'Asking why invites more pressure. Their reasons don\'t change your answer.' },
+    { id:'why', text:'why are you doing this', kind:'meh', them:'cos ur cute mah. one pic and im gone', title:'You don\'t need their reasons', body:'Asking why invites more pressure. Their reasons don\'t change your answer.' },
     { id:'send', text:'fine, just one', kind:'stop', title:'', body:'' },
   ],
 }

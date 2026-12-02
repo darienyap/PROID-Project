@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ChevronDown, ShieldAlert, Bell, UserX, ArrowRight } from 'lucide-react'
 import { ACTIONS, type ActionId } from '../data/actions'
 import ScrollLink from '../components/ScrollLink'
+import SpotItQuiz from '../components/SpotItQuiz'
 
 const THREATS = [
   { t:'Online Sexual Harassment', d:'Repeated or unwelcome sexual comments, messages or behaviour directed at someone online.', e:'A fictional account keeps replying to Ari\'s stories with sexual comments after being told to stop.', w:'It is humiliating, can make people feel unsafe, and is often brushed off as "just a joke", which makes it harder to speak up.' },
@@ -38,6 +39,8 @@ export default function Home() {
         </div>
         <PhoneHero />
       </section>
+
+      <SpotItQuiz />
 
       <section id="threats" className="mx-auto max-w-5xl scroll-mt-20 px-4 py-12">
         <p className="eyebrow text-coral">What is online sexual harm?</p>
