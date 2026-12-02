@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bot, RotateCcw, ExternalLink, ChevronRight, Check, Search, Compass, Route, FileSearch, ScanLine, LifeBuoy, ArrowRight, X } from 'lucide-react'
+import { Bot, RotateCcw, ExternalLink, ChevronRight, Check, Search, Compass, Route, FileSearch, ScanLine, LifeBuoy, ArrowRight, X, Sparkles, Heart, Camera } from 'lucide-react'
+import { RES_ICON, KIND_ICON, CASE_STYLE, NAV_ICON, TOPIC_ICON, OUTCOME_ICON, iconFor } from './icons'
 import GameHeader from '../../components/GameHeader'
 import CompletionScreen from '../../components/CompletionScreen'
 import { CASES, TOPICS, OUTCOMES, NAVIGATOR, type Case, type TopicId } from '../../data/reportingCases'
@@ -76,33 +77,40 @@ export default function SafetyGuard() {
               <p className="max-w-xs text-[11px] text-slate-400">Rule-based prototype. It cannot identify people, predict outcomes or read your real conversations, and it does not submit reports.</p>
             </div>
 
+            <div key={tab} className="animate-fadeUp">
             {tab === 'chat' && <>
               {!kase && msgs.length === 0 && <div className="animate-fadeUp">
-                <div className="rounded-2xl rounded-tl-sm bg-white/10 p-4"><p className="text-slate-100">Not sure what to do about an online sexual harm situation? Explore a fictional case to understand your options, reporting channels and possible next steps.</p></div>
+                <div className="flex items-start gap-3"><span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-coral/20 text-coral"><Sparkles aria-hidden size={18} /></span>
+                  <div className="rounded-2xl rounded-tl-sm bg-white/10 p-4"><p className="font-bold text-white">Hey, I'm Safety Guard 👋</p><p className="mt-1 text-slate-100">Not sure what to do about an online sexual harm situation? Explore a fictional case to understand your options, reporting channels and possible next steps.</p></div></div>
                 {!showCases ? <><div className="mt-4 grid gap-2 sm:grid-cols-2">
                   <button className="btn-coral" onClick={() => setShowCases(true)}><Search aria-hidden size={16} /> EXPLORE A CASE</button>
                   <button className="btn-ghost" onClick={() => setTab('navigator')}><Compass aria-hidden size={16} /> UNDERSTAND REPORTING OPTIONS</button>
                   <button className="btn-ghost" onClick={() => setTab('outcomes')}><FileSearch aria-hidden size={16} /> WHAT HAPPENS AFTER REPORTING?</button>
                   <Link className="btn-ghost" to="/support"><LifeBuoy aria-hidden size={16} /> GET SUPPORT IN SINGAPORE</Link></div>
                   <div className="mt-6"><p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Or jump straight into a fictional case</p>
-                    <div className="grid gap-2 sm:grid-cols-2">{CASES.map(c => <button key={c.id} onClick={() => pickCase(c)} className="group rounded-xl border border-white/10 bg-white/5 p-3 text-left transition hover:border-coral hover:bg-coral/10"><p className="flex items-center justify-between gap-2 text-sm font-bold text-coral">{c.title}<ChevronRight aria-hidden size={14} className="shrink-0 opacity-50 transition group-hover:translate-x-0.5 group-hover:opacity-100" /></p><p className="mt-1 text-xs text-slate-300">{c.situation}</p>{p.optional.cases.includes(c.id) && <p className="mt-1 text-[11px] text-teal"><Check aria-hidden size={11} className="mr-1 inline" />Completed before</p>}</button>)}</div></div>
+                    <div className="grid gap-2 sm:grid-cols-2">{CASES.map((c, i) => <CaseCard key={c.id} c={c} i={i} onPick={pickCase} done={p.optional.cases.includes(c.id)} />)}</div></div>
                   <div className="mt-6"><p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Good to know</p>
-                    <div className="grid gap-2 sm:grid-cols-3">{[
-                      ['It is not your fault', 'Whatever happened, the person causing harm is responsible, not you.'],
-                      ['Save evidence first', 'Screenshot messages, usernames and links before you block or delete.'],
-                      ['You can get support anytime', 'Talking to someone is an option whether or not you report.'],
-                    ].map(([t, d]) => <div key={t} className="rounded-lg bg-black/25 p-3 text-xs" style={{ borderLeft: '3px solid #FF8066' }}><p className="font-bold text-slate-100">{t}</p><p className="mt-1 text-slate-300">{d}</p></div>)}</div></div></>
-                  : <div className="mt-4 animate-fadeUp"><p className="mb-2 text-sm font-semibold">Choose a fictional case (all non-explicit):</p><div className="grid gap-2 sm:grid-cols-2">{CASES.map(c => <button key={c.id} onClick={() => pickCase(c)} className="rounded-xl border border-white/15 bg-white/5 p-3 text-left transition hover:border-coral hover:bg-coral/10"><p className="text-sm font-bold text-coral">{c.title}</p><p className="mt-1 text-xs text-slate-300">{c.situation}</p></button>)}</div></div>}
+                    <div className="grid gap-2 sm:grid-cols-3">{([
+                      [Heart, '#D677A8', 'It is not your fault', 'Whatever happened, the person causing harm is responsible, not you.'],
+                      [Camera, '#20B8A5', 'Save evidence first', 'Screenshot messages, usernames and links before you block or delete.'],
+                      [LifeBuoy, '#8B72D9', 'You can get support anytime', 'Talking to someone is an option whether or not you report.'],
+                    ] as const).map(([Icon, col, t, d], i) => <div key={t} className="animate-fadeUp rounded-xl bg-black/25 p-3 text-xs" style={{ animationDelay: `${300 + i * 80}ms` }}>
+                      <span className="grid h-8 w-8 place-items-center rounded-lg" style={{ background: col + '26', color: col }}><Icon aria-hidden size={16} /></span>
+                      <p className="mt-2 font-bold text-slate-100">{t}</p><p className="mt-1 text-slate-300">{d}</p></div>)}</div></div></>
+                  : <div className="mt-4 animate-fadeUp"><p className="mb-2 text-sm font-semibold">Choose a fictional case (all non-explicit):</p><div className="grid gap-2 sm:grid-cols-2">{CASES.map((c, i) => <CaseCard key={c.id} c={c} i={i} onPick={pickCase} done={p.optional.cases.includes(c.id)} />)}</div></div>}
               </div>}
               {msgs.length > 0 && kase && <div className="space-y-3" aria-live="polite">
                 {msgs.map((m, i) => m.from === 'me'
                   ? <div key={i} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-sm bg-coral px-4 py-2 text-sm font-semibold text-ink">{m.text}</div>
-                  : <div key={i} className="max-w-[95%] animate-fadeUp rounded-2xl rounded-tl-sm bg-white/10 p-4 text-sm">{m.topic ? <TopicBody c={kase} t={m.topic} /> : <p>{m.text}</p>}</div>)}
+                  : <div key={i} className="flex max-w-[95%] animate-fadeUp items-start gap-2.5"><span className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-coral text-ink"><Bot aria-hidden size={16} /></span>
+                    <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm bg-white/10 p-4 text-sm">{m.topic ? <TopicBody c={kase} t={m.topic} /> : <p>{m.text}</p>}</div></div>)}
                 <div ref={endRef} />
                 <div className="rounded-xl border border-white/10 p-3"><p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Ask next</p>
-                  <div className="flex flex-wrap gap-2">{TOPICS.map(t => <button key={t.id} onClick={() => ask(t.id)} className={`rounded-full border px-3 py-2 text-xs font-bold transition ${explored.has(t.id) ? 'border-teal/60 bg-teal/10 text-teal' : 'border-coral/60 hover:bg-coral/15'}`}>{explored.has(t.id) && <Check aria-hidden size={12} className="mr-1 inline" />}{t.label}</button>)}</div>
+                  <div className="flex flex-wrap gap-2">{TOPICS.map(t => { const TIcon = iconFor(TOPIC_ICON, t.id)
+                    return <button key={t.id} onClick={() => ask(t.id)} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition ${explored.has(t.id) ? 'border-teal/60 bg-teal/10 text-teal' : 'border-coral/60 hover:bg-coral/15'}`}>{explored.has(t.id) ? <Check aria-hidden size={13} /> : <TIcon aria-hidden size={13} className="text-coral" />}{t.label}</button> })}</div>
                   <div className="mt-3 flex flex-wrap gap-2"><button className="btn-coral !min-h-[40px] !py-2" onClick={() => setTab('journey')}>Start the reporting journey <ChevronRight aria-hidden size={15} /></button><button className="btn-ghost !min-h-[40px] !py-2" onClick={() => setShowCases(true)}>Switch case</button></div>
-                  {showCases && <div className="mt-3 grid gap-2 sm:grid-cols-2">{CASES.map(c => <button key={c.id} onClick={() => pickCase(c)} className="rounded-lg border border-white/15 bg-white/5 p-2 text-left text-xs font-bold hover:border-coral">{c.title}</button>)}</div>}
+                  {showCases && <div className="mt-3 grid gap-2 sm:grid-cols-2">{CASES.map(c => { const s = CASE_STYLE[c.id]; const CIcon = s?.Icon ?? Search
+                    return <button key={c.id} onClick={() => pickCase(c)} className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 p-2 text-left text-xs font-bold hover:bg-white/10"><CIcon aria-hidden size={15} style={{ color: s?.color }} />{c.title}</button> })}</div>}
                 </div></div>}
             </>}
 
@@ -112,6 +120,7 @@ export default function SafetyGuard() {
                 channelsSeen={channelsSeen} setChannelsSeen={setChannelsSeen} submitted={submitted} setSubmitted={setSubmitted} outSeen={outSeen} setOutSeen={setOutSeen} ready={journeyReady} finish={finish} />)}
             {tab === 'outcomes' && <Outcomes c={kase} seen={outSeen} setSeen={setOutSeen} />}
             {tab === 'scanner' && <Scanner onSupport={() => setTab('navigator')} onScan={() => patch(s => ({ ...s, optional: { ...s.optional, scanner: s.optional.scanner + 1 } }))} />}
+            </div>
           </section>
 
           <aside className="space-y-4">
@@ -122,7 +131,9 @@ export default function SafetyGuard() {
                 : <p className="mt-1 text-sm text-slate-300">Choose a case to begin.</p>}
               <button className="btn-ghost mt-3 w-full !min-h-[40px] text-sm" onClick={reset}><RotateCcw aria-hidden size={14} /> Reset session</button></div>
             <div className="glass p-4"><p className="eyebrow text-slate-400">Resources</p>
-              <ul className="mt-2 space-y-2 text-sm">{RESOURCES.filter(r => r.url).map(r => <li key={r.id}><a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold hover:underline" style={{ color: r.color }}>{r.name} <ExternalLink aria-hidden size={12} /><span className="sr-only"> (opens in new tab)</span></a><br /><span className="text-[11px] text-slate-400">{r.kind}</span></li>)}</ul>
+              <ul className="mt-2 space-y-2.5 text-sm">{RESOURCES.filter(r => r.url).map(r => { const RIcon = iconFor(RES_ICON, r.id)
+                return <li key={r.id} className="flex gap-2.5"><span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg" style={{ background: r.color + '26', color: r.color }}><RIcon aria-hidden size={16} /></span>
+                  <span className="min-w-0"><a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold hover:underline" style={{ color: r.color }}>{r.name} <ExternalLink aria-hidden size={12} /><span className="sr-only"> (opens in new tab)</span></a><br /><span className="text-[11px] text-slate-400">{r.kind}</span></span></li> })}</ul>
               <Link to="/support" className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-coral">Full support page <ArrowRight aria-hidden size={14} /></Link></div>
           </aside>
         </div>
@@ -143,9 +154,22 @@ function TopicBody({ c, t }: { c: Case; t: TopicId }) {
   </div>
 }
 
+function CaseCard({ c, i, onPick, done }: { c: Case; i: number; onPick: (c: Case) => void; done?: boolean }) {
+  const s = CASE_STYLE[c.id] ?? { Icon: Search, color: '#FF8066' }
+  const [num, name] = c.title.includes(' · ') ? c.title.split(' · ') : ['', c.title]
+  return <button onClick={() => onPick(c)} className="group flex animate-fadeUp gap-3 rounded-xl border bg-white/5 p-3 text-left transition-colors hover:bg-white/10" style={{ animationDelay: `${i * 70}ms`, borderColor: s.color + '55' }}>
+    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl" style={{ background: s.color + '22', color: s.color }}><s.Icon aria-hidden size={22} /></span>
+    <span className="min-w-0 flex-1">
+      {num && <span className="block text-[10px] font-extrabold uppercase tracking-widest" style={{ color: s.color }}>{num}</span>}
+      <span className="flex items-center justify-between gap-2 text-sm font-bold text-white">{name}<ChevronRight aria-hidden size={14} className="shrink-0 opacity-40 transition-opacity group-hover:opacity-100" /></span>
+      <span className="mt-1 block text-xs text-slate-300">{c.situation}</span>
+      {done && <span className="mt-1 flex items-center gap-1 text-[11px] text-teal"><Check aria-hidden size={11} />Completed before</span>}
+    </span></button>
+}
+
 function PickFirst({ onPick, goChat }: { onPick: (c: Case) => void; goChat: () => void }) {
   return <div><p className="font-semibold">Pick a fictional case to walk through the reporting journey.</p>
-    <div className="mt-3 grid gap-2 sm:grid-cols-2">{CASES.map(c => <button key={c.id} onClick={() => { onPick(c) }} className="rounded-xl border border-white/15 bg-white/5 p-3 text-left hover:border-coral"><p className="text-sm font-bold text-coral">{c.title}</p><p className="mt-1 text-xs text-slate-300">{c.situation}</p></button>)}</div>
+    <div className="mt-3 grid gap-2 sm:grid-cols-2">{CASES.map((c, i) => <CaseCard key={c.id} c={c} i={i} onPick={onPick} />)}</div>
     <button className="mt-4 text-xs underline text-slate-400" onClick={goChat}>Back to the guide chat</button></div>
 }
 
@@ -153,14 +177,24 @@ function Navigator() {
   const [sel, setSel] = useState(NAVIGATOR[0].id)
   const n = NAVIGATOR.find(x => x.id === sel)!
   return <div>
-    <h2 className="h-display text-2xl">Singapore reporting navigator</h2>
-    <p className="mt-1 text-sm text-slate-300">What happened? You'll see the routes that may fit, in a suggested order. Procedures depend on your individual situation.</p>
-    <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Type of situation">{NAVIGATOR.map(x => <button key={x.id} role="radio" aria-checked={sel === x.id} onClick={() => setSel(x.id)} className={`rounded-full border px-3 py-2 text-xs font-bold ${sel === x.id ? 'border-coral bg-coral text-ink' : 'border-white/20 hover:bg-white/10'}`}>{x.label}</button>)}</div>
-    <ol className="mt-4 space-y-3">{n.routes.map((r, i) => { const rs = res(r.res); return <li key={r.res} className="flex gap-3 animate-fadeUp rounded-xl border bg-white/5 p-3" style={{ borderColor: rs.color + '77' }}>
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full font-bold text-ink" style={{ background: rs.color }}>{i + 1}</span>
-      <div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: rs.color }}>{r.role} · {rs.kind}</p><p className="font-bold">{rs.name}</p><p className="text-sm text-slate-300">{r.note}</p>
-        {rs.url && <a href={rs.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-bold underline">{rs.url.replace('https://', '')} <ExternalLink aria-hidden size={11} /><span className="sr-only"> (opens in new tab)</span></a>}</div></li> })}</ol>
-    <div className="mt-5 grid gap-2 sm:grid-cols-2">{DIFFS.slice(0, 4).map(d => <p key={d.t} className="rounded-lg bg-black/25 p-2.5 text-xs" style={{ borderLeft: `3px solid ${d.c}` }}><b>{d.t}:</b> <span className="text-slate-300">{d.d}</span></p>)}</div>
+    <div className="flex items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-coral/20 text-coral"><Compass aria-hidden size={22} /></span><h2 className="h-display text-2xl">Singapore reporting navigator</h2></div>
+    <p className="mt-2 text-sm text-slate-300">What happened? You'll see the routes that may fit, in a suggested order. Procedures depend on your individual situation.</p>
+    <div className="mt-3 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Type of situation">{NAVIGATOR.map(x => { const NIcon = iconFor(NAV_ICON, x.id); const on = sel === x.id
+      return <button key={x.id} role="radio" aria-checked={on} onClick={() => setSel(x.id)} className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-xs font-bold transition-colors ${on ? 'border-coral bg-coral text-ink' : 'border-white/15 bg-white/5 hover:bg-white/10'}`}>
+        <NIcon aria-hidden size={18} className={`shrink-0 ${on ? '' : 'text-coral'}`} />{x.label}</button> })}</div>
+    <p className="mt-5 text-xs font-bold uppercase tracking-widest text-slate-400">Suggested routes</p>
+    <ol key={sel} className="relative mt-2 space-y-3">
+      <span aria-hidden className="absolute bottom-6 left-[34px] top-6 w-px bg-white/15" />
+      {n.routes.map((r, i) => { const rs = res(r.res); const RIcon = iconFor(RES_ICON, r.res)
+        return <li key={r.res} className="relative flex animate-fadeUp gap-3 rounded-xl border bg-navy/80 p-3" style={{ borderColor: rs.color + '77', animationDelay: `${i * 90}ms` }}>
+          <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl text-ink" style={{ background: rs.color }}><RIcon aria-hidden size={20} />
+            <span className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full border-2 border-navy bg-white text-[10px] font-extrabold text-ink">{i + 1}</span></span>
+          <div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: rs.color }}>{r.role} · {rs.kind}</p><p className="font-bold">{rs.name}</p><p className="text-sm text-slate-300">{r.note}</p>
+            {rs.url && <a href={rs.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-bold underline">{rs.url.replace('https://', '')} <ExternalLink aria-hidden size={11} /><span className="sr-only"> (opens in new tab)</span></a>}</div></li> })}</ol>
+    <p className="mt-6 text-xs font-bold uppercase tracking-widest text-slate-400">Know the difference</p>
+    <div className="mt-2 grid gap-2 sm:grid-cols-2">{DIFFS.slice(0, 4).map(d => { const DIcon = iconFor(KIND_ICON, d.t)
+      return <div key={d.t} className="flex gap-2.5 rounded-xl bg-black/25 p-3 text-xs"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg" style={{ background: d.c + '26', color: d.c }}><DIcon aria-hidden size={16} /></span>
+        <p><b style={{ color: d.c }}>{d.t}</b><br /><span className="text-slate-300">{d.d}</span></p></div> })}</div>
     <p className="mt-3 text-xs text-slate-400">Emotional support services are not reporting authorities, and not every service offers anonymous reporting. This is guidance, not legal advice, and details can change, so check each official site.</p>
   </div>
 }
@@ -182,6 +216,7 @@ function Journey(P: JProps) {
       {stage === 2 && <div><h3 className="font-display text-xl font-bold">Explore available channels</h3><p className="mt-1 text-sm text-slate-300">Tap each channel to see what it is for. Explore at least two.</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">{c.channels.map(id => { const r = res(id); const on = P.channelsSeen.has(id)
           return <button key={id} aria-pressed={on} onClick={() => { const n = new Set(P.channelsSeen); n.add(id); P.setChannelsSeen(n) }} className="rounded-xl border bg-white/5 p-3 text-left transition hover:bg-white/10" style={{ borderColor: on ? r.color : 'rgba(255,255,255,.15)' }}>
+            <span className="mb-2 grid h-9 w-9 place-items-center rounded-lg" style={{ background: r.color + '26', color: r.color }}>{(() => { const I = iconFor(RES_ICON, id); return <I aria-hidden size={18} /> })()}</span>
             <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: r.color }}>{r.kind}</p><p className="font-bold">{r.name}</p>{on ? <><p className="mt-1 text-xs text-slate-200">{r.blurb}</p><p className="mt-1 text-[11px] text-slate-400">{r.note}</p></> : <p className="mt-1 text-xs text-slate-400">Tap to learn more</p>}</button> })}</div></div>}
       {stage === 3 && <div><h3 className="font-display text-xl font-bold">Organise information</h3><p className="mt-1 text-sm text-slate-300">Which of these would help a report? Select the ones you would gather, then check. Fictional details only. Never include real private information here.</p>
         <div className="mt-3 grid gap-2">{c.info.map((it, i) => <button key={it.label} role="checkbox" aria-checked={P.infoSel.has(i)} onClick={() => toggleInfo(i)} className={`flex items-center gap-3 rounded-xl border p-3 text-left text-sm ${P.infoSel.has(i) ? 'border-coral bg-coral/10' : 'border-white/15 bg-white/5'}`}><span className={`grid h-5 w-5 shrink-0 place-items-center rounded border text-[11px] ${P.infoSel.has(i) ? 'border-coral bg-coral text-ink' : 'border-white/30'}`}>{P.infoSel.has(i) ? '✓' : ''}</span>{it.label}</button>)}</div>
@@ -206,9 +241,11 @@ function Outcomes({ c, seen, setSeen, embedded }: { c: Case | null; seen: Set<st
   const o = OUTCOMES.find(x => x.id === sel)
   return <div className={embedded ? 'mt-3' : ''}>
     {!embedded && <><h2 className="h-display text-2xl">What happens after reporting?</h2><p className="mt-1 text-sm text-slate-300">There is no single outcome. Click each to see what could happen and what Sam could do next.{!c && ' Pick a case in the chat to see case-specific advice.'}</p></>}
-    <div className="mt-3 grid gap-2 sm:grid-cols-3">{OUTCOMES.map(x => <button key={x.id} aria-pressed={sel === x.id} onClick={() => { setSel(x.id); const n = new Set(seen); n.add(x.id); setSeen(n) }} className="rounded-xl border p-3 text-left transition hover:bg-white/10" style={{ borderColor: sel === x.id ? x.color : 'rgba(255,255,255,.15)', background: sel === x.id ? x.color + '22' : 'rgba(255,255,255,.04)' }}>
-      <p className="text-[11px] font-extrabold tracking-widest" style={{ color: x.color }}>OUTCOME {x.id}{seen.has(x.id) ? ' ✓' : ''}</p><p className="font-bold">{x.title}</p><p className="text-xs text-slate-300">{x.tag}</p></button>)}</div>
-    {o && <div className="mt-3 animate-fadeUp rounded-xl border bg-white/5 p-4" style={{ borderColor: o.color + '88' }}>
+    <div className="mt-3 grid gap-2 sm:grid-cols-3">{OUTCOMES.map((x, i) => { const OIcon = iconFor(OUTCOME_ICON, x.id)
+      return <button key={x.id} aria-pressed={sel === x.id} onClick={() => { setSel(x.id); const n = new Set(seen); n.add(x.id); setSeen(n) }} className="animate-fadeUp rounded-xl border p-3 text-left transition-colors hover:bg-white/10" style={{ animationDelay: `${i * 80}ms`, borderColor: sel === x.id ? x.color : 'rgba(255,255,255,.15)', background: sel === x.id ? x.color + '22' : 'rgba(255,255,255,.04)' }}>
+        <span className="mb-2 grid h-10 w-10 place-items-center rounded-xl" style={{ background: x.color + '26', color: x.color }}><OIcon aria-hidden size={20} /></span>
+        <p className="text-[11px] font-extrabold tracking-widest" style={{ color: x.color }}>OUTCOME {x.id}{seen.has(x.id) ? ' ✓' : ''}</p><p className="font-bold">{x.title}</p><p className="text-xs text-slate-300">{x.tag}</p></button> })}</div>
+    {o && <div key={o.id} className="mt-3 animate-fadeUp rounded-xl border bg-white/5 p-4" style={{ borderColor: o.color + '88' }}>
       <p className="text-sm text-slate-100">{o.body}</p>{c && <p className="mt-2 rounded-lg bg-black/25 p-2 text-sm"><b>For this case:</b> {c.outcomeExtra[o.id as 'A' | 'B' | 'C']}</p>}
       <p className="mt-3 text-xs font-bold uppercase tracking-widest text-slate-400">Possible next steps</p><ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-slate-200">{o.next.map(n => <li key={n}>{n}</li>)}</ul>
       <p className="mt-3 text-xs text-slate-400">No outcome is guaranteed. Reporting can feel slow, and trying again, escalating or getting support are all valid.</p></div>}
