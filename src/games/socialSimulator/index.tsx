@@ -5,6 +5,7 @@ import CompletionScreen from '../../components/CompletionScreen'
 import { useProgress } from '../../hooks/useProgress'
 import { THREADS, FLAG_COUNT, MY_COMMENTS, type Flag, type Msg, type Reply } from '../../data/socialScenarios'
 import Phone from './Phone'
+import Rich, { SAFETY_KEYS } from '../../components/Rich'
 import Redesign from './Redesign'
 import { DEFAULTS, SETTING_HELP, PICKS, ACHIEVEMENTS, MAX_POINTS, type AchId, type Coach, type CommentAct, type LeakState, type Pick5, type Screen, type Settings, type Status } from './types'
 
@@ -252,8 +253,8 @@ export default function SocialSimulator() {
                 </div>
                 <div className="glass p-4" aria-live="polite">
                   <p className="eyebrow text-slate-400">{coach.title}</p>
-                  <p className="mt-1 text-slate-100">{coach.body}</p>
-                  {coach.limit && <p className="mt-2 rounded-lg bg-amber-400/10 p-2 text-sm text-amber-200"><b>Limits:</b> {coach.limit}</p>}
+                  <p className="mt-1 text-slate-100"><Rich text={coach.body} keys={SAFETY_KEYS} smart /></p>
+                  {coach.limit && <p className="mt-2 rounded-lg bg-amber-400/10 p-2 text-sm text-amber-200"><b>Limits:</b> <Rich text={coach.limit} keys={SAFETY_KEYS} smart /></p>}
                 </div>
                 {stage === 2 && blockedFirst && <div className="rounded-2xl border border-teal/40 bg-teal/10 p-4 text-sm"><p className="font-bold text-teal">Explore: what blocking does and does not prevent</p>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2"><p><b>Does:</b> removes the chat from your inbox, stops that account messaging you.</p><p><b>Does not:</b> stop a new account, remove what was sent, or tell the platform about the behaviour.</p></div>

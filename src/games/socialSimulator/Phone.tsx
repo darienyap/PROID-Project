@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Home, MessageCircle, Bell, User, ChevronLeft, MoreHorizontal, Heart, Eye, EyeOff, Lock, ShieldAlert, Settings as Cog, Flag, Ban, EyeOff as Hide, Check, Send, ImageOff, Laugh, Search } from 'lucide-react'
 import { THREADS, POSTS, MY_COMMENTS, PROFILE_DETAILS, REPLIES, FLAG_COUNT, LEAK_POST, type Thread, type Flag as FlagT, type Msg, type Reply } from '../../data/socialScenarios'
 import { ARI } from '../../data/characters'
+import Rich, { SAFETY_KEYS } from '../../components/Rich'
 import { SETTING_HELP, type Screen, type Settings, type Status, type MsgReq, type Who, type TagSet, type CommentAct, type LeakState } from './types'
 
 export interface PhoneProps {
@@ -229,7 +230,7 @@ function ThreadView(P: PhoneProps & { id: string }) {
       {!blurred && (P.sent[t.id] ?? []).map((m, i) => <div key={`s${i}`} className={`max-w-[80%] animate-fadeUp rounded-2xl px-3 py-2 text-sm ${m.from === 'me' ? 'ml-auto bg-teal text-ink' : 'bg-white/10'}`}>{m.text}</div>)}
       {!blurred && !isBlocked && (!all || P.typing === t.id) && <Typing />}
       {spot && miss > 0 && <p className="animate-shake text-center text-[11px] text-slate-400">Not a red flag. Keep looking 👀</p>}
-      {spot && foundHere.length > 0 && <ul className="space-y-1 rounded-xl bg-coral/10 p-2 text-[11px]">{foundHere.map(f => <li key={f.id} className="animate-fadeUp"><b className="text-coral">"{f.phrase}"</b> <span className="text-slate-200">{f.why}</span></li>)}
+      {spot && foundHere.length > 0 && <ul className="space-y-1 rounded-xl bg-coral/10 p-2 text-[11px]">{foundHere.map(f => <li key={f.id} className="animate-fadeUp"><b className="text-coral">"{f.phrase}"</b> <span className="text-slate-200"><Rich text={f.why} keys={SAFETY_KEYS} smart /></span></li>)}
         {foundHere.length === total && <li className="pt-1 font-bold text-teal">All {total} found. Behaviour like this is the signal, not how the profile looks.</li>}</ul>}
       {t.flagged && all && !blurred && !spot && !isBlocked && <p className="flex items-start gap-1.5 rounded-lg bg-coral/10 p-2 text-[11px] text-coral"><ShieldAlert aria-hidden size={13} className="mt-0.5 shrink-0" /> You don't have to reply. You can restrict, block or report from the ⋯ menu.</p>}
       {st === 'restricted' && <p className="rounded-lg bg-white/5 p-2 text-[11px] text-slate-300">Restricted: they can't see when you read their messages, and new messages are quieter.</p>}
@@ -275,7 +276,7 @@ function ProfileInner(P: PhoneProps & { t: Thread }) {
       <div className="mt-2 space-y-1.5">{details.map(d => <div key={d.id} className="rounded-xl border border-white/10 bg-white/5">
         <button className="flex w-full items-center justify-between px-3 py-2.5 text-left text-xs" aria-expanded={open === d.id} onClick={() => { setOpen(open === d.id ? null : d.id); P.inspect(t.id, d.id) }}>
           <span><span className="block font-bold">{d.label}</span><span className="text-slate-300">{d.value}</span></span>{P.inspected.has(`${t.id}:${d.id}`) && <Check aria-hidden size={14} className="text-teal" />}</button>
-        {open === d.id && <div className="space-y-1 border-t border-white/10 px-3 py-2 text-[11px] animate-fadeUp"><p><b className="text-teal">What it may suggest:</b> {d.tells}</p><p><b className="text-amber-300">What it doesn't prove:</b> {d.doesnt}</p></div>}</div>)}</div>
+        {open === d.id && <div className="space-y-1 border-t border-white/10 px-3 py-2 text-[11px] animate-fadeUp"><p><b className="text-teal">What it may suggest:</b> <Rich text={d.tells} keys={SAFETY_KEYS} smart /></p><p><b className="text-amber-300">What it doesn't prove:</b> <Rich text={d.doesnt} keys={SAFETY_KEYS} smart /></p></div>}</div>)}</div>
     </> : <p className="mt-4 rounded-xl bg-white/5 p-3 text-sm text-slate-300">{t.name} follows you and has chatted with you before. Nothing here looks unusual.</p>}
     <p className="mt-3 text-[10px] text-slate-500">Fictional profile. Judge behaviour, not looks or profile style.</p>
   </div>

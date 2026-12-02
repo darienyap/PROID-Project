@@ -8,6 +8,7 @@ import { validate } from '../../utils/answerValidation'
 import { dailyIndexes } from '../../utils/scoring'
 import { useProgress } from '../../hooks/useProgress'
 import RarityReveal from './RarityReveal'
+import Rich, { SAFETY_KEYS } from '../../components/Rich'
 
 type Mode = 'menu' | 'main' | 'daily'
 interface RoundResult { q: Question; concept: Concept | null; points: number; answer: string; timedOut?: boolean }
@@ -131,7 +132,7 @@ export default function Shieldion() {
         </div>
         <div><p className="eyebrow text-violet">Rarity tiers achieved</p><div className="mt-2 flex flex-wrap gap-2">{(Object.keys(TIERS) as (keyof typeof TIERS)[]).map(t => <span key={t} className="rounded-full border px-3 py-1 text-xs font-bold" style={{ borderColor: TIERS[t].color, color: TIERS[t].color }}>{TIERS[t].label} × {byTier(t)}</span>)}</div></div>
         <div><p className="eyebrow text-violet">Educational takeaways</p>
-          <ul className="mt-2 space-y-2 text-sm">{results.map(r => <li key={r.q.id} className="rounded-xl bg-white/5 p-3"><b>{r.q.title}:</b> {r.concept ? <>{r.concept.label}. <span className="text-slate-300">{r.concept.why}</span></> : <span className="text-slate-300">{r.timedOut ? 'Time ran out.' : 'Skipped.'} Valid answers include {r.q.examples.join(', ')}.</span>}</li>)}</ul></div>
+          <ul className="mt-2 space-y-2 text-sm">{results.map(r => <li key={r.q.id} className="rounded-xl bg-white/5 p-3"><b>{r.q.title}:</b> {r.concept ? <>{r.concept.label}. <span className="text-slate-300"><Rich text={r.concept.why} keys={SAFETY_KEYS} smart /></span></> : <span className="text-slate-300">{r.timedOut ? 'Time ran out.' : 'Skipped.'} Valid answers include {r.q.examples.join(', ')}.</span>}</li>)}</ul></div>
         {mode === 'main' && missed.length > 0 && <div><p className="eyebrow text-violet">More valid answers to discover next time</p><ul className="mt-2 grid gap-1.5 text-sm sm:grid-cols-2">{missed.slice(0, 6).map(m => <li key={m.q.id + m.c.id} className="rounded-lg bg-white/5 px-3 py-2 text-slate-300">{m.c.label}</li>)}</ul></div>}
       </div>)
     if (mode === 'main') return <div><GameHeader id="think" title="SHIELDION COMPLETE" tagline="Think before you act." /><div className="px-4 py-8"><CompletionScreen id="think" title="SHIELDION COMPLETE" unlocked="SMART THINKER" extra={body} onReplay={() => start('main')} replayLabel="TRY ANOTHER CHALLENGE" /></div></div>
@@ -179,7 +180,7 @@ export default function Shieldion() {
               </div>
               <p className="mt-2 text-xs text-slate-400">Please don't type personal details. Answers are checked on this device only and are not saved.</p>
               {fb && <div role="alert" className={`mt-4 animate-shake rounded-xl border p-3 text-sm ${fb.kind === 'unsafe' ? 'border-coral/60 bg-coral/10' : 'border-white/20 bg-white/5'}`}>
-                <p className="flex items-start gap-2"><HelpCircle aria-hidden size={16} className="mt-0.5 shrink-0" /> {fb.text}</p></div>}
+                <p className="flex items-start gap-2"><HelpCircle aria-hidden size={16} className="mt-0.5 shrink-0" /> <span><Rich text={fb.text} keys={SAFETY_KEYS} smart /></span></p></div>}
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" className="btn-ghost !min-h-[40px] !py-2" onClick={() => setShowEx(s => !s)} aria-expanded={showEx}><Lightbulb aria-hidden size={15} /> {showEx ? 'Hide examples' : 'View examples'}</button>
                 <button type="button" className="btn-ghost !min-h-[40px] !py-2" onClick={skip}><SkipForward aria-hidden size={15} /> Skip round{tries >= 2 ? ' (stuck?)' : ''}</button>
@@ -192,7 +193,7 @@ export default function Shieldion() {
                 <RarityReveal tier={current.concept.tier} />
                 <p className="mt-4 flex items-start gap-2 text-lg font-semibold"><CheckCircle2 aria-hidden className="mt-1 shrink-0 text-teal" size={20} /> {current.concept.label}</p>
                 <p className="mt-1 text-sm text-slate-400">You answered: "{current.answer}"</p>
-                <p className="mt-3 rounded-xl bg-black/30 p-4 text-slate-100"><b className="text-violet">Why it matters: </b>{current.concept.why}</p>
+                <p className="mt-3 rounded-xl bg-black/30 p-4 text-slate-100"><b className="text-violet">Why it matters: </b><Rich text={current.concept.why} keys={SAFETY_KEYS} smart /></p>
               </> : current.timedOut
                 ? <div className="animate-shake rounded-xl border border-coral/50 bg-coral/10 p-4 text-slate-200"><p className="flex items-center gap-2 text-lg font-bold text-coral"><Timer aria-hidden size={20} /> Time's up!</p><p className="mt-1">No points this round. Some valid answers: {q.examples.join(' · ')}.</p></div>
                 : <p className="rounded-xl bg-black/30 p-4 text-slate-200">Round skipped, no points this time. Some valid answers: {q.examples.join(' · ')}.</p>}
