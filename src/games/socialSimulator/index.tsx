@@ -126,7 +126,7 @@ export default function SocialSimulator() {
       setCoach({ title:`${name} blocked`, body:'They disappear from your inbox and cannot message this account again. Blocking is useful, and it is one tool.', limit:'It does not stop a new account being created, does not remove what was already sent, and does not tell the platform. Reporting is separate. Platforms have a responsibility to deal with abusive behaviour.' })
       go('messages')
     }
-    if (s === 'restricted') { setCoach({ title:`${name} restricted`, body:'Restrict moves the chat out of your way: no read receipts, and their messages are quieter. They are not told.', limit:'You can still see and report messages. It does not stop them contacting you.' }); go('messages') }
+    if (s === 'restricted') { setCoach({ title:`${name} restricted`, body:'Restrict moves the chat out of your way. No read receipts, and their messages are quieter.', limit:'You can still see and report messages. It does not stop them contacting you.' }); go('messages') }
     if (s === 'ignored') setCoach({ title:'Back to the feed', body:'You are allowed to ignore a message. You do not have to reply or explain.', limit:'The account is still active and can message again. Consider restricting, blocking or reporting.' })
   }, [go])
   const report = useCallback((id: string, reason: string) => {

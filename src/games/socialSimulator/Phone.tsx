@@ -165,6 +165,13 @@ function ThreadView(P: PhoneProps & { id: string }) {
   const [rep, setRep] = useState(false)
   const [spot, setSpot] = useState(false)
   const [miss, setMiss] = useState(0)
+  // Latest tap while spotting, shown as a floating card over the chat so it's visible however long the chat is.
+  const [last, setLast] = useState<{ kind: 'miss' } | { kind: 'found'; f: FlagT } | null>(null)
+  useEffect(() => {
+    if (!last) return
+    const tm = setTimeout(() => setLast(null), last.kind === 'miss' ? 1800 : 6000)
+    return () => clearTimeout(tm)
+  }, [last, miss])
   const [pause, setPause] = useState(false)
   const [review, setReview] = useState(false)
   const st = P.status[t.id] ?? 'open'
@@ -180,7 +187,6 @@ function ThreadView(P: PhoneProps & { id: string }) {
     const tm = setTimeout(() => setShown(s => s + 1), shown === 0 ? 500 : 1100)
     return () => clearTimeout(tm)
   }, [shown, blurred, st, t.id, t.msgs.length, markSeen])
-  useEffect(() => { if (!miss) return; const tm = setTimeout(() => setMiss(0), 1400); return () => clearTimeout(tm) }, [miss])
   // keep the newest message in view: scroll the phone's own scroll area (not the page) to the bottom
   const endRef = useRef<HTMLDivElement>(null)
   const sentCount = (P.sent[t.id] ?? []).length
@@ -222,20 +228,25 @@ function ThreadView(P: PhoneProps & { id: string }) {
       {act('Return to feed', Hide, () => { if (!P.status[t.id] || P.status[t.id] === 'open') P.setStatus(t.id, 'ignored'); P.go('feed') })}
     </div>}
     {t.flagged && all && !blurred && total > 0 && <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-coral/[.07] px-3 py-1.5">
-      <button aria-pressed={spot} onClick={() => setSpot(s => !s)} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${spot ? 'bg-coral text-ink' : 'bg-white/10 hover:bg-white/20'}`}><Search aria-hidden size={12} /> {spot ? 'Spotting…' : 'Spot the red flags'}</button>
+      <button aria-pressed={spot} onClick={() => { setSpot(s => !s); setLast(null) }} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${spot ? 'bg-coral text-ink' : 'bg-white/10 hover:bg-white/20'}`}><Search aria-hidden size={12} /> {spot ? 'Spotting…' : 'Spot the red flags'}</button>
       <span className="text-[11px] font-bold text-coral" aria-live="polite">🚩 {foundHere.length}/{total}</span></div>}
+    <div className="relative flex min-h-0 flex-1 flex-col">
     <div className="flex-1 space-y-2 overflow-y-auto p-3">
       {t.flagged && P.settings.sensitive && blurred ? <div className="rounded-xl border border-teal/40 bg-teal/10 p-3 text-xs"><p className="flex items-center gap-1 font-bold text-teal"><EyeOff aria-hidden size={13} /> Sensitive content hidden</p><p className="mt-1 text-slate-300">This message may contain unwanted sexual content. You do not have to read it.</p><button className="btn-ghost mt-2 !min-h-[34px] !px-3 !py-1 text-xs" onClick={() => P.reveal(t.id)}>View anyway</button></div>
-        : t.msgs.slice(0, shown).map((m, i) => <div key={i} className={`max-w-[80%] animate-fadeUp rounded-2xl px-3 py-2 text-sm ${m.from === 'me' ? 'ml-auto bg-teal text-ink' : 'bg-white/10'}`}><FlagText m={m} spot={spot} found={P.flags} onFind={P.findFlag} onMiss={() => setMiss(n => n + 1)} /></div>)}
+        : t.msgs.slice(0, shown).map((m, i) => <div key={i} className={`max-w-[80%] animate-fadeUp rounded-2xl px-3 py-2 text-sm ${m.from === 'me' ? 'ml-auto bg-teal text-ink' : 'bg-white/10'}`}><FlagText m={m} spot={spot} found={P.flags} onFind={f => { P.findFlag(f); setLast({ kind: 'found', f }) }} onMiss={() => { setMiss(n => n + 1); setLast({ kind: 'miss' }) }} /></div>)}
       {!blurred && (P.sent[t.id] ?? []).map((m, i) => <div key={`s${i}`} className={`max-w-[80%] animate-fadeUp rounded-2xl px-3 py-2 text-sm ${m.from === 'me' ? 'ml-auto bg-teal text-ink' : 'bg-white/10'}`}>{m.text}</div>)}
       {!blurred && !isBlocked && (!all || P.typing === t.id) && <Typing />}
-      {spot && miss > 0 && <p className="animate-shake text-center text-[11px] text-slate-400">Not a red flag. Keep looking 👀</p>}
-      {spot && foundHere.length > 0 && <ul className="space-y-1 rounded-xl bg-coral/10 p-2 text-[11px]">{foundHere.map(f => <li key={f.id} className="animate-fadeUp"><b className="text-coral">"{f.phrase}"</b> <span className="text-slate-200"><Rich text={f.why} keys={SAFETY_KEYS} smart /></span></li>)}
-        {foundHere.length === total && <li className="pt-1 font-bold text-teal">All {total} found. Behaviour like this is the signal, not how the profile looks.</li>}</ul>}
-      {t.flagged && all && !blurred && !spot && !isBlocked && <p className="flex items-start gap-1.5 rounded-lg bg-coral/10 p-2 text-[11px] text-coral"><ShieldAlert aria-hidden size={13} className="mt-0.5 shrink-0" /> You don't have to reply. You can restrict, block or report from the ⋯ menu.</p>}
+      {t.flagged && all && !blurred && !spot && !isBlocked && <p className="flex items-start gap-1.5 rounded-lg bg-coral/10 p-2 text-[11px] text-coral"><ShieldAlert aria-hidden size={13} className="mt-0.5 shrink-0" /> You don't have to reply. You can restrict, block or report from the ⋯ button.</p>}
       {st === 'restricted' && <p className="rounded-lg bg-white/5 p-2 text-[11px] text-slate-300">Restricted: they can't see when you read their messages, and new messages are quieter.</p>}
       {st === 'reported' && <p className="rounded-lg bg-white/5 p-2 text-[11px] text-slate-300">Report sent (simulated). Reports don't guarantee an outcome.</p>}
       <div ref={endRef} />
+    </div>
+    {spot && last && <div key={last.kind === 'miss' ? `m${miss}` : last.f.id} role="status" aria-live="polite"
+      className={`absolute inset-x-2 bottom-2 z-20 rounded-xl border bg-[#0f1b2e]/95 px-3 py-2 text-[11px] shadow-2xl backdrop-blur ${last.kind === 'miss' ? 'animate-shake border-white/15 text-center text-slate-300' : 'origin-bottom animate-pop border-coral/50'}`}>
+      {last.kind === 'miss' ? <p>Not a red flag. Keep looking 👀</p>
+        : <><p><b className="text-coral">🚩 "{last.f.phrase}"</b> <span className="text-slate-200"><Rich text={last.f.why} keys={SAFETY_KEYS} smart /></span></p>
+          {foundHere.length === total && <p className="mt-1 font-bold text-teal">All {total} found. Behaviour like this is the signal, not how the profile looks.</p>}</>}
+    </div>}
     </div>
     {canReply && <div className="border-t border-white/10 p-2"><p className="px-1 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">{firstReply ? 'Reply? (optional)' : 'They pushed back. Reply again? (optional)'}</p>
       <div className="flex flex-wrap gap-1.5">{replies.map(r => <button key={r.id} onClick={() => r.kind === 'stop' ? setPause(true) : P.reply(t.id, r)} className="rounded-full border border-white/20 bg-white/5 px-2.5 py-1.5 text-left text-[11px] hover:bg-white/15">{r.text}</button>)}</div></div>}
