@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bot, RotateCcw, ExternalLink, ChevronRight, Check, Search, Compass, Route, FileSearch, ScanLine, LifeBuoy, ArrowRight, X, Sparkles, Heart, Camera } from 'lucide-react'
+import Rich, { REPORT_KEYS } from '../../components/Rich'
 import { RES_ICON, KIND_ICON, CASE_STYLE, NAV_ICON, TOPIC_ICON, OUTCOME_ICON, iconFor } from './icons'
 import GameHeader from '../../components/GameHeader'
 import CompletionScreen from '../../components/CompletionScreen'
@@ -10,7 +11,7 @@ import { SAMPLES, scan, type ScanResult } from '../../utils/detection'
 import { useProgress } from '../../hooks/useProgress'
 
 type Tab = 'chat' | 'navigator' | 'journey' | 'outcomes' | 'scanner'
-interface Msg { from: 'bot' | 'me'; text: string; topic?: TopicId }
+interface Msg { from: 'bot' | 'me'; text: string; topic?: TopicId; part?: 'lead' | 'body' }
 const res = (id: string) => RESOURCES.find(r => r.id === id)!
 
 export default function SafetyGuard() {
@@ -30,18 +31,33 @@ export default function SafetyGuard() {
   const [finished, setFinished] = useState(false)
   const [showCases, setShowCases] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, [msgs])
+  const [typing, setTyping] = useState(false)
+  const timers = useRef<number[]>([])
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }, [msgs, typing])
+  useEffect(() => () => timers.current.forEach(window.clearTimeout), [])
+  const stopTyping = () => { timers.current.forEach(window.clearTimeout); timers.current = []; setTyping(false) }
+  /** Safety Guard "types", then sends each part as its own bubble, like a real chat. */
+  const botSay = (parts: Msg[]) => {
+    setTyping(true); let at = 0
+    parts.forEach((m, k) => {
+      at += k === 0 ? 700 : 1000
+      timers.current.push(window.setTimeout(() => { setMsgs(x => [...x, m]); if (k === parts.length - 1) setTyping(false) }, at))
+    })
+  }
 
-  const reset = () => { setTab('chat'); setKase(null); setMsgs([]); setExplored(new Set()); setStage(1); setVisited(new Set([1])); setHarmPick(null); setInfoSel(new Set()); setInfoChecked(false); setChannelsSeen(new Set()); setSubmitted(false); setOutSeen(new Set()); setFinished(false); setShowCases(false) }
+  const reset = () => { stopTyping(); setTab('chat'); setKase(null); setMsgs([]); setExplored(new Set()); setStage(1); setVisited(new Set([1])); setHarmPick(null); setInfoSel(new Set()); setInfoChecked(false); setChannelsSeen(new Set()); setSubmitted(false); setOutSeen(new Set()); setFinished(false); setShowCases(false) }
   const pickCase = (c: Case) => {
     reset(); setKase(c); setShowCases(false)
-    setMsgs([{ from: 'me', text: c.title }, { from: 'bot', text: `${c.opener} What would you like to understand first?` }])
+    setMsgs([{ from: 'me', text: c.title }])
+    botSay([{ from: 'bot', text: c.opener }, { from: 'bot', text: 'What would you like to understand first? Pick a question below 👇' }])
   }
   const ask = (t: TopicId) => {
-    if (!kase) return
+    if (!kase || typing) return
     const label = TOPICS.find(x => x.id === t)!.label
+    const d = kase.topics[t]
     setExplored(e => new Set(e).add(t))
-    setMsgs(m => [...m, { from: 'me', text: label }, { from: 'bot', text: '', topic: t }])
+    setMsgs(m => [...m, { from: 'me', text: label }])
+    botSay([{ from: 'bot', text: '', topic: t, part: 'lead' }, ...(d.steps || d.bullets || d.note ? [{ from: 'bot' as const, text: '', topic: t, part: 'body' as const }] : [])])
   }
   const goStage = (n: number) => { setStage(n); setVisited(v => new Set(v).add(n)) }
   const journeyReady = visited.size >= 5 && submitted && outSeen.size >= 1
@@ -100,14 +116,20 @@ export default function SafetyGuard() {
                   : <div className="mt-4 animate-fadeUp"><p className="mb-2 text-sm font-semibold">Choose a fictional case (all non-explicit):</p><div className="grid gap-2 sm:grid-cols-2">{CASES.map((c, i) => <CaseCard key={c.id} c={c} i={i} onPick={pickCase} done={p.optional.cases.includes(c.id)} />)}</div></div>}
               </div>}
               {msgs.length > 0 && kase && <div className="space-y-3" aria-live="polite">
-                {msgs.map((m, i) => m.from === 'me'
-                  ? <div key={i} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-sm bg-coral px-4 py-2 text-sm font-semibold text-ink">{m.text}</div>
-                  : <div key={i} className="flex max-w-[95%] animate-fadeUp items-start gap-2.5"><span className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-coral text-ink"><Bot aria-hidden size={16} /></span>
-                    <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm bg-white/10 p-4 text-sm">{m.topic ? <TopicBody c={kase} t={m.topic} /> : <p>{m.text}</p>}</div></div>)}
+                {msgs.map((m, i) => { const first = msgs[i - 1]?.from !== m.from
+                  return m.from === 'me'
+                  ? <div key={i} className="ml-auto w-fit max-w-[85%] origin-bottom-right animate-pop rounded-2xl rounded-tr-sm bg-coral px-4 py-2 text-sm font-semibold text-ink">{m.text}</div>
+                  : <div key={i} className={`flex max-w-[95%] origin-bottom-left animate-pop items-start gap-2.5 ${first ? '' : '!mt-1.5'}`}>
+                    {first ? <span className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-coral text-ink"><Bot aria-hidden size={16} /></span> : <span aria-hidden className="w-8 shrink-0" />}
+                    <div className={`w-fit min-w-0 rounded-2xl bg-white/10 px-4 py-3 text-sm ${first ? 'rounded-tl-sm' : ''}`}>
+                      {m.topic && m.part === 'lead' ? <p className="font-semibold"><Rich text={kase.topics[m.topic].lead} keys={REPORT_KEYS} /></p>
+                        : m.topic ? <TopicBody c={kase} t={m.topic} /> : <p>{m.text}</p>}</div></div> })}
+                {typing && <div className="!mt-1.5 flex items-center gap-2.5"><span aria-hidden className="w-8 shrink-0" />
+                  <p className="flex w-fit origin-bottom-left animate-pop items-center gap-1 rounded-2xl bg-white/10 px-4 py-3.5" aria-label="Safety Guard is typing">{[0, 150, 300].map(d => <span key={d} className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-300" style={{ animationDelay: `${d}ms` }} />)}</p></div>}
                 <div ref={endRef} />
                 <div className="rounded-xl border border-white/10 p-3"><p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Ask next</p>
                   <div className="flex flex-wrap gap-2">{TOPICS.map(t => { const TIcon = iconFor(TOPIC_ICON, t.id)
-                    return <button key={t.id} onClick={() => ask(t.id)} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition ${explored.has(t.id) ? 'border-teal/60 bg-teal/10 text-teal' : 'border-coral/60 hover:bg-coral/15'}`}>{explored.has(t.id) ? <Check aria-hidden size={13} /> : <TIcon aria-hidden size={13} className="text-coral" />}{t.label}</button> })}</div>
+                    return <button key={t.id} onClick={() => ask(t.id)} disabled={typing} className={`inline-flex disabled:opacity-50 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition ${explored.has(t.id) ? 'border-teal/60 bg-teal/10 text-teal' : 'border-coral/60 hover:bg-coral/15'}`}>{explored.has(t.id) ? <Check aria-hidden size={13} /> : <TIcon aria-hidden size={13} className="text-coral" />}{t.label}</button> })}</div>
                   <div className="mt-3 flex flex-wrap gap-2"><button className="btn-coral !min-h-[40px] !py-2" onClick={() => setTab('journey')}>Start the reporting journey <ChevronRight aria-hidden size={15} /></button><button className="btn-ghost !min-h-[40px] !py-2" onClick={() => setShowCases(true)}>Switch case</button></div>
                   {showCases && <div className="mt-3 grid gap-2 sm:grid-cols-2">{CASES.map(c => { const s = CASE_STYLE[c.id]; const CIcon = s?.Icon ?? Search
                     return <button key={c.id} onClick={() => pickCase(c)} className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 p-2 text-left text-xs font-bold hover:bg-white/10"><CIcon aria-hidden size={15} style={{ color: s?.color }} />{c.title}</button> })}</div>}
@@ -146,11 +168,18 @@ const Box = ({ t, children }: { t: string; children: React.ReactNode }) => <div 
 
 function TopicBody({ c, t }: { c: Case; t: TopicId }) {
   const [open, setOpen] = useState<number | null>(null)
+  const [more, setMore] = useState(false)
   const d = c.topics[t]
-  return <div className="space-y-2"><p className="font-semibold">{d.lead}</p>
-    {d.steps && <div className="space-y-1.5">{d.steps.map((s, i) => <div key={s.label} className="rounded-lg border border-white/10 bg-black/20"><button className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm font-semibold" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>{s.label}<ChevronRight aria-hidden size={14} className={`shrink-0 transition ${open === i ? 'rotate-90' : ''}`} /></button>{open === i && <p className="border-t border-white/10 px-3 py-2 text-xs text-slate-300 animate-fadeUp">{s.why}</p>}</div>)}</div>}
-    {d.bullets && <ul className="list-disc space-y-1 pl-5 text-slate-200">{d.bullets.map(b => <li key={b}>{b}</li>)}</ul>}
-    {d.note && <p className="rounded-lg bg-amber-400/10 p-2 text-xs text-amber-200">{d.note}</p>}
+  // Short view: first 3 bullets, first sentence of each. Full text and notes sit behind "Tell me more".
+  const short = (b: string) => b.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? b
+  const bullets = d.bullets ?? []
+  const hasMore = bullets.length > 3 || bullets.some(b => short(b) !== b) || !!d.note
+  return <div className="space-y-2">
+    {d.steps && <p className="text-xs text-slate-400">Tap a step to see why it helps.</p>}
+    {d.steps && <div className="space-y-1.5">{d.steps.map((s, i) => <div key={s.label} className="rounded-lg border border-white/10 bg-black/20"><button className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm font-semibold" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>{s.label}<ChevronRight aria-hidden size={14} className={`shrink-0 transition ${open === i ? 'rotate-90' : ''}`} /></button>{open === i && <p className="border-t border-white/10 px-3 py-2 text-xs text-slate-300 animate-fadeUp"><Rich text={s.why} keys={REPORT_KEYS} /></p>}</div>)}</div>}
+    {bullets.length > 0 && <ul className="space-y-1.5 text-slate-200">{(more ? bullets : bullets.slice(0, 3)).map(b => <li key={b} className="flex gap-2"><ChevronRight aria-hidden size={14} className="mt-0.5 shrink-0 text-coral" /><span><Rich text={more ? b : short(b)} keys={REPORT_KEYS} /></span></li>)}</ul>}
+    {more && d.note && <p className="animate-fadeUp rounded-lg bg-amber-400/10 p-2 text-xs text-amber-200"><Rich text={d.note} keys={REPORT_KEYS} /></p>}
+    {hasMore && <button className="inline-flex items-center gap-1 text-xs font-bold text-coral hover:underline" aria-expanded={more} onClick={() => setMore(m => !m)}>{more ? 'Show less' : 'Tell me more'}<ChevronRight aria-hidden size={13} className={`transition ${more ? '-rotate-90' : 'rotate-90'}`} /></button>}
   </div>
 }
 
@@ -189,12 +218,12 @@ function Navigator() {
         return <li key={r.res} className="relative flex animate-fadeUp gap-3 rounded-xl border bg-navy/80 p-3" style={{ borderColor: rs.color + '77', animationDelay: `${i * 90}ms` }}>
           <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl text-ink" style={{ background: rs.color }}><RIcon aria-hidden size={20} />
             <span className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full border-2 border-navy bg-white text-[10px] font-extrabold text-ink">{i + 1}</span></span>
-          <div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: rs.color }}>{r.role} · {rs.kind}</p><p className="font-bold">{rs.name}</p><p className="text-sm text-slate-300">{r.note}</p>
+          <div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: rs.color }}>{r.role} · {rs.kind}</p><p className="font-bold">{rs.name}</p><p className="text-sm text-slate-300"><Rich text={r.note} keys={REPORT_KEYS} /></p>
             {rs.url && <a href={rs.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-bold underline">{rs.url.replace('https://', '')} <ExternalLink aria-hidden size={11} /><span className="sr-only"> (opens in new tab)</span></a>}</div></li> })}</ol>
     <p className="mt-6 text-xs font-bold uppercase tracking-widest text-slate-400">Know the difference</p>
     <div className="mt-2 grid gap-2 sm:grid-cols-2">{DIFFS.slice(0, 4).map(d => { const DIcon = iconFor(KIND_ICON, d.t)
       return <div key={d.t} className="flex gap-2.5 rounded-xl bg-black/25 p-3 text-xs"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg" style={{ background: d.c + '26', color: d.c }}><DIcon aria-hidden size={16} /></span>
-        <p><b style={{ color: d.c }}>{d.t}</b><br /><span className="text-slate-300">{d.d}</span></p></div> })}</div>
+        <p><b style={{ color: d.c }}>{d.t}</b><br /><span className="text-slate-300"><Rich text={d.d} keys={REPORT_KEYS} /></span></p></div> })}</div>
     <p className="mt-3 text-xs text-slate-400">Emotional support services are not reporting authorities, and not every service offers anonymous reporting. This is guidance, not legal advice, and details can change, so check each official site.</p>
   </div>
 }
@@ -217,17 +246,17 @@ function Journey(P: JProps) {
         <div className="mt-3 grid gap-2 sm:grid-cols-2">{c.channels.map(id => { const r = res(id); const on = P.channelsSeen.has(id)
           return <button key={id} aria-pressed={on} onClick={() => { const n = new Set(P.channelsSeen); n.add(id); P.setChannelsSeen(n) }} className="rounded-xl border bg-white/5 p-3 text-left transition hover:bg-white/10" style={{ borderColor: on ? r.color : 'rgba(255,255,255,.15)' }}>
             <span className="mb-2 grid h-9 w-9 place-items-center rounded-lg" style={{ background: r.color + '26', color: r.color }}>{(() => { const I = iconFor(RES_ICON, id); return <I aria-hidden size={18} /> })()}</span>
-            <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: r.color }}>{r.kind}</p><p className="font-bold">{r.name}</p>{on ? <><p className="mt-1 text-xs text-slate-200">{r.blurb}</p><p className="mt-1 text-[11px] text-slate-400">{r.note}</p></> : <p className="mt-1 text-xs text-slate-400">Tap to learn more</p>}</button> })}</div></div>}
+            <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: r.color }}>{r.kind}</p><p className="font-bold">{r.name}</p>{on ? <><p className="mt-1 text-xs text-slate-200"><Rich text={r.blurb} keys={REPORT_KEYS} /></p><p className="mt-1 text-[11px] text-slate-400"><Rich text={r.note} keys={REPORT_KEYS} /></p></> : <p className="mt-1 text-xs text-slate-400">Tap to learn more</p>}</button> })}</div></div>}
       {stage === 3 && <div><h3 className="font-display text-xl font-bold">Organise information</h3><p className="mt-1 text-sm text-slate-300">Which of these would help a report? Select the ones you would gather, then check. Fictional details only. Never include real private information here.</p>
         <div className="mt-3 grid gap-2">{c.info.map((it, i) => <button key={it.label} role="checkbox" aria-checked={P.infoSel.has(i)} onClick={() => toggleInfo(i)} className={`flex items-center gap-3 rounded-xl border p-3 text-left text-sm ${P.infoSel.has(i) ? 'border-coral bg-coral/10' : 'border-white/15 bg-white/5'}`}><span className={`grid h-5 w-5 shrink-0 place-items-center rounded border text-[11px] ${P.infoSel.has(i) ? 'border-coral bg-coral text-ink' : 'border-white/30'}`}>{P.infoSel.has(i) ? '✓' : ''}</span>{it.label}</button>)}</div>
         <button className="btn-coral mt-3" onClick={() => P.setInfoChecked(true)}>Check my list</button>
         {P.infoChecked && <ul className="mt-3 space-y-1.5 text-sm animate-fadeUp" aria-live="polite">{c.info.map((it, i) => { const sel = P.infoSel.has(i); const ok = sel === it.good
-          return <li key={it.label} className={`rounded-lg p-2.5 ${ok ? 'bg-teal/10' : 'bg-amber-400/10'}`}><b>{ok ? '✓' : '→'} {it.label}:</b> <span className="text-slate-300">{it.good ? (sel ? 'Helpful. ' : 'Would also help. ') : (sel ? 'Better to skip. ' : 'Good call to skip. ')}{it.why}</span></li> })}</ul>}</div>}
+          return <li key={it.label} className={`rounded-lg p-2.5 ${ok ? 'bg-teal/10' : 'bg-amber-400/10'}`}><b>{ok ? '✓' : '→'} {it.label}:</b> <span className="text-slate-300">{it.good ? (sel ? 'Helpful. ' : 'Would also help. ') : (sel ? 'Better to skip. ' : 'Good call to skip. ')}<Rich text={it.why} keys={REPORT_KEYS} /></span></li> })}</ul>}</div>}
       {stage === 4 && <div><h3 className="font-display text-xl font-bold">Understand possible outcomes</h3>
         {!P.submitted ? <div><p className="mt-1 text-sm text-slate-300">In this simulation, you can "submit" a fictional report to see what might happen next. Nothing is sent anywhere.</p><button className="btn-coral mt-3" onClick={() => P.setSubmitted(true)}>Simulate submitting a report</button></div>
           : <div><p className="mt-1 rounded-lg bg-white/5 p-2 text-sm text-slate-300">Fictional report submitted. Outcomes vary and none is guaranteed. Click each to explore.</p><Outcomes c={c} seen={P.outSeen} setSeen={P.setOutSeen} embedded /></div>}</div>}
       {stage === 5 && <div><h3 className="font-display text-xl font-bold">Explore follow-up options</h3><p className="mt-1 text-sm text-slate-300">Reporting is not a single moment. Depending on what happens, you could:</p>
-        <ul className="mt-3 space-y-2">{c.followUps.map(f => <li key={f} className="flex gap-2 rounded-xl bg-white/5 p-3 text-sm"><ChevronRight aria-hidden size={16} className="mt-0.5 shrink-0 text-coral" />{f}</li>)}</ul>
+        <ul className="mt-3 space-y-2">{c.followUps.map(f => <li key={f} className="flex gap-2 rounded-xl bg-white/5 p-3 text-sm"><ChevronRight aria-hidden size={16} className="mt-0.5 shrink-0 text-coral" /><span><Rich text={f} keys={REPORT_KEYS} /></span></li>)}</ul>
         <div className="mt-4 rounded-xl border border-coral/40 bg-coral/10 p-3 text-sm"><p className="font-bold">Support is not only for after a report.</p><p className="text-slate-200">SHECARES and AWARE SACC are support services. <Link to="/support" className="underline">See the Get Support page</Link>.</p></div>
         <div className="mt-4">{P.ready ? <button className="btn-coral" onClick={P.finish}>Finish this case journey <ArrowRight aria-hidden size={16} /></button>
           : <p className="text-xs text-slate-400">To finish: visit all five stages ({P.visited.size}/5), simulate a report {P.submitted ? '✓' : '(stage 4)'} and open at least one outcome {P.outSeen.size ? '✓' : '(stage 4)'}.</p>}</div></div>}
@@ -246,8 +275,8 @@ function Outcomes({ c, seen, setSeen, embedded }: { c: Case | null; seen: Set<st
         <span className="mb-2 grid h-10 w-10 place-items-center rounded-xl" style={{ background: x.color + '26', color: x.color }}><OIcon aria-hidden size={20} /></span>
         <p className="text-[11px] font-extrabold tracking-widest" style={{ color: x.color }}>OUTCOME {x.id}{seen.has(x.id) ? ' ✓' : ''}</p><p className="font-bold">{x.title}</p><p className="text-xs text-slate-300">{x.tag}</p></button> })}</div>
     {o && <div key={o.id} className="mt-3 animate-fadeUp rounded-xl border bg-white/5 p-4" style={{ borderColor: o.color + '88' }}>
-      <p className="text-sm text-slate-100">{o.body}</p>{c && <p className="mt-2 rounded-lg bg-black/25 p-2 text-sm"><b>For this case:</b> {c.outcomeExtra[o.id as 'A' | 'B' | 'C']}</p>}
-      <p className="mt-3 text-xs font-bold uppercase tracking-widest text-slate-400">Possible next steps</p><ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-slate-200">{o.next.map(n => <li key={n}>{n}</li>)}</ul>
+      <p className="text-sm text-slate-100"><Rich text={o.body} keys={REPORT_KEYS} /></p>{c && <p className="mt-2 rounded-lg bg-black/25 p-2 text-sm"><b>For this case:</b> <Rich text={c.outcomeExtra[o.id as 'A' | 'B' | 'C']} keys={REPORT_KEYS} /></p>}
+      <p className="mt-3 text-xs font-bold uppercase tracking-widest text-slate-400">Possible next steps</p><ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-slate-200">{o.next.map(n => <li key={n}><Rich text={n} keys={REPORT_KEYS} /></li>)}</ul>
       <p className="mt-3 text-xs text-slate-400">No outcome is guaranteed. Reporting can feel slow, and trying again, escalating or getting support are all valid.</p></div>}
   </div>
 }

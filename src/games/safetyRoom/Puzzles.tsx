@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Check, RotateCcw, ExternalLink, Lock, Heart, CloudOff, Users, MessageCircle } from 'lucide-react'
 import { FRAGMENTS, MIRROR, NEEDS, SOURCES, JAMIE_1, JAMIE_2, type Choice } from '../../data/conversationBranches'
 import { RESOURCES } from '../../data/safetyResources'
+import Rich from '../../components/Rich'
 
 const PINK = '#D677A8'
 export const PIECES = [
@@ -33,7 +34,7 @@ export function MessagePuzzle({ onSolve, solved }: Done) {
       return <button key={f.id} aria-pressed={on} onClick={() => toggle(f.id)} className={`rounded-xl border p-2.5 text-left text-sm transition ${on ? 'border-pink bg-pink/20' : 'border-white/15 bg-white/5 hover:bg-white/10'}`}>{f.text}</button> })}</div>
     <div className="mt-3 min-h-[64px] rounded-2xl border border-pink/40 bg-ink/60 p-3" aria-live="polite"><p className="text-[10px] font-bold uppercase tracking-widest text-pink">Your message</p>
       {items.length ? <p className="mt-1 text-sm">{items.map(i => i.text).join(' ')}</p> : <p className="mt-1 text-sm text-slate-500">Nothing yet…</p>}</div>
-    {bad && <p className="mt-2 rounded-lg bg-amber-400/10 p-2 text-xs text-amber-200">{bad.why}</p>}
+    {bad && <p className="mt-2 rounded-lg bg-amber-400/10 p-2 text-xs text-amber-200"><Rich text={bad.why ?? ''} /></p>}
     {msg === 'retry' && !bad && <p className="mt-2 rounded-lg bg-white/5 p-2 text-xs text-slate-300">Almost. A good first message usually asks for a chat <i>and</i> says what you need, like privacy or someone to listen.</p>}
     <div className="mt-3 flex gap-2"><button className="btn-pink" onClick={send} disabled={solved || items.length === 0}>Send to Jamie</button><button className="btn-ghost" onClick={() => { setChosen([]); setMsg(null) }}><RotateCcw aria-hidden size={14} /> Clear</button></div>
     {(msg === 'ok' || solved) && <div className="mt-4 animate-fadeUp rounded-2xl border border-white/10 bg-black/30 p-3 text-sm"><p className="eyebrow text-slate-400">Conversation preview (fictional)</p>
@@ -76,8 +77,8 @@ export function MirrorPuzzle({ onSolve, solved, onClear }: Done & { onClear: () 
     <div className="mt-2 grid gap-2">{opts.map(o => { const hit = right && o.ok
       return <button key={o.t} onClick={() => pick(o)} disabled={right} className={`flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition-colors ${hit ? 'border-emerald-400/70 bg-black/40' : right ? 'border-white/15 bg-white/5 opacity-40' : 'border-white/15 bg-white/5 hover:border-pink hover:bg-pink/10'}`}>
         {hit && <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500 text-white"><Check aria-hidden size={13} strokeWidth={3} /></span>}{o.t}</button> })}</div>
-    {wrong && !right && <p role="alert" className="mt-3 animate-fadeUp rounded-xl bg-amber-400/10 p-3 text-sm text-amber-100">{wrong} Try another response.</p>}
-    {right && correct && <div className="mt-3 animate-fadeUp rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-3 text-sm text-emerald-100" aria-live="polite"><b className="text-emerald-300">That's right. </b>{correct.why}
+    {wrong && !right && <p role="alert" className="mt-3 animate-fadeUp rounded-xl bg-amber-400/10 p-3 text-sm text-amber-100"><Rich text={wrong} /> Try another response.</p>}
+    {right && correct && <div className="mt-3 animate-fadeUp rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-3 text-sm text-emerald-100" aria-live="polite"><b className="text-emerald-300">That's right. </b><Rich text={correct.why ?? ''} />
       <div className="mt-3"><button className="btn-pink !min-h-[40px] !py-2" onClick={next}>{cleared.length + 1 === MIRROR.length ? 'Clear the mirror' : 'Next thought'}</button></div></div>}
     <Skip solved={solved} onSkip={() => { onSolve(); onClear() }} />
   </div>
@@ -98,7 +99,7 @@ export function TrustMap({ onSolve, solved }: Done) {
         return <button key={s.id} aria-pressed={on} onClick={() => toggle(n.id, s.id)} className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${on ? (good ? 'border-teal bg-teal/20' : 'border-amber-400 bg-amber-400/15') : 'border-white/20 hover:bg-white/10'}`}>{s.label}</button> })}</div>
       {(links[n.id] ?? []).length > 0 && <ul className="mt-2 space-y-1 text-xs text-slate-300">{(links[n.id] ?? []).map(sid => { const good = n.good.includes(sid); const s = SOURCES.find(x => x.id === sid)!
         const verdict = good ? 'A reasonable pathway.' : n.soft.includes(sid) ? 'Can help a little, but there may be better choices.' : 'May not be the best fit for this need.'
-        return <li key={sid}>{good ? '✓' : '→'} <b>{s.label}:</b> <span className={good ? 'text-teal' : 'text-amber-300'}>{verdict}</span>{n.why[sid] ? ` ${n.why[sid]}` : ''}</li> })}</ul>}
+        return <li key={sid}>{good ? '✓' : '→'} <b>{s.label}:</b> <span className={good ? 'text-teal' : 'text-amber-300'}>{verdict}</span>{n.why[sid] ? <> <Rich text={n.why[sid]} /></> : ''}</li> })}</ul>}
     </div>)}</div>
     <button className="btn-pink mt-4" disabled={!all || solved} onClick={() => { setFin(true); onSolve() }}>{all ? 'Reveal the clue' : 'Connect each need to at least one good source'}</button>
     {(fin || solved) && <><p className="mt-4 animate-pop rounded-xl bg-pink/15 p-3 text-center font-semibold">A clue is revealed behind the notes: "Trusted Support."</p><Takeaway>Support can take different forms. Friends, family, school staff and professional services each help in different ways, and you can start with whoever feels safest.</Takeaway></>}
@@ -137,8 +138,8 @@ export function ConversationPuzzle({ onSolve, solved }: Done) {
     {choices.length > 0 && <div className="mt-3 grid gap-2">{choices.map(c => { const hit = fb?.ok && fb.t === c.t; const locked = !!fb?.ok
       return <button key={c.t} onClick={() => choose(c)} disabled={locked} className={`flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition-colors ${hit ? 'border-emerald-400/70 bg-black/40' : locked ? 'border-white/15 bg-white/5 opacity-40' : 'border-white/15 bg-white/5 hover:border-pink hover:bg-pink/10'}`}>
         {hit && <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500 text-white"><Check aria-hidden size={13} strokeWidth={3} /></span>}{c.t}</button> })}</div>}
-    {fb && !fb.ok && <div key={fb.t} role="alert" className="mt-3 animate-fadeUp rounded-xl bg-amber-400/10 p-3 text-sm text-amber-100"><p><b>How that might land:</b> {fb.why}</p><p className="mt-1 text-xs">Ari goes quiet for a moment. Try another reply.</p></div>}
-    {fb && fb.ok && step < 2 && <div className="mt-3 animate-fadeUp rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-3 text-sm text-emerald-100"><b className="text-emerald-300">That's right. </b>{fb.why}
+    {fb && !fb.ok && <div key={fb.t} role="alert" className="mt-3 animate-fadeUp rounded-xl bg-amber-400/10 p-3 text-sm text-amber-100"><p><b>How that might land:</b> <Rich text={fb.why} /></p><p className="mt-1 text-xs">Ari goes quiet for a moment. Try another reply.</p></div>}
+    {fb && fb.ok && step < 2 && <div className="mt-3 animate-fadeUp rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-3 text-sm text-emerald-100"><b className="text-emerald-300">That's right. </b><Rich text={fb.why} />
       <div className="mt-3"><button className="btn-pink !min-h-[40px] !py-2" onClick={send}>Send reply</button></div></div>}
     {fb && fb.ok && step === 2 && !typing && <div className="animate-fadeUp">
       <ul className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">{['Listening without blame', 'Respecting privacy', 'Avoiding unrealistic promises', 'Asking what support is wanted', 'Offering information without pressure'].map(x => <li key={x} className="flex gap-1.5 rounded-lg bg-white/5 px-3 py-2"><Check aria-hidden size={15} className="mt-0.5 shrink-0 text-teal" />{x}</li>)}</ul>

@@ -21,11 +21,11 @@ export const CASES: Case[] = [
     topics:{
       kind:{ lead:'This looks like online sexual harassment: repeated, unwanted sexual messages after being told to stop.', bullets:['The behaviour is the sender\'s responsibility, not Sam\'s.','If it escalates to threats, to sharing images or to stalking, other categories may apply.','It is not "just a joke" or "attention". Unwanted is unwanted.'] },
       steps:{ lead:'There is no single correct order. Here are options Sam can consider, and why each helps.', steps:[
-        { label:'Stop engaging', why:'Replying can encourage the behaviour. Sam does not owe an explanation.' },
-        { label:'Block or restrict the account', why:'It reduces contact straight away. A new account can still appear, so it is a first step, not the only one.' },
-        { label:'Report the messages to the platform', why:'Platform reports are usually the first official step for harassment, and may be needed before going further.' },
-        { label:'Keep a simple record', why:'Dates, usernames and what was said help if Sam decides to escalate.' },
-        { label:'Tell someone trusted', why:'Support makes this easier to carry and helps Sam decide on next steps.' }] },
+        { label:'Stop engaging', why:'**Replying can encourage the behaviour**. Sam **does not owe an explanation**.' },
+        { label:'Block or restrict the account', why:'It **reduces contact straight away**. A new account can still appear, so it is **a first step, not the only one**.' },
+        { label:'Report the messages to the platform', why:'Platform reports are **usually the first official step for harassment**, and may be needed before going further.' },
+        { label:'Keep a simple record', why:'Dates, usernames and what was said **help if Sam decides to escalate**.' },
+        { label:'Tell someone trusted', why:'Support makes this **easier to carry** and helps Sam decide on next steps.' }] },
       where:{ lead:'Where to report depends on the situation.', bullets:['Platform: report the messages and the account in the app.','Online Safety Commission: harassment generally needs a platform report first. If the platform does not respond adequately within 24 hours, you can report to the OSC.','Police: if there are threats, stalking or Sam feels unsafe. In immediate danger, call 999.','Support (not reporting): SHECARES and AWARE SACC offer emotional and practical support.'] },
       info:{ lead:'Information that may be relevant when reporting:', bullets:['The username and profile link','Dates and times of the messages','What was said (a short description or a screenshot kept privately)','Any report reference number from the platform','Other accounts that seem connected'] },
       fails:{ lead:'If the platform does not act, Sam still has options.', bullets:['Follow up with the platform and keep a note of when you reported.','If the platform has not responded adequately within 24 hours, consider the OSC.','Block and tighten privacy settings in the meantime.','Talk to a support service about next steps.','If threats appear, consider the police.'], note:'No outcome is guaranteed. Processes and eligibility change, so check the official sites.' } },
@@ -39,11 +39,11 @@ export const CASES: Case[] = [
     topics:{
       kind:{ lead:'This may be sextortion: threatening to share intimate images unless the person gives money, more images or something else.', bullets:['The threat is the offender\'s doing. It does not matter how the image was obtained.','Fear and shame are used as leverage. Sam is not in trouble for asking for help.','Paying or sending more often leads to more demands.'] },
       steps:{ lead:'Here are options Sam can consider, and why each helps.', steps:[
-        { label:'Avoid complying with further demands', why:'Paying or sending more usually does not end it. The threats often continue.' },
-        { label:'Consider safe disengagement', why:'Stopping replies, and blocking after information is recorded, can reduce pressure. Sam can do this when they feel ready.' },
-        { label:'Preserve relevant information appropriately', why:'Usernames, links, dates, payment details and the wording of threats can help. Do not forward or repost intimate images.' },
-        { label:'Explore police or other reporting assistance', why:'Threats to expose images can be criminal. The police can advise on next steps.' },
-        { label:'Seek support from someone trusted', why:'Isolation helps the offender. A trusted person or a support service can steady things.' }] },
+        { label:'Avoid complying with further demands', why:'Paying or sending more **usually does not end it**. The threats often continue.' },
+        { label:'Consider safe disengagement', why:'Stopping replies, and blocking after information is recorded, **can reduce pressure**. Sam can do this when they feel ready.' },
+        { label:'Preserve relevant information appropriately', why:'Usernames, links, dates, payment details and the wording of threats can help. **Do not forward or repost intimate images.**' },
+        { label:'Explore police or other reporting assistance', why:'Threats to expose images **can be criminal**. The police can advise on next steps.' },
+        { label:'Seek support from someone trusted', why:'**Isolation helps the offender.** A trusted person or a support service can steady things.' }] },
       where:{ lead:'Reporting routes for a case like this:', bullets:['Police: threats and demands for money may be criminal. In immediate danger, call 999.','Platform: report the account and the threatening messages.','Online Safety Commission: intimate image abuse can be reported directly. Check osc.gov.sg for whether your situation qualifies.','Support (not reporting): SHECARES and AWARE SACC for emotional and practical support.'] },
       info:{ lead:'Information that may be relevant:', bullets:['Usernames and profile links','Dates, times and the wording of the threats','Payment requests or account details they gave','Which platforms were used','Whether anything was already shared, and where'], note:'Do not send more images. If the person pictured is under 18, tell a trusted adult and report to the police quickly, and do not save or share the images.' },
       fails:{ lead:'If a report does not stop the threats:', bullets:['Report again with new details, and to the police if you have not.','Ask the platform to escalate, quoting the earlier report.','Report to the OSC if the situation fits its categories.','Lean on support: you do not have to handle this alone.'], note:'No outcome is guaranteed, but acting early and getting support matters.' } },
@@ -57,11 +57,11 @@ export const CASES: Case[] = [
     topics:{
       kind:{ lead:'This looks like non-consensual intimate image sharing, also called intimate image abuse.', bullets:['Sharing was agreed for one person, not for a group.','Responsibility lies with the people who forward it, not with Sam.','Each extra share increases the harm, so stopping the spread matters.'] },
       steps:{ lead:'Options Sam, or a friend helping Sam, can consider:', steps:[
-        { label:'Do not forward or repost it', why:'Every share spreads it. Everyone in the chat can stop here.' },
-        { label:'Ask people to delete it', why:'A direct request can stop some copies. It is okay if Sam would rather someone else ask.' },
-        { label:'Report it on the platform', why:'Many platforms have a specific route for intimate image abuse.' },
+        { label:'Do not forward or repost it', why:'**Every share spreads it.** **Everyone in the chat can stop here.**' },
+        { label:'Ask people to delete it', why:'**A direct request can stop some copies.** It is okay if Sam would rather someone else ask.' },
+        { label:'Report it on the platform', why:'Many platforms have a **specific route for intimate image abuse**.' },
         { label:'Report to the Online Safety Commission', why:'Intimate image abuse is one of the harms that can be reported directly to the OSC. It can direct removal where its criteria are met.' },
-        { label:'Get support from someone trusted', why:'This can feel overwhelming. Support helps Sam decide at their own pace.' }] },
+        { label:'Get support from someone trusted', why:'This can feel overwhelming. Support helps Sam decide **at their own pace**.' }] },
       where:{ lead:'Reporting routes for a case like this:', bullets:['Platform: report the post or message using the intimate image option.','Online Safety Commission: intimate image abuse can be reported directly, with no prior platform report needed. See osc.gov.sg.','Police: if there are threats, if the person is under 18 or if it is a crime. In immediate danger, call 999.','Support (not reporting): SHECARES and AWARE SACC.'] },
       info:{ lead:'Information that may be relevant:', bullets:['Links or locations where it appears','Dates, and which accounts shared it','A short description of what happened','Whether it was shared with consent for one person only'], note:'Do not copy or forward the image to "prove" it. If the person pictured is under 18, do not save or share it, and tell the police or a trusted adult.' },
       fails:{ lead:'If copies remain after a report:', bullets:['Report each location and ask the platform to escalate.','Go to the OSC, which can direct that harmful content be removed.','Keep a list of links so removal requests are organised.','Use support: one place at a time, at your own pace.'], note:'Content can reappear, so removal can take persistence. That is not Sam\'s failure.' } },
@@ -75,11 +75,11 @@ export const CASES: Case[] = [
     topics:{
       kind:{ lead:'This looks like a sexual deepfake: an AI-made or edited intimate image that appears to show a real person who never agreed.', bullets:['The image is fake. The harm is real: reputation, fear and distress.','Creating or sharing it is not harmless, and it is not Sam\'s fault.','Because it is not a "real" photo, people may wrongly dismiss it. That is a misconception.'] },
       steps:{ lead:'Options Sam can consider:', steps:[
-        { label:'Do not forward or engage with it', why:'Sharing, even to condemn it, spreads it. Responding in public may draw more attention.' },
-        { label:'Report it on the platform', why:'Many platforms have rules on sexual deepfakes and non-consensual intimate imagery.' },
-        { label:'Explore the Online Safety Commission', why:'Check osc.gov.sg for whether this falls under its harms, such as intimate image abuse. Eligibility depends on the situation.' },
-        { label:'Consider police reporting', why:'Depending on the circumstances, such as threats, a minor or a school case, this may be a criminal matter.' },
-        { label:'Talk to someone you trust', why:'Having someone alongside you makes every other step easier.' }] },
+        { label:'Do not forward or engage with it', why:'**Sharing, even to condemn it, spreads it.** Responding in public may draw more attention.' },
+        { label:'Report it on the platform', why:'Many platforms have **rules on sexual deepfakes** and non-consensual intimate imagery.' },
+        { label:'Explore the Online Safety Commission', why:'Check osc.gov.sg for whether this falls under its harms, such as intimate image abuse. **Eligibility depends on the situation.**' },
+        { label:'Consider police reporting', why:'Depending on the circumstances, such as threats, a minor or a school case, this **may be a criminal matter**.' },
+        { label:'Talk to someone you trust', why:'Having someone alongside you **makes every other step easier**.' }] },
       where:{ lead:'Reporting routes for a case like this:', bullets:['Platform: report the image and the account that posted it.','Online Safety Commission: check osc.gov.sg to see whether your case is covered. Rules differ by harm type.','Police: if there are threats, if a minor is involved or if it was made in a school or workplace. In immediate danger, call 999.','School or institution: if classmates created or shared it, a trusted staff member or counsellor can step in.','Support (not reporting): SHECARES and AWARE SACC.'] },
       info:{ lead:'Information that may be relevant:', bullets:['Where it appears (links) and which accounts posted it','Dates and when you first saw it','Who may have made or shared it, if known (as facts, not guesses)','A note that the image is manipulated, with any original context you can describe'], note:'Do not save or forward the image. If a minor is pictured, tell the police or a trusted adult and avoid saving or sharing the image at all.' },
       fails:{ lead:'If a report does not remove it:', bullets:['Say clearly in a follow-up that the image is a manipulated sexual image of a real person.','Report every location, and escalate to the OSC where it fits.','Ask your school or workplace to act if people there are involved.','Use support: SHECARES can help with practical next steps.'], note:'Removal can take persistence. Needing more than one attempt does not mean the harm is not taken seriously.' } },
@@ -106,7 +106,7 @@ export const NAVIGATOR: NavRoute[] = [
     { res:'she', role:'For support', note:'You do not have to carry this alone.' }] },
   { id:'ncii', label:'My intimate image was shared without my consent', routes:[
     { res:'osc', role:'Can report directly', note:'Intimate image abuse can be reported immediately, with no prior platform report needed.' },
-    { res:'platform', role:'Report the post or message', note:'Many platforms have a specific route for intimate image abuse.' },
+    { res:'platform', role:'Report the post or message', note:'Many platforms have a **specific route for intimate image abuse**.' },
     { res:'spf', role:'If there are threats or someone is under 18', note:'Contact police for crimes, threats or images of minors.' },
     { res:'she', role:'For support', note:'Support is available at your own pace.' }] },
   { id:'deepfake', label:'A fake, AI-generated sexual image of me', routes:[
