@@ -55,7 +55,7 @@ export default function Phone(P: PhoneProps) {
           <span className="font-display text-lg font-bold tracking-tight text-teal">Loop</span>
           <span className="text-[11px] text-slate-400">@ari.codes · fictional app</span>
         </div>
-        <div className="scrollbar-thin flex-1 overflow-y-auto">
+        <div className={`scrollbar-thin min-h-0 flex-1 ${screen.startsWith('thread:') ? 'overflow-hidden' : 'overflow-y-auto'}`}>
           {screen === 'feed' && <Feed {...P} />}
           {screen === 'messages' && <Messages {...P} threads={threads} />}
           {screen.startsWith('thread:') && <ThreadView key={screen} {...P} id={screen.slice(7)} />}
@@ -235,7 +235,7 @@ function ThreadView(P: PhoneProps & { id: string }) {
     <div className="mt-4 flex flex-col gap-2"><button className="btn-primary text-xs" onClick={() => setReview(true)}><Eye aria-hidden size={14} /> Look back at the messages</button><button className="btn-ghost text-xs" onClick={() => P.go('messages')}>Back to messages</button></div></div>
   const act = (label: string, Icon: typeof Ban, fn: () => void, danger?: boolean, target?: Screen) => { const lock = target ? P.lockedAt(target) : null
     return <button className={`flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-white/10 ${lock ? 'text-slate-500' : danger ? 'text-coral' : ''}`} onClick={() => { setMenu(false); fn() }}>{lock ? <Lock aria-hidden size={15} /> : <Icon aria-hidden size={15} />} {label}{lock && <span className="ml-auto shrink-0 whitespace-nowrap text-[10px]">Stage {lock}</span>}</button> }
-  return <div className="flex h-full min-h-[560px] flex-col">
+  return <div className="flex h-full flex-col">
     <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-white/10 bg-[#0f1b2e] px-2 py-2">
       <button className="p-2" aria-label="Back to messages" onClick={() => P.go('messages')}><ChevronLeft aria-hidden size={20} /></button>
       <button className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={() => P.go(`profile:${t.id}`)} aria-label={`Open profile of ${t.name}`}><Avatar name={t.name} color={t.color} /><span className="min-w-0"><span className="block truncate text-sm font-bold">{t.name}</span><span className="block text-[10px] text-slate-400">{t.relation === 'stranger' ? 'Not following you' : 'Follows you'}</span></span></button>
@@ -255,12 +255,11 @@ function ThreadView(P: PhoneProps & { id: string }) {
       <button aria-pressed={spot} onClick={() => { setSpot(s => !s); setLast(null) }} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${spot ? 'bg-coral text-ink' : 'bg-white/10 hover:bg-white/20'}`}><Search aria-hidden size={12} /> {spot ? 'Spotting…' : 'Spot the red flags'}</button>
       <span className="text-[11px] font-bold text-coral" aria-live="polite">🚩 {foundHere.length}/{total}</span></div>}
     <div className="relative flex min-h-0 flex-1 flex-col">
-    <div className="flex-1 space-y-2 overflow-y-auto p-3">
+    <div className="scrollbar-thin flex-1 space-y-2 overflow-y-auto p-3">
       {t.flagged && P.settings.sensitive && blurred ? <div className="rounded-xl border border-teal/40 bg-teal/10 p-3 text-xs"><p className="flex items-center gap-1 font-bold text-teal"><EyeOff aria-hidden size={13} /> Sensitive content hidden</p><p className="mt-1 text-slate-300">This message may contain unwanted sexual content. You do not have to read it.</p><button className="btn-ghost mt-2 !min-h-[34px] !px-3 !py-1 text-xs" onClick={() => P.reveal(t.id)}>View anyway</button></div>
         : t.msgs.slice(0, shown).map((m, i) => <div key={i} className={`max-w-[80%] animate-fadeUp rounded-2xl px-3 py-2 text-sm ${m.from === 'me' ? 'ml-auto bg-teal text-ink' : 'bg-white/10'}`}><FlagText m={m} spot={spot} found={P.flags} onFind={f => { P.findFlag(f); setLast({ kind: 'found', f }) }} onMiss={() => { setMiss(n => n + 1); setLast({ kind: 'miss' }) }} /></div>)}
       {!blurred && (P.sent[t.id] ?? []).map((m, i) => <div key={`s${i}`} className={`max-w-[80%] animate-fadeUp rounded-2xl px-3 py-2 text-sm ${m.from === 'me' ? 'ml-auto bg-teal text-ink' : 'bg-white/10'}`}>{m.text}</div>)}
       {!blurred && !isBlocked && (!all || P.typing === t.id) && <Typing />}
-      {t.flagged && all && !blurred && !spot && !isBlocked && <p className="flex items-start gap-1.5 rounded-lg bg-coral/10 p-2 text-[11px] text-coral"><ShieldAlert aria-hidden size={13} className="mt-0.5 shrink-0" /> You don't have to reply. You can restrict, block or report from the ⋯ button.</p>}
       {st === 'restricted' && <p className="rounded-lg bg-white/5 p-2 text-[11px] text-slate-300">Restricted: they can't see when you read their messages, and new messages are quieter.</p>}
       {st === 'reported' && <p className="rounded-lg bg-white/5 p-2 text-[11px] text-slate-300">Report sent (simulated). Reports don't guarantee an outcome.</p>}
       <div ref={endRef} />
@@ -272,6 +271,7 @@ function ThreadView(P: PhoneProps & { id: string }) {
           {foundHere.length === total && <p className="mt-1 font-bold text-teal">All {total} found. Behaviour like this is the signal, not how the profile looks.</p>}</>}
     </div>}
     </div>
+    {t.flagged && all && !blurred && !spot && !isBlocked && <p className="flex items-start gap-1.5 border-t border-white/10 bg-coral/10 px-3 py-2 text-[11px] text-coral"><ShieldAlert aria-hidden size={13} className="mt-0.5 shrink-0" /> You don't have to reply. You can restrict, block or report from the ⋯ button.</p>}
     {canReply && <div className="border-t border-white/10 p-2"><p className="px-1 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">{firstReply ? 'Reply? (optional)' : 'They pushed back. Reply again? (optional)'}</p>
       <div className="flex flex-wrap gap-1.5">{replies.map(r => <button key={r.id} onClick={() => r.kind === 'stop' ? setPause(true) : P.reply(t.id, r)} className="rounded-full border border-white/20 bg-white/5 px-2.5 py-1.5 text-left text-[11px] hover:bg-white/15">{r.text}</button>)}</div></div>}
     {pause && <div className="absolute inset-0 z-30 grid place-items-center bg-black/70 p-4" role="dialog" aria-label="Pause before sending">
