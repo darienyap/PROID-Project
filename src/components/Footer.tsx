@@ -8,7 +8,7 @@ export default function Footer() {
           <p>This is an educational prototype. All people, accounts and incidents are fictional and non-explicit. It does not submit reports, scan real messages, provide counselling or replace professional advice. The Safety Guard assistant is rule-based, not a real AI.</p></div>
         <div className="space-y-1"><p className="font-bold text-white">Need help now?</p>
           <p>In immediate danger, call <b>999</b>. Under 18 and worried? Tell a trusted adult, a school counsellor or the services on the <Link className="underline" to="/support">Get Support</Link> page.</p>
-          <p className="text-xs">Project ID prototype aligned to IMDA's four online safety actions. Research figures are attributed on the Home page.</p></div>
+          <p className="text-xs">PROID prototype aligned to IMDA's four online safety actions. Research figures are attributed on the Home page.</p></div>
       </div>
     </footer>
   )
