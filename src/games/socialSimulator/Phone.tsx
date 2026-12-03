@@ -68,9 +68,7 @@ export default function Phone(P: PhoneProps) {
           <p className="flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-coral"><MessageCircle aria-hidden size={13} /> NEW MESSAGE REQUEST</p>
           <p className="mt-1 text-sm">user_88213 wants to message you</p>
           <div className="mt-2 flex gap-2"><button className="btn-primary !min-h-[36px] !px-3 !py-1.5 text-xs" onClick={P.openBanner}>Open</button><button className="btn-ghost !min-h-[36px] !px-3 !py-1.5 text-xs" onClick={P.dismissBanner}>Later</button></div></div>}
-        {P.lockNote && <div className="absolute inset-x-3 bottom-[68px] z-30 animate-pop rounded-2xl border border-amber-400/60 bg-navy p-3 shadow-xl" role="status">
-          <div className="flex items-start gap-2"><Lock aria-hidden size={15} className="mt-0.5 shrink-0 text-amber-300" /><p className="flex-1 text-xs text-slate-100">{P.lockNote}</p>
-            <button className="text-[10px] text-slate-400 underline" onClick={P.dismissLock}>OK</button></div></div>}
+        <LockToast note={P.lockNote} onClose={P.dismissLock} />
         <nav className="flex border-t border-white/10 bg-navy" aria-label="App tabs">
           {tab('feed', Home, 'Home')}{tab('messages', MessageCircle, 'Messages', reqCount)}{tab('alerts', Bell, 'Alerts', alertCount)}{tab('me', User, 'Me')}</nav>
       </div>
@@ -147,6 +145,32 @@ const Typing = () => <div className="flex w-14 items-center justify-center gap-1
   {[0, 1, 2].map(i => <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-300" style={{ animationDelay: `${i * 150}ms` }} />)}</div>
 
 /** Message text where, in spot mode, every word is tappable: words inside a red-flag phrase find that flag, others are misses. */
+/** "Unlocks in Stage N" popup. Keeps the last note on screen briefly after it clears so it can animate out. */
+function LockToast({ note, onClose }: { note: string | null; onClose: () => void }) {
+  const [shown, setShown] = useState(note)
+  const [leaving, setLeaving] = useState(false)
+  useEffect(() => {
+    if (note) { setShown(note); setLeaving(false); return }
+    if (!shown) return
+    setLeaving(true)
+    const t = setTimeout(() => { setShown(null); setLeaving(false) }, 250)
+    return () => clearTimeout(t)
+  }, [note]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!shown) return null
+  // Notes read "Unlocks in Stage N: Name. Right now, do this." Split them into a heading and the current task.
+  const [head, now] = shown.includes(' Right now, ') ? shown.split(' Right now, ') : [shown, '']
+  return <div key={shown} role="status" className={`absolute inset-x-3 bottom-[68px] z-30 origin-bottom rounded-2xl border border-amber-400/60 bg-navy p-3 shadow-xl ${leaving ? 'animate-popOut' : 'animate-pop'}`}>
+    <div className="flex items-center gap-2.5">
+      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-amber-400/15 text-amber-300"><Lock aria-hidden size={14} /></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-bold text-amber-200">{head}</p>
+        {now && <p className="mt-0.5 text-xs text-slate-300"><b className="text-slate-100">Right now:</b> {now}</p>}
+      </div>
+      <button className="shrink-0 rounded-full bg-amber-400/15 px-3 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-amber-400/25" onClick={onClose}>Got it</button>
+    </div>
+  </div>
+}
+
 function FlagText({ m, spot, found, onFind, onMiss }: { m: Msg; spot: boolean; found: Set<string>; onFind: (f: FlagT) => void; onMiss: () => void }) {
   if (!spot || !m.flags?.length) return <>{m.text}</>
   const occ = m.flags.map(f => ({ f, at: m.text.indexOf(f.phrase) })).filter(x => x.at >= 0).sort((a, b) => a.at - b.at)
