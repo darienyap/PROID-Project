@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom'
-import { RotateCcw, ArrowRight, Trash2 } from 'lucide-react'
+import { ArrowRight, Trash2 } from 'lucide-react'
 import { ACTIONS, STORY } from '../data/actions'
 import { useProgress, CHAMPION } from '../hooks/useProgress'
 import ShieldProgress from '../components/ShieldProgress'
 import AchievementBadge from '../components/AchievementBadge'
 import { useState } from 'react'
+import { PipSays } from '../components/Mascot'
+import Rich from '../components/Rich'
+import { PipJourney, DailyPip, SideQuests } from '../components/PipWidgets'
 
 export default function Dashboard() {
   const { p, completed, allDone, reset } = useProgress()
@@ -16,6 +19,10 @@ export default function Dashboard() {
       <p className="eyebrow text-teal">My Digital Shield</p>
       <h1 className="h-display mt-1 text-4xl sm:text-5xl">Your Game Profile</h1>
       <p className="mt-2 text-slate-300">Only non-sensitive progress is saved, in this browser only. No names, no messages, no incident details.</p>
+      <PipSays mood={allDone ? 'cheer' : completed ? 'happy' : 'wave'} size={68} className="mt-5">
+        <Rich className="font-extrabold text-pink" text={allDone ? "You did all four! I'm wearing my **crown** because of you 👑" : completed ? `Nice, **${completed} of 4** done! ${next ? `Next stop: **${next.feature}**.` : ''}` : "Hi! I'm **Pip**. Every game you finish gives me a new outfit, so let's go! ✨"} />
+      </PipSays>
+      <div className="mt-6"><PipJourney /></div>
       <div className="mt-8 grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
         <div className="glass flex flex-col items-center p-6">
           <ShieldProgress done={p.done} size={250} allActive={allDone} />
@@ -33,17 +40,10 @@ export default function Dashboard() {
               <Link to={next.route} className="btn-primary">Start <ArrowRight aria-hidden size={16} /></Link></div>
               : <div className="mt-2 flex flex-wrap items-center justify-between gap-3"><p className="font-semibold">All four experiences complete.</p><Link to="/journey-complete" className="btn-primary">See my journey summary</Link></div>}
           </div>
-          <div className="glass p-5">
-            <p className="eyebrow text-slate-400">Replay</p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              <Link to="/shieldion" className="btn-ghost justify-start"><RotateCcw aria-hidden size={16} /> Replay SHIELDION{p.best.shieldion ? ` (best ${p.best.shieldion})` : ''}</Link>
-              <Link to="/simulator" className="btn-ghost justify-start"><RotateCcw aria-hidden size={16} /> Explore other simulator interactions</Link>
-              <Link to="/safety-guard" className="btn-ghost justify-start"><RotateCcw aria-hidden size={16} /> Try another Safety Guard case</Link>
-              <Link to="/safety-room" className="btn-ghost justify-start"><RotateCcw aria-hidden size={16} /> Revisit escape-room puzzles</Link>
-            </div>
-          </div>
+          <DailyPip />
         </div>
       </div>
+      <div className="mt-6"><SideQuests /></div>
       <h2 className="h-display mt-10 text-2xl">Achievements</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {ACTIONS.map(a => <AchievementBadge key={a.id} name={a.badge} desc={a.badgeDesc} hex={a.hex} earned={p.badges.includes(a.badge)} />)}

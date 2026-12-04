@@ -7,7 +7,7 @@ function MiniPhone({ label, picks, after }: { label: string; picks: Set<Pick5>; 
   return (
     <div className="w-full max-w-[300px]">
       <p className={`mb-2 text-center text-xs font-extrabold tracking-widest ${after ? 'text-teal' : 'text-coral'}`}>{label}</p>
-      <div className="rounded-[1.8rem] border-[6px] border-slate-700 bg-[#0f1b2e] p-2.5" aria-label={`${label} interface`}>
+      <div className="rounded-[1.8rem] border-[6px] border-slate-700 bg-base p-2.5" aria-label={`${label} interface`}>
         <div className="flex flex-wrap gap-1 pb-2 text-[9px] font-bold">
           {on('defaults') ? <><span className="inline-flex items-center gap-0.5 rounded bg-teal/20 px-1.5 py-0.5 text-teal"><Lock aria-hidden size={9} /> Private by default</span><span className="rounded bg-teal/20 px-1.5 py-0.5 text-teal">Requests: followers</span><span className="rounded bg-teal/20 px-1.5 py-0.5 text-teal">Comments: followers</span></>
             : <><span className="rounded bg-coral/20 px-1.5 py-0.5 text-coral">Public by default</span><span className="rounded bg-coral/20 px-1.5 py-0.5 text-coral">Requests: everyone</span></>}

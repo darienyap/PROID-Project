@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronRight, Check, RotateCcw, Lightbulb, Trophy, Navigation } from 'lucide-react'
 import GameHeader from '../../components/GameHeader'
+import Mascot from '../../components/Mascot'
 import CompletionScreen from '../../components/CompletionScreen'
 import { useProgress } from '../../hooks/useProgress'
 import { THREADS, FLAG_COUNT, MY_COMMENTS, type Flag, type Msg, type Reply } from '../../data/socialScenarios'
@@ -239,7 +240,7 @@ export default function SocialSimulator() {
                 comments={comments} moderate={moderate} leakVisible={max >= 3} leak={leak} leakAct={leakAct}
                 lockedAt={s => unlockStage(s, stage)} lockNote={lockNote} dismissLock={() => setLockNote(null)} />
               <div className="space-y-4">
-                <div className="glass p-4" style={{ borderColor: '#20B8A5aa' }}>
+                <div className="glass p-4" style={{ borderColor: '#12B3A4aa' }}>
                   <p className="eyebrow text-teal">Stage {cur.n} · {cur.name}</p>
                   <p className="mt-1 text-slate-200">{cur.task}</p>
                   <p className="mt-2 text-xs font-bold text-slate-300" aria-live="polite">Progress: {progressText[stage - 1]}</p>
@@ -253,7 +254,7 @@ export default function SocialSimulator() {
                   </div>
                 </div>
                 <div className="glass p-4" aria-live="polite">
-                  <p className="eyebrow text-slate-400">{coach.title}</p>
+                  <p className="flex items-center gap-2 eyebrow text-slate-400"><Mascot mood="think" size={30} still className="-my-1" /> Pip's tip · {coach.title}</p>
                   <p className="mt-1 text-slate-100"><Rich text={coach.body} keys={SAFETY_KEYS} smart /></p>
                   {coach.limit && <p className="mt-2 rounded-lg bg-amber-400/10 p-2 text-sm text-amber-200"><b>Limits:</b> <Rich text={coach.limit} keys={SAFETY_KEYS} smart /></p>}
                 </div>

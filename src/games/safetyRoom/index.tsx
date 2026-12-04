@@ -40,7 +40,7 @@ export default function SafetyRoom() {
 
   if (!entered) return (
     <div><GameHeader id="support" title="The Unsent Room" tagline="SOMETIMES, THE HARDEST STEP IS SPEAKING UP." />
-      <div className="mx-auto mt-6 max-w-3xl px-4"><div className="relative overflow-hidden rounded-3xl border border-pink/40 bg-gradient-to-br from-[#2a2150] via-navy to-ink p-6 sm:p-10">
+      <div className="mx-auto mt-6 max-w-3xl px-4"><div className="relative overflow-hidden rounded-3xl border border-pink/40 bg-gradient-to-br from-pink/20 via-snow to-violet/10 p-6 sm:p-10">
         <Moon aria-hidden className="absolute right-6 top-6 animate-float text-pink/40" size={64} />
         <p className="eyebrow text-pink">An exploration game</p><h2 className="h-display mt-2 text-3xl sm:text-4xl">Ari is afraid to tell anyone.</h2>
         <p className="mt-3 max-w-xl text-slate-200">Ari, 19, has discovered that an AI-generated intimate image of them is circulating online. This is a fictional story, and nothing in it is graphic. The room represents the thoughts and choices around speaking up. Explore it at your own pace, find four pieces, and open the door.</p>

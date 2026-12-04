@@ -5,7 +5,7 @@ import { FRAGMENTS, MIRROR, NEEDS, SOURCES, JAMIE_1, JAMIE_2, type Choice } from
 import { RESOURCES } from '../../data/safetyResources'
 import Rich from '../../components/Rich'
 
-const PINK = '#D677A8'
+const PINK = '#F06BB0'
 export const PIECES = [
   { n:1, label:'Courage to Reach Out', Icon: Heart }, { n:2, label:'Freedom From Self-Blame', Icon: CloudOff },
   { n:3, label:'Trusted Support', Icon: Users }, { n:4, label:'Non-Judgemental Communication', Icon: MessageCircle },
@@ -32,7 +32,7 @@ export function MessagePuzzle({ onSolve, solved }: Done) {
     <p className="mt-3 text-sm text-slate-200">Build a first message to someone Ari trusts. Tap fragments to add (up to four), tap again to remove. Many combinations work.</p>
     <div className="mt-2 grid gap-2 sm:grid-cols-2">{FRAGMENTS.map(f => { const on = chosen.includes(f.id)
       return <button key={f.id} aria-pressed={on} onClick={() => toggle(f.id)} className={`rounded-xl border p-2.5 text-left text-sm transition ${on ? 'border-pink bg-pink/20' : 'border-white/15 bg-white/5 hover:bg-white/10'}`}>{f.text}</button> })}</div>
-    <div className="mt-3 min-h-[64px] rounded-2xl border border-pink/40 bg-ink/60 p-3" aria-live="polite"><p className="text-[10px] font-bold uppercase tracking-widest text-pink">Your message</p>
+    <div className="mt-3 min-h-[64px] rounded-2xl border border-pink/40 bg-base/60 p-3" aria-live="polite"><p className="text-[10px] font-bold uppercase tracking-widest text-pink">Your message</p>
       {items.length ? <p className="mt-1 text-sm">{items.map(i => i.text).join(' ')}</p> : <p className="mt-1 text-sm text-slate-500">Nothing yet…</p>}</div>
     {bad && <p className="mt-2 rounded-lg bg-amber-400/10 p-2 text-xs text-amber-200"><Rich text={bad.why ?? ''} /></p>}
     {msg === 'retry' && !bad && <p className="mt-2 rounded-lg bg-white/5 p-2 text-xs text-slate-300">Almost. A good first message usually asks for a chat <i>and</i> says what you need, like privacy or someone to listen.</p>}
@@ -72,7 +72,7 @@ export function MirrorPuzzle({ onSolve, solved, onClear }: Done & { onClear: () 
   return <div>
     <p className="text-sm text-slate-200">The mirror shows thoughts that Ari's mind keeps repeating. Select the supportive and accurate response for each one. If you pick something else, you'll see why. You can try again.</p>
     <div className="mt-3 flex gap-1.5" aria-label="Mirror progress">{MIRROR.map((_, k) => <span key={k} className={`h-2 flex-1 rounded-full ${cleared.includes(k) ? 'bg-pink' : k === i ? 'bg-white/50' : 'bg-white/15'}`} />)}</div>
-    <div key={i} className="mt-3 animate-fadeUp rounded-2xl border border-pink/40 bg-gradient-to-b from-[#3b3668] to-[#2b2b55] p-4"><p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Thought {i + 1} of {MIRROR.length}</p><p className="mt-1 font-display text-xl italic">"{MIRROR[i].q}"</p></div>
+    <div key={i} className="mt-3 animate-fadeUp rounded-2xl border border-pink/40 bg-gradient-to-b from-violet/15 to-pink/10 p-4"><p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Thought {i + 1} of {MIRROR.length}</p><p className="mt-1 font-display text-xl italic">"{MIRROR[i].q}"</p></div>
     <p className="mt-3 text-sm font-semibold">A supportive, accurate response:</p>
     <div className="mt-2 grid gap-2">{opts.map(o => { const hit = right && o.ok
       return <button key={o.t} onClick={() => pick(o)} disabled={right} className={`flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition-colors ${hit ? 'border-emerald-400/70 bg-black/40' : right ? 'border-white/15 bg-white/5 opacity-40' : 'border-white/15 bg-white/5 hover:border-pink hover:bg-pink/10'}`}>

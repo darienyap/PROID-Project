@@ -6,7 +6,7 @@ export interface ActionInfo {
   stat: string; statSource: string; insight: string
 }
 export const ACTIONS: ActionInfo[] = [
-  { id:'boundaries', n:1, name:'Set Boundaries Online', short:'Set Boundaries', color:'teal', hex:'#20B8A5', text:'text-teal', bg:'bg-teal', border:'border-teal',
+  { id:'boundaries', n:1, name:'Set Boundaries Online', short:'Set Boundaries', color:'teal', hex:'#12B3A4', text:'text-teal', bg:'bg-teal', border:'border-teal',
     feature:'Live Social Media Simulator', verb:'EXPLORE', route:'/simulator',
     rootCause:'Platform & Technology Design Enable Sexual Harm', rootShort:'Platform design',
     meaning:'Managing who can contact you, comment on or tag you, and what you see, using the privacy and safety controls available to you.',
@@ -16,7 +16,7 @@ export const ACTIONS: ActionInfo[] = [
     badge:'Boundary Builder', badgeDesc:'Completed the Live Social Media Simulator',
     stat:'68.5%', statSource:'of our youth survey respondents (n = 73) encountered unsafe online content at least sometimes. This is unsafe content in general, not sexual harm only.',
     insight:'Interviewees described unwanted sexual material arriving through feeds and anonymous accounts. Secondary sources point to weak age checks, anonymity and algorithmic feeds as design factors (MOH, 2026; IMDA, 2026a).' },
-  { id:'think', n:2, name:'Think Before You Act', short:'Think Before You Act', color:'violet', hex:'#8B72D9', text:'text-violet', bg:'bg-violet', border:'border-violet',
+  { id:'think', n:2, name:'Think Before You Act', short:'Think Before You Act', color:'violet', hex:'#8B5CF6', text:'text-violet', bg:'bg-violet', border:'border-violet',
     feature:'SHIELDION', verb:'PLAY', route:'/shieldion',
     rootCause:'Misconceptions & Normalisation of Sexual Online Harm', rootShort:'Normalisation',
     meaning:'Pausing to recognise risk, question excuses like "it is just a joke", and make choices that respect other people\'s digital consent.',
@@ -26,7 +26,7 @@ export const ACTIONS: ActionInfo[] = [
     badge:'Smart Thinker', badgeDesc:'Completed SHIELDION',
     stat:'27%', statSource:'of respondents who experienced harmful online behaviour received unwanted sexual messages (MDDI, 2025). All ages, harmful behaviour in general.',
     insight:'Interviews described sexual jokes and inappropriate comments being treated as normal among peers, and harassment being dismissed as "just a joke".' },
-  { id:'report', n:3, name:'Report Inappropriate Content', short:'Report', color:'coral', hex:'#FF8066', text:'text-coral', bg:'bg-coral', border:'border-coral',
+  { id:'report', n:3, name:'Report Inappropriate Content', short:'Report', color:'coral', hex:'#FF6B7A', text:'text-coral', bg:'bg-coral', border:'border-coral',
     feature:'Safety Guard AI', verb:'GUIDE', route:'/safety-guard',
     rootCause:'Low Confidence in Reporting & Support Mechanisms', rootShort:'Reporting confidence',
     meaning:'Knowing how to flag harmful content to a platform, and when to go further to the Online Safety Commission or the police.',
@@ -36,7 +36,7 @@ export const ACTIONS: ActionInfo[] = [
     badge:'Reporting Ready', badgeDesc:'Completed a Safety Guard case journey',
     stat:'46.6%', statSource:'of our youth survey respondents (n = 73) believed reporting harmful online content would not make a difference. 30.1% were unsure what action to take. Online harm in general.',
     insight:'IMDA (2026a) found most platforms improved their action on legitimate user reports in 2025, though results varied and TikTok fell. Outcomes are real but uneven.' },
-  { id:'support', n:4, name:'Engage & Support', short:'Engage & Support', color:'pink', hex:'#D677A8', text:'text-pink', bg:'bg-pink', border:'border-pink',
+  { id:'support', n:4, name:'Engage & Support', short:'Engage & Support', color:'pink', hex:'#F06BB0', text:'text-pink', bg:'bg-pink', border:'border-pink',
     feature:'Online Safety Escape Room', verb:'ESCAPE', route:'/safety-room',
     rootCause:'Fear of Judgement, Shame & Victim-Blaming', rootShort:'Shame & blame',
     meaning:'Reaching out for help, and responding to someone who reaches out without blame, gossip or pressure.',

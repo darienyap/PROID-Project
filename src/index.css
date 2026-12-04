@@ -1,19 +1,19 @@
 @tailwind base; @tailwind components; @tailwind utilities;
-:root{color-scheme:dark}
+:root{color-scheme:light}
 html{scroll-behavior:smooth}
-body{@apply bg-ink text-slate-100 font-sans antialiased; background-image:radial-gradient(1100px 600px at 85% -10%,rgba(139,114,217,.18),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(32,184,165,.14),transparent 60%);background-attachment:fixed}
-*:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:8px}
+body{@apply bg-base text-slate-100 font-sans antialiased; background-image:radial-gradient(900px 520px at 88% -8%,rgba(240,107,176,.22),transparent 60%),radial-gradient(800px 480px at -8% 8%,rgba(18,179,164,.16),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(139,92,246,.14),transparent 60%);background-attachment:fixed}
+*:focus-visible{outline:3px solid #8B5CF6;outline-offset:3px;border-radius:8px}
 @layer components{
- .glass{@apply rounded-2xl border border-white/10 bg-white/[.045] backdrop-blur}
- .panel{@apply rounded-2xl border border-white/10 bg-navy/80}
- .btn{@apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition active:scale-[.97] disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px]}
- .btn-primary{@apply btn bg-teal text-ink hover:brightness-110}
- .btn-ghost{@apply btn border border-white/20 text-white hover:bg-white/10}
- .btn-violet{@apply btn bg-violet text-ink hover:brightness-110}
- .btn-coral{@apply btn bg-coral text-ink hover:brightness-110}
- .btn-pink{@apply btn bg-pink text-ink hover:brightness-110}
+ .glass{@apply rounded-3xl border border-white/10 bg-snow/80 shadow-[0_10px_30px_-14px_rgba(124,92,207,.35)] backdrop-blur}
+ .panel{@apply rounded-3xl border border-white/10 bg-snow/90 shadow-[0_10px_30px_-14px_rgba(124,92,207,.35)]}
+ .btn{@apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition active:scale-[.97] disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px]}
+ .btn-primary{@apply btn bg-teal text-snow shadow-[0_4px_0_#0b8a7e] hover:brightness-105 active:translate-y-[2px] active:shadow-none}
+ .btn-ghost{@apply btn border-2 border-white/15 bg-snow/70 text-white hover:bg-white/5}
+ .btn-violet{@apply btn bg-violet text-snow hover:brightness-110}
+ .btn-coral{@apply btn bg-coral text-snow hover:brightness-110}
+ .btn-pink{@apply btn bg-pink text-snow hover:brightness-110}
  .eyebrow{@apply text-xs font-bold uppercase tracking-[.18em]}
  .h-display{@apply font-display font-bold tracking-tight}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-.scrollbar-thin::-webkit-scrollbar{width:6px}.scrollbar-thin::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:9px}
+.scrollbar-thin::-webkit-scrollbar{width:6px}.scrollbar-thin::-webkit-scrollbar-thumb{background:rgba(124,92,207,.3);border-radius:9px}

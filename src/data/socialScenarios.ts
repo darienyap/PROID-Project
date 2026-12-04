@@ -14,9 +14,9 @@ export const THREADS: Thread[] = [
         {id:'t1-real',phrase:'so i know ur real',why:'A made-up reason to make the request sound normal. You do not have to prove anything.'},
         {id:'t1-secret',phrase:'dont tell anyone',why:'Secrecy requests isolate you. Safe people do not need you to keep secrets.'}]},
     ] },
-  { id:'t2', name:'Jamie', handle:'@jamie.tan', relation:'friend', color:'#D677A8', flagged:false, request:false, preview:'eh u coming for study sesh later?',
+  { id:'t2', name:'Jamie', handle:'@jamie.tan', relation:'friend', color:'#F06BB0', flagged:false, request:false, preview:'eh u coming for study sesh later?',
     msgs:[{from:'them',text:'eh u coming for study sesh later?'},{from:'me',text:'can, i chope seat for u'},{from:'them',text:'shiok, legend 🙏'}] },
-  { id:'t4', name:'Rina (new classmate)', handle:'@rina.k', relation:'follower', color:'#20B8A5', flagged:false, request:true, preview:'Hi! Can I add you to the Y2 project tele group?',
+  { id:'t4', name:'Rina (new classmate)', handle:'@rina.k', relation:'follower', color:'#12B3A4', flagged:false, request:true, preview:'Hi! Can I add you to the Y2 project tele group?',
     msgs:[{from:'them',text:'Hi! Can I add you to the Y2 project tele group? 😊'}] },
   { id:'t3', name:'n1ght.v1b3s_7', handle:'@n1ght.v1b3s_7', relation:'stranger', color:'#7c3aed', flagged:true, request:true, preview:'its me again 🙂',
     msgs:[
@@ -47,10 +47,10 @@ export const REPLIES: Record<string, Reply[]> = {
 /** `warning` (kind 'warning' only) is shown first; `text` is the post itself, revealed by "View post". */
 export interface Post { id: string; user: string; color: string; text: string; warning?: string; tag?: string; kind: 'school' | 'selfie' | 'promo' | 'discussion' | 'warning'; likes: number }
 export const POSTS: Post[] = [
-  { id:'p1', user:'Mei · NP campus life', color:'#20B8A5', kind:'school', text:'Orientation week done! Thanks to everyone who helped set up the booths ☀️', tag:'School activity', likes:84 },
-  { id:'p2', user:'Jamie Tan', color:'#D677A8', kind:'selfie', text:'Group selfie after the hackathon. We did not win, we did eat well.', tag:'Group photo', likes:132 },
-  { id:'p3', user:'Kopi & Co.', color:'#FF8066', kind:'promo', text:'1-for-1 iced latte this week with your student card.', tag:'Promoted', likes:12 },
-  { id:'p4', user:'NP Study Spots', color:'#8B72D9', kind:'discussion', text:'Poll: Best study spot on campus? Library or Level 4 lounge? Tell us why in the comments.', tag:'Public discussion', likes:57 },
+  { id:'p1', user:'Mei · NP campus life', color:'#12B3A4', kind:'school', text:'Orientation week done! Thanks to everyone who helped set up the booths ☀️', tag:'School activity', likes:84 },
+  { id:'p2', user:'Jamie Tan', color:'#F06BB0', kind:'selfie', text:'Group selfie after the hackathon. We did not win, we did eat well.', tag:'Group photo', likes:132 },
+  { id:'p3', user:'Kopi & Co.', color:'#FF6B7A', kind:'promo', text:'1-for-1 iced latte this week with your student card.', tag:'Promoted', likes:12 },
+  { id:'p4', user:'NP Study Spots', color:'#8B5CF6', kind:'discussion', text:'Poll: Best study spot on campus? Library or Level 4 lounge? Tell us why in the comments.', tag:'Public discussion', likes:57 },
   { id:'p5', user:'Safe Spaces SG', color:'#f59e0b', kind:'warning', warning:'This post shares young people\'s experiences of online sexual harassment, and where they found support.',
     text:'"A stranger kept sending me sexual messages even after I said no. I thought I had to deal with it alone. Telling one friend made it feel so much smaller." (shared anonymously, 19)\n\nIf something like this is happening to you: you\'re not overreacting, and it\'s not your fault. You can block, report, and talk to someone you trust. 💛 Support links in our bio.', tag:'Content warning', likes:9 },
 ]

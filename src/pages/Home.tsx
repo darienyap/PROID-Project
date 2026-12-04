@@ -4,6 +4,10 @@ import { ChevronDown, ShieldAlert, Bell, UserX, ArrowRight } from 'lucide-react'
 import { ACTIONS, type ActionId } from '../data/actions'
 import ScrollLink from '../components/ScrollLink'
 import SpotItQuiz from '../components/SpotItQuiz'
+import Mascot, { PipSays } from '../components/Mascot'
+import { useProgress } from '../hooks/useProgress'
+import { today, yesterday } from '../data/pip'
+import { Flame } from 'lucide-react'
 
 const THREATS = [
   { t:'Online Sexual Harassment', d:'Repeated or unwelcome sexual comments, messages or behaviour directed at someone online.', e:'A fictional account keeps replying to Ari\'s stories with sexual comments after being told to stop.', w:'It is humiliating, can make people feel unsafe, and is often brushed off as "just a joke", which makes it harder to speak up.' },
@@ -36,11 +40,13 @@ export default function Home() {
             <ScrollLink to="threats" className="btn-ghost">EXPLORE THE PROBLEM</ScrollLink>
           </div>
           <p className="mt-4 text-sm text-slate-400">Four Experiences · No Login · Nothing you do here is sent anywhere.</p>
+          <PipSays mood="wave" size={72} className="mt-6 animate-fadeUp">Hi, I'm <b className="text-pink">Pip</b>! I'll be your sidekick through all four games 💖</PipSays>
         </div>
         <PhoneHero />
       </section>
 
       <SpotItQuiz />
+      <DailyNudge />
 
       <section id="threats" className="mx-auto max-w-5xl scroll-mt-20 px-4 py-12">
         <p className="eyebrow text-coral">What is online sexual harm?</p>
@@ -52,7 +58,7 @@ export default function Home() {
               <button className="flex w-full items-center justify-between gap-3 p-4 text-left font-display text-lg font-semibold" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
                 <span>{i + 1}. {t.t}</span><ChevronDown aria-hidden className={`shrink-0 transition ${open === i ? 'rotate-180' : ''}`} />
               </button>
-              {open === i && <div className="grid gap-3 border-t border-white/10 p-4 text-sm sm:grid-cols-3 animate-fadeUp">
+              {open === i && <div className="grid gap-x-10 gap-y-4 border-t border-white/10 p-5 text-sm sm:grid-cols-3 animate-fadeUp">
                 <div><p className="eyebrow text-teal">Definition</p><p className="mt-1 text-slate-200">{t.d}</p></div>
                 <div><p className="eyebrow text-violet">Fictional example</p><p className="mt-1 text-slate-200">{t.e}</p></div>
                 <div><p className="eyebrow text-coral">Why it is harmful</p><p className="mt-1 text-slate-200">{t.w}</p></div>
@@ -107,11 +113,27 @@ export default function Home() {
   )
 }
 
+/** Small link to Pip's daily check-in, hidden once today's is done. */
+function DailyNudge() {
+  const { p } = useProgress()
+  if (p.daily.last === today()) return null
+  const streak = p.daily.last === yesterday() ? p.daily.streak : 0
+  return (
+    <div className="mx-auto max-w-3xl px-4 pb-6">
+      <Link to="/dashboard" className="glass flex items-center gap-3 p-3 pr-4 transition hover:-translate-y-0.5">
+        <Mascot mood="wave" size={44} className="shrink-0" />
+        <span className="min-w-0 flex-1 text-sm"><b>Pip's daily check-in is ready!</b><span className="block text-xs text-slate-400">One message, one tap. {streak ? `Keep your ${streak}-day streak going.` : 'Start a streak today.'}</span></span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-sun/25 px-2.5 py-1 text-xs font-extrabold text-amber-200"><Flame aria-hidden size={13} /> {streak}</span>
+      </Link>
+    </div>
+  )
+}
+
 function PhoneHero() {
   return (
     <div className="relative mx-auto w-full max-w-[320px] animate-float" aria-hidden="true">
-      <div className="absolute -inset-6 rounded-full bg-violet/20 blur-3xl" />
-      <div className="relative rounded-[2.4rem] border-[6px] border-slate-700 bg-ink p-3 shadow-2xl">
+      <div className="absolute -inset-6 rounded-full bg-pink/25 blur-3xl" />
+      <div className="relative rounded-[2.4rem] border-[6px] border-slate-700 bg-base p-3 shadow-2xl">
         <div className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-slate-700" />
         <div className="space-y-2.5 rounded-2xl bg-navy p-3 text-xs">
           {/* notification sits in the layout (not absolutely positioned) so it can't overlap the phone edge or the messages */}

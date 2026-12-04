@@ -4,6 +4,9 @@ import { ArrowRight } from 'lucide-react'
 import { ACTIONS, type ActionId } from '../data/actions'
 import ShieldProgress from '../components/ShieldProgress'
 import { useProgress } from '../hooks/useProgress'
+import { PipSays } from '../components/Mascot'
+import Rich from '../components/Rich'
+import { PIP_ACTION } from '../data/pip'
 
 const PREVIEW: Record<ActionId, string[]> = {
   boundaries: ['Feed · Messages · Requests', 'Profile inspector', 'Privacy lab with live effects', 'Redesign the platform: before / after'],
@@ -34,6 +37,7 @@ export default function FourSafetyActions() {
             <div><dt className="font-bold text-white">Root cause being addressed</dt><dd className="text-slate-300">{a.rootCause}</dd></div>
             <div><dt className="font-bold text-white">Main objective</dt><dd className="text-slate-300">{a.objective}</dd></div>
           </dl>
+          <PipSays mood="happy" size={48} className="mt-4"><Rich className="font-extrabold" text={PIP_ACTION[sel]} /></PipSays>
           <div className="mt-4 rounded-xl bg-black/30 p-3"><p className="eyebrow text-slate-400">Interface preview</p>
             <ul className="mt-2 grid gap-1.5 text-sm sm:grid-cols-2">{PREVIEW[sel].map(t => <li key={t} className="rounded-lg bg-white/5 px-3 py-2" style={{ borderLeft: `3px solid ${a.hex}` }}>{t}</li>)}</ul></div>
           <button className={`mt-5 ${a.id === 'boundaries' ? 'btn-primary' : a.id === 'think' ? 'btn-violet' : a.id === 'report' ? 'btn-coral' : 'btn-pink'}`} onClick={() => nav(a.route)}>START {a.feature.toUpperCase()} <ArrowRight aria-hidden size={16} /></button>

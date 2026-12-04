@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Send, Lightbulb, SkipForward, Zap, CalendarDays, RotateCcw, ArrowRight, CheckCircle2, HelpCircle, ShieldAlert, Timer, TimerOff } from 'lucide-react'
+import { Send, Lightbulb, SkipForward, Zap, CalendarDays, RotateCcw, ArrowRight, CheckCircle2, ShieldAlert, Timer, TimerOff } from 'lucide-react'
 import GameHeader from '../../components/GameHeader'
+import Mascot from '../../components/Mascot'
 import CompletionScreen from '../../components/CompletionScreen'
 import { QUESTIONS, DAILY_POOL, TIERS, ROUNDS, type Concept, type Question } from '../../data/shieldionAnswerBank'
 import { validate } from '../../utils/answerValidation'
@@ -109,7 +110,7 @@ export default function Shieldion() {
     <div>
       <GameHeader id="think" title="SHIELDION" tagline="THINK BEYOND THE OBVIOUS." />
       <div className="mx-auto mt-6 max-w-6xl px-4">
-        <div className="relative overflow-hidden rounded-3xl border border-violet/40 bg-gradient-to-br from-violet/30 via-navy to-ink p-6 sm:p-10">
+        <div className="relative overflow-hidden rounded-3xl border border-violet/40 bg-gradient-to-br from-violet/20 via-snow to-pink/10 p-6 sm:p-10">
           <div aria-hidden className="absolute -right-10 -top-10 h-56 w-56 animate-drift rounded-full bg-violet/30 blur-3xl" />
           <div className="relative grid gap-8 md:grid-cols-[1.2fr_.8fr]">
             <div>
@@ -127,7 +128,7 @@ export default function Shieldion() {
               </div>
               <button role="switch" aria-checked={timed} onClick={() => setTimed(t => !t)} className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/10">
                 {timed ? <Timer aria-hidden size={14} className="text-violet" /> : <TimerOff aria-hidden size={14} />} {ROUND_SECONDS}-second timer: {timed ? 'On' : 'Off'}
-                <span className={`relative h-4 w-7 rounded-full transition ${timed ? 'bg-violet' : 'bg-slate-600'}`}><span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all ${timed ? 'left-[14px]' : 'left-0.5'}`} /></span></button>
+                <span className={`relative h-4 w-7 rounded-full transition ${timed ? 'bg-violet' : 'bg-slate-600'}`}><span className={`absolute top-0.5 h-3 w-3 rounded-full bg-snow transition-all ${timed ? 'left-[14px]' : 'left-0.5'}`} /></span></button>
               <p className="mt-1 text-xs text-slate-400">Need more time to read or type? Turn the timer off. Scoring stays the same.</p>
               {p.best.shieldion > 0 && <p className="mt-3 text-sm text-slate-300">Your best score: <b className="text-white">{p.best.shieldion}</b> / 500</p>}
             </div>
@@ -196,12 +197,12 @@ export default function Shieldion() {
               <label htmlFor="ans" className="sr-only">Your answer</label>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <input id="ans" ref={input} value={text} onChange={e => setText(e.target.value)} autoComplete="off" maxLength={140} placeholder="Type your answer…" autoFocus
-                  className="min-h-[52px] flex-1 rounded-xl border border-white/20 bg-ink/70 px-4 text-base text-white placeholder:text-slate-500 focus:border-violet" />
+                  className="min-h-[52px] flex-1 rounded-xl border border-white/20 bg-base/70 px-4 text-base text-white placeholder:text-slate-500 focus:border-violet" />
                 <button type="submit" className="btn-violet"><Send aria-hidden size={16} /> Submit</button>
               </div>
               <p className="mt-2 text-xs text-slate-400">Please don't type personal details. Answers are checked on this device only and are not saved.</p>
               {fb && <div role="alert" className={`mt-4 animate-shake rounded-xl border p-3 text-sm ${fb.kind === 'unsafe' ? 'border-coral/60 bg-coral/10' : 'border-white/20 bg-white/5'}`}>
-                <p className="flex items-start gap-2"><HelpCircle aria-hidden size={16} className="mt-0.5 shrink-0" /> <span><Rich text={fb.text} keys={SAFETY_KEYS} smart /></span></p></div>}
+                <p className="flex items-start gap-2"><Mascot mood={fb.kind === 'unsafe' ? 'oops' : 'think'} size={36} still className="-my-1 shrink-0" /> <span><Rich text={fb.text} keys={SAFETY_KEYS} smart /></span></p></div>}
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" className="btn-ghost !min-h-[40px] !py-2" onClick={() => setShowEx(s => !s)} aria-expanded={showEx}><Lightbulb aria-hidden size={15} /> {showEx ? 'Hide examples' : 'View examples'}</button>
                 <button type="button" className="btn-ghost !min-h-[40px] !py-2" onClick={skip}><SkipForward aria-hidden size={15} /> Skip round{tries >= 2 ? ' (stuck?)' : ''}</button>

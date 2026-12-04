@@ -9,15 +9,19 @@ export interface Progress {
   done: Record<ActionId, boolean>
   badges: string[]
   optional: { daily: number; scanner: number; redesign: number; cases: string[] }
-  reflection: Record<string, number>
-  preSurvey: Record<string, number>
   best: { shieldion: number }
   room: { pieces: number[]; explored: string[]; mirror: boolean; door: boolean }
+  /** "Would you spot it?" best score out of 4 (used by a side quest). */
+  spotit: { best: number; plays: number }
+  /** Pip's daily check-in. `pick` is today's answer so it survives a reload. */
+  daily: { last: string; streak: number; best: number; total: number; pick: boolean | null }
 }
 const empty = (): Progress => ({
   xp: 0, done: { boundaries:false, think:false, report:false, support:false }, badges: [],
-  optional: { daily:0, scanner:0, redesign:0, cases:[] }, reflection: {}, preSurvey: {}, best: { shieldion: 0 },
+  optional: { daily:0, scanner:0, redesign:0, cases:[] }, best: { shieldion: 0 },
   room: { pieces: [], explored: [], mirror: false, door: false },
+  spotit: { best: 0, plays: 0 },
+  daily: { last: '', streak: 0, best: 0, total: 0, pick: null },
 })
 interface Ctx {
   p: Progress; completed: number; allDone: boolean; toast: string | null

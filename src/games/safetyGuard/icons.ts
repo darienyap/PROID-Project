@@ -10,10 +10,10 @@ export const KIND_ICON: Record<string, LucideIcon> = {
   'Police reporting': Siren, 'Educational guidance': GraduationCap,
 }
 export const CASE_STYLE: Record<string, { Icon: LucideIcon; color: string }> = {
-  harassment: { Icon: MessageSquareWarning, color: '#FF8066' },
-  sextortion: { Icon: ShieldAlert, color: '#8B72D9' },
-  ncii: { Icon: ImageOff, color: '#D677A8' },
-  deepfake: { Icon: ScanFace, color: '#20B8A5' },
+  harassment: { Icon: MessageSquareWarning, color: '#FF6B7A' },
+  sextortion: { Icon: ShieldAlert, color: '#8B5CF6' },
+  ncii: { Icon: ImageOff, color: '#F06BB0' },
+  deepfake: { Icon: ScanFace, color: '#12B3A4' },
 }
 export const NAV_ICON: Record<string, LucideIcon> = { harass: MessageSquareWarning, sext: ShieldAlert, ncii: ImageOff, deepfake: ScanFace, groom: UserRoundX }
 export const TOPIC_ICON: Record<string, LucideIcon> = { kind: CircleHelp, steps: Footprints, where: MapPin, info: ClipboardList, fails: RefreshCw }

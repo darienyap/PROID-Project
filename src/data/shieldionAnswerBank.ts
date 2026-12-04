@@ -1,8 +1,8 @@
 export type Tier = 'common' | 'less' | 'rare' | 'ultra'
 export const TIERS: Record<Tier, { label: string; pts: number; color: string }> = {
   common: { label: 'COMMON', pts: 10, color: '#94a3b8' },
-  less: { label: 'LESS COMMON', pts: 30, color: '#20B8A5' },
-  rare: { label: 'RARE', pts: 60, color: '#8B72D9' },
+  less: { label: 'LESS COMMON', pts: 30, color: '#12B3A4' },
+  rare: { label: 'RARE', pts: 60, color: '#8B5CF6' },
   ultra: { label: 'ULTRA RARE', pts: 100, color: '#F5C451' },
 }
 export interface Concept { id: string; label: string; tier: Tier; aliases: string[]; why: string }

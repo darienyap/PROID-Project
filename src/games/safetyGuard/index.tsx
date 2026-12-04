@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bot, RotateCcw, ExternalLink, ChevronRight, Check, Search, Compass, Route, FileSearch, ScanLine, LifeBuoy, ArrowRight, X, Sparkles, Heart, Camera } from 'lucide-react'
+import { Bot, RotateCcw, ExternalLink, ChevronRight, Check, Search, Compass, Route, FileSearch, ScanLine, LifeBuoy, ArrowRight, X, Heart, Camera } from 'lucide-react'
+import Mascot from '../../components/Mascot'
 import Rich, { REPORT_KEYS } from '../../components/Rich'
 import { RES_ICON, KIND_ICON, CASE_STYLE, NAV_ICON, TOPIC_ICON, OUTCOME_ICON, iconFor } from './icons'
 import GameHeader from '../../components/GameHeader'
@@ -72,7 +73,7 @@ export default function SafetyGuard() {
   const progressPct = kase ? Math.round(((explored.size / 5) * 0.4 + (visited.size / 5) * 0.4 + (submitted ? 0.1 : 0) + (finished ? 0.1 : 0)) * 100) : 0
 
   if (finished && kase) return (
-    <div><GameHeader id="report" title="Safety Guard AI" tagline="Your interactive online sexual harm guide." />
+    <div><GameHeader id="report" title="Safety Guard AI" tagline="Your interactive online sexual harm guide." pip={false} />
       <div className="px-4 py-8"><CompletionScreen id="report" title="YOU'VE EXPLORED YOUR REPORTING OPTIONS" unlocked="REPORTING READY" onReplay={reset} replayLabel="EXPLORE ANOTHER CASE" ctaLabel="CONTINUE MY DIGITAL SHIELD JOURNEY"
         extra={<div className="grid gap-3 text-sm sm:grid-cols-2">
           <Box t="Harm category explored">{kase.harm}</Box>
@@ -84,7 +85,7 @@ export default function SafetyGuard() {
   const tabs: [Tab, string, typeof Bot][] = [['chat', 'Guide chat', Bot], ['navigator', 'Reporting navigator', Compass], ['journey', 'Reporting journey', Route], ['outcomes', 'Outcome explorer', FileSearch], ['scanner', 'Message scanner', ScanLine]]
   return (
     <div>
-      <GameHeader id="report" title="Safety Guard AI" tagline="Your interactive online sexual harm guide." />
+      <GameHeader id="report" title="Safety Guard AI" tagline="Your interactive online sexual harm guide." pip={false} />
       <div className="mx-auto mt-6 max-w-6xl px-4">
         <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Safety Guard sections">
           {tabs.map(([id, l, Icon]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-bold transition ${tab === id ? 'border-coral bg-coral text-ink' : 'border-white/15 bg-white/5 hover:bg-white/10'}`}><Icon aria-hidden size={15} /> {l}</button>)}
@@ -92,15 +93,15 @@ export default function SafetyGuard() {
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
           <section className="glass min-h-[520px] p-4 sm:p-6" aria-label="Safety Guard main panel">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4 sm:-mt-2">
-              <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full bg-coral text-ink"><Bot aria-hidden size={20} /></span><div><p className="font-display font-bold leading-tight">SAFETY GUARD</p><p className="text-[11px] font-semibold text-coral">Simulated AI-Style Educational Assistant</p></div></div>
+              <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full bg-coral text-snow"><Bot aria-hidden size={20} /></span><div><p className="font-display font-bold leading-tight">SAFETY GUARD</p><p className="text-[11px] font-semibold text-coral">Simulated AI-Style Educational Assistant</p></div></div>
               <p className="max-w-xs text-[11px] text-slate-400">Rule-based prototype. It cannot identify people, predict outcomes or read your real conversations, and it does not submit reports.</p>
             </div>
 
             <div key={tab} className="animate-fadeUp">
             {tab === 'chat' && <>
               {!kase && msgs.length === 0 && <div className="animate-fadeUp">
-                <div className="flex items-start gap-3"><span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-coral/20 text-coral"><Sparkles aria-hidden size={18} /></span>
-                  <div className="rounded-2xl rounded-tl-sm bg-white/10 p-4"><p className="font-bold text-white">Hey, I'm Safety Guard 👋</p><p className="mt-1 text-slate-100">Not sure what to do about an online sexual harm situation? Explore a fictional case to understand your options, reporting channels and possible next steps.</p></div></div>
+                <div className="flex items-start gap-3"><Mascot mood="wave" size={44} className="shrink-0" />
+                  <div className="rounded-2xl rounded-tl-sm bg-white/10 p-4"><p className="font-bold text-white">Hey, it's Pip on Safety Guard 👋</p><p className="mt-1 text-slate-100">Not sure what to do about an online sexual harm situation? Explore a fictional case to understand your options, reporting channels and possible next steps.</p></div></div>
                 {!showCases ? <><div className="mt-4 grid gap-2 sm:grid-cols-2">
                   <button className="btn-coral" onClick={() => setShowCases(true)}><Search aria-hidden size={16} /> EXPLORE A CASE</button>
                   <button className="btn-ghost" onClick={() => setTab('navigator')}><Compass aria-hidden size={16} /> UNDERSTAND REPORTING OPTIONS</button>
@@ -110,9 +111,9 @@ export default function SafetyGuard() {
                     <div className="grid gap-2 sm:grid-cols-2">{CASES.map((c, i) => <CaseCard key={c.id} c={c} i={i} onPick={pickCase} done={p.optional.cases.includes(c.id)} />)}</div></div>
                   <div className="mt-6"><p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Good to know</p>
                     <div className="grid gap-2 sm:grid-cols-3">{([
-                      [Heart, '#D677A8', 'It is not your fault', 'Whatever happened, the person causing harm is responsible, not you.'],
-                      [Camera, '#20B8A5', 'Save evidence first', 'Screenshot messages, usernames and links before you block or delete.'],
-                      [LifeBuoy, '#8B72D9', 'You can get support anytime', 'Talking to someone is an option whether or not you report.'],
+                      [Heart, '#F06BB0', 'It is not your fault', 'Whatever happened, the person causing harm is responsible, not you.'],
+                      [Camera, '#12B3A4', 'Save evidence first', 'Screenshot messages, usernames and links before you block or delete.'],
+                      [LifeBuoy, '#8B5CF6', 'You can get support anytime', 'Talking to someone is an option whether or not you report.'],
                     ] as const).map(([Icon, col, t, d], i) => <div key={t} className="animate-fadeUp rounded-xl bg-black/25 p-3 text-xs" style={{ animationDelay: `${300 + i * 80}ms` }}>
                       <span className="grid h-8 w-8 place-items-center rounded-lg" style={{ background: col + '26', color: col }}><Icon aria-hidden size={16} /></span>
                       <p className="mt-2 font-bold text-slate-100">{t}</p><p className="mt-1 text-slate-300">{d}</p></div>)}</div></div></>
@@ -123,7 +124,7 @@ export default function SafetyGuard() {
                   return m.from === 'me'
                   ? <div key={i} className="ml-auto w-fit max-w-[85%] origin-bottom-right animate-pop rounded-2xl rounded-tr-sm bg-coral px-4 py-2 text-sm font-semibold text-ink">{m.text}</div>
                   : <div key={i} className={`flex max-w-[95%] origin-bottom-left animate-pop items-start gap-2.5 ${first ? '' : '!mt-1.5'}`}>
-                    {first ? <span className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-coral text-ink"><Bot aria-hidden size={16} /></span> : <span aria-hidden className="w-8 shrink-0" />}
+                    {first ? <Mascot mood="happy" size={32} still className="mt-1 shrink-0" /> : <span aria-hidden className="w-8 shrink-0" />}
                     <div className={`w-fit min-w-0 rounded-2xl bg-white/10 px-4 py-3 text-sm ${first ? 'rounded-tl-sm' : ''}`}>
                       {m.topic && m.part === 'lead' ? <p className="font-semibold"><Rich text={kase.topics[m.topic].lead} keys={REPORT_KEYS} /></p>
                         : m.topic ? <TopicBody c={kase} t={m.topic} /> : <p>{m.text}</p>}</div></div> })}
@@ -187,7 +188,7 @@ function TopicBody({ c, t }: { c: Case; t: TopicId }) {
 }
 
 function CaseCard({ c, i, onPick, done }: { c: Case; i: number; onPick: (c: Case) => void; done?: boolean }) {
-  const s = CASE_STYLE[c.id] ?? { Icon: Search, color: '#FF8066' }
+  const s = CASE_STYLE[c.id] ?? { Icon: Search, color: '#FF6B7A' }
   const [num, name] = c.title.includes(' · ') ? c.title.split(' · ') : ['', c.title]
   return <button onClick={() => onPick(c)} className="group flex animate-fadeUp gap-3 rounded-xl border bg-white/5 p-3 text-left transition-colors hover:bg-white/10" style={{ animationDelay: `${i * 70}ms`, borderColor: s.color + '55' }}>
     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl" style={{ background: s.color + '22', color: s.color }}><s.Icon aria-hidden size={22} /></span>
@@ -220,7 +221,7 @@ function Navigator() {
       {n.routes.map((r, i) => { const rs = res(r.res); const RIcon = iconFor(RES_ICON, r.res)
         return <li key={r.res} className="relative flex animate-fadeUp gap-3 rounded-xl border bg-navy/80 p-3" style={{ borderColor: rs.color + '77', animationDelay: `${i * 90}ms` }}>
           <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl text-ink" style={{ background: rs.color }}><RIcon aria-hidden size={20} />
-            <span className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full border-2 border-navy bg-white text-[10px] font-extrabold text-ink">{i + 1}</span></span>
+            <span className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full border-2 border-navy bg-snow text-[10px] font-extrabold text-ink">{i + 1}</span></span>
           <div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: rs.color }}>{r.role} · {rs.kind}</p><p className="font-bold">{rs.name}</p><p className="text-sm text-slate-300"><Rich text={r.note} keys={REPORT_KEYS} /></p>
             {rs.url && <a href={rs.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-bold underline">{rs.url.replace('https://', '')} <ExternalLink aria-hidden size={11} /><span className="sr-only"> (opens in new tab)</span></a>}</div></li> })}</ol>
     <p className="mt-6 text-xs font-bold uppercase tracking-widest text-slate-400">Know the difference</p>
@@ -247,7 +248,7 @@ function Journey(P: JProps) {
         {P.harmPick !== null && <p className="mt-3 animate-fadeUp rounded-xl bg-black/25 p-3 text-sm" aria-live="polite">{P.harmPick === c.harmAnswer ? `Yes. This looks like ${c.harm.toLowerCase()}. ` : `Not quite, and that's okay. This looks like ${c.harm.toLowerCase()}. `}{c.topics.kind.lead}</p>}</div>}
       {stage === 2 && <div><h3 className="font-display text-xl font-bold">Explore available channels</h3><p className="mt-1 text-sm text-slate-300">Tap each channel to see what it is for. Explore at least two.</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">{c.channels.map(id => { const r = res(id); const on = P.channelsSeen.has(id)
-          return <button key={id} aria-pressed={on} onClick={() => { const n = new Set(P.channelsSeen); n.add(id); P.setChannelsSeen(n) }} className="rounded-xl border bg-white/5 p-3 text-left transition hover:bg-white/10" style={{ borderColor: on ? r.color : 'rgba(255,255,255,.15)' }}>
+          return <button key={id} aria-pressed={on} onClick={() => { const n = new Set(P.channelsSeen); n.add(id); P.setChannelsSeen(n) }} className="rounded-xl border bg-white/5 p-3 text-left transition hover:bg-white/10" style={{ borderColor: on ? r.color : 'rgba(46,31,79,.15)' }}>
             <span className="mb-2 grid h-9 w-9 place-items-center rounded-lg" style={{ background: r.color + '26', color: r.color }}>{(() => { const I = iconFor(RES_ICON, id); return <I aria-hidden size={18} /> })()}</span>
             <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: r.color }}>{r.kind}</p><p className="font-bold">{r.name}</p>{on ? <><p className="mt-1 text-xs text-slate-200"><Rich text={r.blurb} keys={REPORT_KEYS} /></p><p className="mt-1 text-[11px] text-slate-400"><Rich text={r.note} keys={REPORT_KEYS} /></p></> : <p className="mt-1 text-xs text-slate-400">Tap to learn more</p>}</button> })}</div></div>}
       {stage === 3 && <div><h3 className="font-display text-xl font-bold">Organise information</h3><p className="mt-1 text-sm text-slate-300">Which of these would help a report? Select the ones you would gather, then check. Fictional details only. Never include real private information here.</p>
@@ -274,7 +275,7 @@ function Outcomes({ c, seen, setSeen, embedded }: { c: Case | null; seen: Set<st
   return <div className={embedded ? 'mt-3' : ''}>
     {!embedded && <><h2 className="h-display text-2xl">What happens after reporting?</h2><p className="mt-1 text-sm text-slate-300">There is no single outcome. Click each to see what could happen and what Sam could do next.{!c && ' Pick a case in the chat to see case-specific advice.'}</p></>}
     <div className="mt-3 grid gap-2 sm:grid-cols-3">{OUTCOMES.map((x, i) => { const OIcon = iconFor(OUTCOME_ICON, x.id)
-      return <button key={x.id} aria-pressed={sel === x.id} onClick={() => { setSel(x.id); const n = new Set(seen); n.add(x.id); setSeen(n) }} className="animate-fadeUp rounded-xl border p-3 text-left transition-colors hover:bg-white/10" style={{ animationDelay: `${i * 80}ms`, borderColor: sel === x.id ? x.color : 'rgba(255,255,255,.15)', background: sel === x.id ? x.color + '22' : 'rgba(255,255,255,.04)' }}>
+      return <button key={x.id} aria-pressed={sel === x.id} onClick={() => { setSel(x.id); const n = new Set(seen); n.add(x.id); setSeen(n) }} className="animate-fadeUp rounded-xl border p-3 text-left transition-colors hover:bg-white/10" style={{ animationDelay: `${i * 80}ms`, borderColor: sel === x.id ? x.color : 'rgba(46,31,79,.15)', background: sel === x.id ? x.color + '22' : 'rgba(46,31,79,.04)' }}>
         <span className="mb-2 grid h-10 w-10 place-items-center rounded-xl" style={{ background: x.color + '26', color: x.color }}><OIcon aria-hidden size={20} /></span>
         <p className="text-[11px] font-extrabold tracking-widest" style={{ color: x.color }}>OUTCOME {x.id}{seen.has(x.id) ? ' ✓' : ''}</p><p className="font-bold">{x.title}</p><p className="text-xs text-slate-300">{x.tag}</p></button> })}</div>
     {o && <div key={o.id} className="mt-3 animate-fadeUp rounded-xl border bg-white/5 p-4" style={{ borderColor: o.color + '88' }}>
@@ -295,7 +296,7 @@ function Scanner({ onScan, onSupport }: { onScan: () => void; onSupport: () => v
     <p className="mt-3 text-sm font-semibold">Try a fictional message:</p>
     <div className="mt-2 flex flex-wrap gap-2">{SAMPLES.map(s => <button key={s.id} onClick={() => { setText(s.text); run(s.text) }} className="rounded-full border border-white/20 px-3 py-2 text-xs font-bold hover:bg-white/10">{s.label}</button>)}</div>
     <label htmlFor="scan" className="mt-4 block text-sm font-semibold">Or type redacted demonstration text</label>
-    <textarea id="scan" value={text} onChange={e => { setText(e.target.value); setResult(null) }} rows={3} maxLength={400} placeholder="e.g. [redacted] told me not to tell anyone…" className="mt-1 w-full rounded-xl border border-white/20 bg-ink/70 p-3 text-sm placeholder:text-slate-500" />
+    <textarea id="scan" value={text} onChange={e => { setText(e.target.value); setResult(null) }} rows={3} maxLength={400} placeholder="e.g. [redacted] told me not to tell anyone…" className="mt-1 w-full rounded-xl border border-white/20 bg-base/70 p-3 text-sm placeholder:text-slate-500" />
     <div className="mt-2 flex gap-2"><button className="btn-coral" onClick={() => run(text)} disabled={text.trim().length < 3}>Scan demonstration text</button><button className="btn-ghost" onClick={() => { setText(''); setResult(null) }}><X aria-hidden size={14} /> Clear</button></div>
     {result && <div className="mt-4 animate-fadeUp" aria-live="polite">
       {result.hits.length === 0 ? <p className="rounded-xl bg-white/5 p-4 text-sm">No known warning pattern was identified by this demonstration. This does not mean the interaction is definitely safe.</p>

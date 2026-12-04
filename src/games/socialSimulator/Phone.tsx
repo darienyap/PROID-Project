@@ -48,9 +48,9 @@ export default function Phone(P: PhoneProps) {
       {lock ? <Lock aria-hidden size={20} /> : <Icon aria-hidden size={20} />}{label}{!lock && !!badge && <span className="absolute right-[22%] top-1 grid h-4 min-w-[16px] place-items-center rounded-full bg-coral px-1 text-[9px] font-bold text-ink">{badge}</span>}</button>
   }
   return (
-    <div className="relative mx-auto w-full max-w-[380px] rounded-[2.4rem] border-[7px] border-slate-700 bg-ink shadow-2xl shadow-black/50" role="region" aria-label="Fictional social media app, Ari's account">
+    <div className="relative mx-auto w-full max-w-[380px] rounded-[2.4rem] border-[7px] border-slate-700 bg-base shadow-2xl shadow-black/50" role="region" aria-label="Fictional social media app, Ari's account">
       <div className="mx-auto mt-2 h-1.5 w-16 rounded-full bg-slate-700" />
-      <div className="relative mt-2 flex h-[640px] flex-col overflow-hidden rounded-b-[1.8rem] bg-[#0f1b2e]">
+      <div className="relative mt-2 flex h-[640px] flex-col overflow-hidden rounded-b-[1.8rem] bg-base">
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
           <span className="font-display text-lg font-bold tracking-tight text-teal">Loop</span>
           <span className="text-[11px] text-slate-400">@ari.codes · fictional app</span>
@@ -236,7 +236,7 @@ function ThreadView(P: PhoneProps & { id: string }) {
   const act = (label: string, Icon: typeof Ban, fn: () => void, danger?: boolean, target?: Screen) => { const lock = target ? P.lockedAt(target) : null
     return <button className={`flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-white/10 ${lock ? 'text-slate-500' : danger ? 'text-coral' : ''}`} onClick={() => { setMenu(false); fn() }}>{lock ? <Lock aria-hidden size={15} /> : <Icon aria-hidden size={15} />} {label}{lock && <span className="ml-auto shrink-0 whitespace-nowrap text-[10px]">Stage {lock}</span>}</button> }
   return <div className="flex h-full flex-col">
-    <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-white/10 bg-[#0f1b2e] px-2 py-2">
+    <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-white/10 bg-base px-2 py-2">
       <button className="p-2" aria-label="Back to messages" onClick={() => P.go('messages')}><ChevronLeft aria-hidden size={20} /></button>
       <button className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={() => P.go(`profile:${t.id}`)} aria-label={`Open profile of ${t.name}`}><Avatar name={t.name} color={t.color} /><span className="min-w-0"><span className="block truncate text-sm font-bold">{t.name}</span><span className="block text-[10px] text-slate-400">{t.relation === 'stranger' ? 'Not following you' : 'Follows you'}</span></span></button>
       {isBlocked ? <span className="mr-1 rounded-full bg-white/10 px-2 py-1 text-[10px] font-bold text-slate-300">Blocked</span>
@@ -265,7 +265,7 @@ function ThreadView(P: PhoneProps & { id: string }) {
       <div ref={endRef} />
     </div>
     {spot && last && <div key={last.kind === 'miss' ? `m${miss}` : last.f.id} role="status" aria-live="polite"
-      className={`absolute inset-x-2 bottom-2 z-20 rounded-xl border bg-[#0f1b2e]/95 px-3 py-2 text-[11px] shadow-2xl backdrop-blur ${last.kind === 'miss' ? 'animate-shake border-white/15 text-center text-slate-300' : 'origin-bottom animate-pop border-coral/50'}`}>
+      className={`absolute inset-x-2 bottom-2 z-20 rounded-xl border bg-base/95 px-3 py-2 text-[11px] shadow-2xl backdrop-blur ${last.kind === 'miss' ? 'animate-shake border-white/15 text-center text-slate-300' : 'origin-bottom animate-pop border-coral/50'}`}>
       {last.kind === 'miss' ? <p>Not a red flag. Keep looking 👀</p>
         : <><p><b className="text-coral">🚩 "{last.f.phrase}"</b> <span className="text-slate-200"><Rich text={last.f.why} keys={SAFETY_KEYS} smart /></span></p>
           {foundHere.length === total && <p className="mt-1 font-bold text-teal">All {total} found. Behaviour like this is the signal, not how the profile looks.</p>}</>}
@@ -348,9 +348,9 @@ function Me(P: PhoneProps) {
   const hiddenN = MY_COMMENTS.length - comments.length
   const blockedIds = THREADS.filter(t => P.status[t.id] === 'blocked')
   return <div className="p-3">
-    <div className="flex items-center gap-3"><Avatar name={ARI.name} color="#20B8A5" size={56} /><div className="flex-1"><p className="font-bold">{ARI.name}, {ARI.age}</p><p className="text-xs text-slate-300">{ARI.bio}</p><p className="mt-0.5 flex items-center gap-1 text-[10px] text-slate-400">{P.settings.profilePrivate ? <><Lock aria-hidden size={10} /> Private</> : 'Public profile'}</p></div>
+    <div className="flex items-center gap-3"><Avatar name={ARI.name} color="#12B3A4" size={56} /><div className="flex-1"><p className="font-bold">{ARI.name}, {ARI.age}</p><p className="text-xs text-slate-300">{ARI.bio}</p><p className="mt-0.5 flex items-center gap-1 text-[10px] text-slate-400">{P.settings.profilePrivate ? <><Lock aria-hidden size={10} /> Private</> : 'Public profile'}</p></div>
       <button className="btn-ghost !min-h-[40px] !px-3 !py-2 text-xs" onClick={() => P.go('settings')}><Cog aria-hidden size={14} /> Settings</button></div>
-    <article className="mt-4 rounded-2xl border border-white/10 bg-white/[.04] p-3"><div className="grid h-24 place-items-center rounded-xl text-3xl" style={{ background: 'linear-gradient(135deg,#20B8A555,#14243A)' }} aria-hidden>📸</div><p className="mt-2 text-sm">Finished our final-year project demo 🎉</p>
+    <article className="mt-4 rounded-2xl border border-white/10 bg-white/[.04] p-3"><div className="grid h-24 place-items-center rounded-xl text-3xl" style={{ background: 'linear-gradient(135deg,#12B3A455,#14243A)' }} aria-hidden>📸</div><p className="mt-2 text-sm">Finished our final-year project demo 🎉</p>
       <h3 className="mt-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">Comments</h3>
       {P.settings.comment === 'off' ? <p className="mt-1 text-xs text-slate-400">Comments are turned off.</p> : <><p className="mt-1 text-[10px] text-slate-500">Tap a comment for options.</p><ul className="mt-1 space-y-1.5 text-xs">{comments.map(c => <CommentRow key={c.id} c={c} state={P.comments[c.id]} moderate={P.moderate} />)}</ul></>}
       {hiddenN > 0 && <p className="mt-2 text-[11px] text-teal">{hiddenN} comment{hiddenN > 1 ? 's' : ''} hidden by your comment setting.</p>}</article>
@@ -368,7 +368,7 @@ function SettingsView(P: PhoneProps) {
         {opts.map(([v, l]) => <button key={v} role="radio" aria-checked={val === v} onClick={() => P.setSetting(key, v as never)} className={`rounded-lg px-1.5 py-2 text-[11px] font-bold transition ${val === v ? 'bg-teal text-ink' : 'bg-white/10 hover:bg-white/20'}`}>{l}</button>)}</div></div>)
   const tog = (label: string, key: 'profilePrivate' | 'sensitive' | 'restrictUnknown', val: boolean) => (
     <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-3"><p className="text-sm font-bold" id={`s-${key}`}>{label}</p>
-      <button role="switch" aria-checked={val} aria-labelledby={`s-${key}`} onClick={() => P.setSetting(key, !val)} className={`relative h-7 w-12 shrink-0 rounded-full transition ${val ? 'bg-teal' : 'bg-slate-600'}`}><span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white transition-all ${val ? 'left-[22px]' : 'left-0.5'}`} /></button></div>)
+      <button role="switch" aria-checked={val} aria-labelledby={`s-${key}`} onClick={() => P.setSetting(key, !val)} className={`relative h-7 w-12 shrink-0 rounded-full transition ${val ? 'bg-teal' : 'bg-slate-600'}`}><span className={`absolute top-0.5 h-6 w-6 rounded-full bg-snow transition-all ${val ? 'left-[22px]' : 'left-0.5'}`} /></button></div>)
   const h = P.lastSetting ? SETTING_HELP[P.lastSetting] : null
   return <div className="space-y-2 p-3">
     <button className="flex items-center text-xs text-slate-300" onClick={() => P.go('me')}><ChevronLeft aria-hidden size={16} /> Back to profile</button>

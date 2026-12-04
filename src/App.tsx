@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -13,6 +13,7 @@ import SafetyRoom from './games/safetyRoom'
 import Dashboard from './pages/Dashboard'
 import Resources from './pages/Resources'
 import JourneyComplete from './pages/JourneyComplete'
+import NotFound from './pages/NotFound'
 
 export default function App() {
   const { pathname } = useLocation()
@@ -34,14 +35,14 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/support" element={<Resources />} />
           <Route path="/journey-complete" element={<JourneyComplete />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
         </div>
       </main>
       <Footer />
       <SupportShortcut />
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-16 z-50 flex justify-center px-4">
-        {toast && <div className="animate-pop rounded-xl bg-white px-4 py-3 text-sm font-bold text-ink shadow-2xl">{toast}</div>}
+        {toast && <div className="animate-pop rounded-xl bg-snow px-4 py-3 text-sm font-bold text-ink shadow-2xl">{toast}</div>}
       </div>
     </>
   )
