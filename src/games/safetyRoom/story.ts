@@ -12,6 +12,7 @@ export const ROOM_INTRO: Line[][] = [
     { who: 'narrator', text: 'Ari\'s bedroom. 2:14 AM. The phone won\'t stop buzzing.' },
     { who: 'ari', text: 'Someone made a fake picture of me. It\'s going around. I can\'t tell anyone… can I?' },
     { who: 'pip', text: 'Hey Ari. I\'m here. We\'ll take this one small step at a time. Let\'s start with your phone.' },
+    { who: 'pip', text: 'Oh, and see those glowing sparks on the floor? Each one hides a real safety tip. Walk over them to save them in your journal, top right!' },
   ],
   [
     { who: 'narrator', text: 'The study. Jamie just sent a link: the fake is on a forum.' },
