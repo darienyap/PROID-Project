@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Eye, Check, X, FolderOpen, ArrowRight, RotateCcw } from 'lucide-react'
 import Rich from '../../components/Rich'
 
@@ -47,6 +47,9 @@ export default function Takedown({ onDone }: { onDone: () => void }) {
   const [last, setLast] = useState<Card | null>(null)
   const done = phase >= PHASES.length
   const ph = PHASES[Math.min(phase, PHASES.length - 1)]
+  // Shuffle the cards for each phase (and each replay), so the good moves aren't always in the same spots.
+  const [run, setRun] = useState(0)
+  const cards = useMemo(() => { const a = [...ph.cards]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }, [ph, run])
   const logEnd = useRef<HTMLDivElement>(null)
 
   // views tick up while a post is still live: the reason to act
@@ -89,7 +92,7 @@ export default function Takedown({ onDone }: { onDone: () => void }) {
       {!done ? <div key={phase} className="mt-5 animate-fadeUp">
         <p className="font-display text-lg font-bold">{ph.title}</p>
         <p className="text-sm text-slate-300">{ph.brief}</p>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">{ph.cards.map(c => { const used = played.includes(c.id)
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">{cards.map(c => { const used = played.includes(c.id)
           return <button key={c.id} onClick={() => play(c)} disabled={used}
             className={`rounded-2xl border-2 p-3 text-left transition ${used ? (c.tone === 'good' ? 'border-emerald-400/60 bg-emerald-500/10' : c.tone === 'meh' ? 'border-amber-400/60 bg-amber-400/10' : 'border-coral/60 bg-coral/10') : 'border-white/10 bg-snow hover:-translate-y-1 hover:shadow-md'}`}>
             <span className="flex items-center justify-between gap-2"><span className="font-bold">{c.title}</span>{used && (c.tone === 'good' ? <Check aria-hidden size={18} className="text-emerald-300" /> : <X aria-hidden size={18} className={c.tone === 'meh' ? 'text-amber-300' : 'text-coral'} />)}</span>
@@ -112,7 +115,7 @@ export default function Takedown({ onDone }: { onDone: () => void }) {
       {/* timeline */}
       {log.length > 0 && <div className="mt-5"><p className="text-xs font-extrabold uppercase tracking-widest text-slate-400">Case timeline</p>
         <ol className="mt-2 max-h-40 space-y-1.5 overflow-y-auto border-l-2 border-white/10 pl-3 text-xs">{log.map(c => <li key={c.id} className="relative"><span className={`absolute -left-[17px] top-1 h-2.5 w-2.5 rounded-full ${c.tone === 'good' ? 'bg-emerald-400' : c.tone === 'meh' ? 'bg-amber-400' : 'bg-coral'}`} /><b>{c.day}:</b> {c.title}</li>)}<div ref={logEnd} /></ol></div>}
-      <p className="mt-4 text-[11px] text-slate-400">Fictional and simplified. Real timelines and outcomes vary. This prototype does not submit reports. <button className="inline-flex items-center gap-1 underline" onClick={() => { setPhase(0); setPlayed([]); setLog([]); setLast(null); setFlags({ receipts: false, support: false, removed: { chat: false, forum: false } }); setViews({ chat: 41, forum: 173 }) }}><RotateCcw aria-hidden size={11} /> Replay the case</button></p>
+      <p className="mt-4 text-[11px] text-slate-400">Fictional and simplified. Real timelines and outcomes vary. This prototype does not submit reports. <button className="inline-flex items-center gap-1 underline" onClick={() => { setRun(n => n + 1); setPhase(0); setPlayed([]); setLog([]); setLast(null); setFlags({ receipts: false, support: false, removed: { chat: false, forum: false } }); setViews({ chat: 41, forum: 173 }) }}><RotateCcw aria-hidden size={11} /> Replay the case</button></p>
     </div>
   )
 }
