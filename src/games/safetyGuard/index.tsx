@@ -98,7 +98,7 @@ export default function SafetyGuard() {
           {tabs.map(([id, l, Icon]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-bold transition ${tab === id ? 'border-coral bg-coral text-ink' : 'border-white/15 bg-white/5 hover:bg-white/10'}`}><Icon aria-hidden size={15} /> {l}</button>)}
         </div>
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <section className="glass min-h-[520px] p-4 sm:p-6" aria-label="Safety Guard main panel">
+          <section className={`glass self-start p-4 sm:p-6 ${tab === 'chat' ? 'min-h-[520px]' : ''}`} aria-label="Safety Guard main panel">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4 sm:-mt-2">
               <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full bg-coral text-snow"><Bot aria-hidden size={20} /></span><div><p className="font-display font-bold leading-tight">SAFETY GUARD</p><p className="text-[11px] font-semibold text-coral">Simulated AI-Style Educational Assistant</p></div></div>
               <p className="max-w-xs text-[11px] text-slate-400">Rule-based prototype. It cannot identify people, predict outcomes or read your real conversations, and it does not submit reports.</p>

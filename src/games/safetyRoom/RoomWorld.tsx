@@ -306,9 +306,10 @@ export default function RoomWorld({ stage, seed, roomName, solved, roomDone, mir
         {/* Pip */}
         <div className="pointer-events-none absolute w-[9%] -translate-x-1/2 -translate-y-[88%] transition-none" style={{ left: pct(pos[0], W), top: pct(pos[1], H), zIndex: Math.round(pos[1]) + 10 }}>
           <div aria-hidden className="absolute bottom-[1%] left-1/2 h-[11%] w-[72%] -translate-x-1/2 rounded-[50%] bg-[#3A2A5C]/30 blur-[2px]" />
-          <div style={{ transform: `scaleX(${face})`, animation: moving ? 'bob .32s ease-in-out infinite' : undefined }}>
+          {/* facing (mirror) and the walking bounce live on separate layers, so the bounce never undoes the facing */}
+          <div style={{ transform: `scaleX(${face})` }}><div style={{ animation: moving ? 'bob .32s ease-in-out infinite' : undefined }}>
             <Mascot mood={dialogue ? 'happy' : near ? 'think' : 'happy'} size={60} still={moving} className="h-auto w-full" />
-          </div>
+          </div></div>
         </div>
         {/* objective marker */}
         {obj && !dialogue && near !== obj && <div aria-hidden className="pointer-events-none absolute z-[195] -translate-x-1/2" style={{ left: pct(obj.x + obj.w / 2, W), top: obj.wall ? `calc(${pct(obj.y + obj.h, H)} - 1%)` : `calc(${pct(obj.y, H)} - 4%)`, width: '2.1%' }}>
@@ -375,7 +376,12 @@ export default function RoomWorld({ stage, seed, roomName, solved, roomDone, mir
           <span className={`relative min-h-[14cqw] flex-1 rounded-3xl border-4 bg-snow/95 px-[2cqw] py-[1.4cqw] shadow-2xl ${dialogue.who === 'narrator' ? 'border-ink/40' : ''}`} style={dialogue.who === 'narrator' ? undefined : { borderColor: COLOR[dialogue.who] }}>
             {NAME[dialogue.who] && <span className="absolute -top-[1.8cqw] left-[1.6cqw] rounded-full px-[1.2cqw] py-[0.3cqw] text-[max(1.4cqw,11px)] font-extrabold text-snow" style={{ background: COLOR[dialogue.who] }}>{NAME[dialogue.who]}</span>}
             <span className={`block text-[max(2cqw,13px)] font-semibold leading-snug ${dialogue.who === 'narrator' ? 'italic text-slate-300' : ''}`}>{dialogue.text.slice(0, shown)}</span>
-            <span className="absolute bottom-[0.8cqw] right-[1.4cqw] animate-pulse text-[max(1.2cqw,10px)] font-extrabold text-slate-400">{shown < dialogue.text.length ? '' : 'E / tap ▸'}</span>
+            {/* big, obvious "continue" so players know the dialogue (not a bug) is why Pip can't move */}
+            <span className="mt-[1cqw] flex items-center justify-end gap-[1cqw]">
+              <span className={`inline-flex items-center gap-[0.7cqw] rounded-full bg-pink py-[0.6cqw] pl-[0.6cqw] pr-[1.4cqw] text-[max(1.6cqw,13px)] font-extrabold text-snow shadow-[0_3px_0_#c94f8f] transition ${shown < dialogue.text.length ? 'opacity-50' : 'animate-pulse'}`}>
+                <kbd className="grid h-[2.6cqw] min-h-[20px] w-[2.6cqw] min-w-[20px] place-items-center rounded-md bg-snow font-extrabold text-pink">E</kbd>
+                {shown < dialogue.text.length ? 'Skip' : 'Continue'} ▸</span>
+            </span>
           </span>
         </button>}
 
