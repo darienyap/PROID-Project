@@ -17,7 +17,7 @@ export default function JourneyComplete() {
           <p className="text-xs font-bold tracking-widest" style={{ color: a.hex }}>{a.name.toUpperCase()}</p><p className="mt-1 text-slate-100">"{a.summary}"</p></div>)}
       </div>
       <p className="mt-4 text-xs text-slate-400">These activities build awareness and practice. They do not guarantee safety or replace professional support.</p>
-      <div className="mt-8 flex flex-wrap justify-center gap-3"><Link to="/dashboard" className="btn-primary">Open My Digital Shield</Link><Link to="/support" className="btn-ghost">Get Support</Link><Link to="/shieldion" className="btn-ghost">Replay an experience</Link></div>
+      <div className="mt-8 flex flex-wrap justify-center gap-3"><Link to="/wrapped" className="btn-pink">✨ SEE MY DIGITAL SURVIVAL WRAPPED</Link><Link to="/dashboard" className="btn-ghost">Open My Digital Shield</Link><Link to="/support" className="btn-ghost">Get Support</Link><Link to="/shieldion" className="btn-ghost">Replay an experience</Link></div>
     </div>
   )
 }

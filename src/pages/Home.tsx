@@ -6,8 +6,8 @@ import ScrollLink from '../components/ScrollLink'
 import SpotItQuiz from '../components/SpotItQuiz'
 import Mascot, { PipSays } from '../components/Mascot'
 import { useProgress } from '../hooks/useProgress'
-import { today, yesterday } from '../data/pip'
-import { Flame } from 'lucide-react'
+import { today } from '../data/pip'
+import { todaysDaily } from '../data/daily'
 
 const THREATS = [
   { t:'Online Sexual Harassment', d:'Repeated or unwelcome sexual comments, messages or behaviour directed at someone online.', e:'A fictional account keeps replying to Ari\'s stories with sexual comments after being told to stop.', w:'It is humiliating, can make people feel unsafe, and is often brushed off as "just a joke", which makes it harder to speak up.' },
@@ -16,6 +16,13 @@ const THREATS = [
   { t:'AI-Generated Sexual Deepfakes', d:'Sexualised images or videos made or altered with AI to look like a real person, without their consent.', e:'A fictional student discovers a fake, AI-edited image of themselves circulating among classmates.', w:'The harm is real even though the image is fake: reputational damage, fear and distress. Creating or sharing it is not harmless.' },
   { t:'Grooming & Sexual Manipulation', d:'Building trust, then using flattery, secrecy or pressure to steer someone towards sexual contact or content.', e:'A fictional older account showers a young user with compliments, asks them to keep chats secret and moves them to a private app.', w:'It exploits trust and is designed to isolate. Secrecy requests and escalating pressure are common warning signs.' },
 ]
+/** What each mission feels like and what you walk away able to do. */
+const MISSION: Record<ActionId, { style: string; mins: number; skill: string }> = {
+  boundaries: { style: 'Phone simulator', mins: 10, skill: 'spot red flags in DMs and lock down your privacy.' },
+  think: { style: 'Word game', mins: 5, skill: "see past excuses like 'it's just a joke'." },
+  report: { style: 'Chat guide', mins: 8, skill: 'know where to report in Singapore and what happens next.' },
+  support: { style: 'Escape room', mins: 12, skill: 'respond to a friend without blame, and find real help.' },
+}
 const STATS = [
   { n:'27%', t:'of respondents who experienced harmful online behaviour received unwanted sexual messages.', s:'MDDI (2025) survey, all ages. Harmful online behaviour in general, not only sexual harm.' },
   { n:'46.6%', t:'believed reporting harmful online content would not make a difference.', s:'Our youth survey, n = 73. Online harm in general, not sexual-harm survivors only.' },
@@ -26,6 +33,7 @@ export default function Home() {
   const [open, setOpen] = useState<number | null>(0)
   const [rc, setRc] = useState<ActionId>('boundaries')
   const nav = useNavigate()
+  const { p } = useProgress()
   const rcA = ACTIONS.find(a => a.id === rc)!
   const order: ActionId[] = ['support', 'report', 'boundaries', 'think']
   return (
@@ -34,12 +42,12 @@ export default function Home() {
         <div>
           <p className="eyebrow text-teal">Digital Harm Shield · Recognise. Respond. Report. Support.</p>
           <h1 className="h-display mt-3 text-4xl leading-[1.05] sm:text-6xl">Online Sexual Harm Doesn't End When You Close the App.</h1>
-          <p className="mt-5 max-w-xl text-lg text-slate-300">From unwanted sexual messages and sextortion to intimate-image abuse and AI-generated deepfakes, online sexual harms can take many forms. Learn to recognise harmful interactions, navigate reporting and support others without judgement.</p>
+          <p className="mt-5 max-w-xl text-lg text-slate-300">Sextortion, leaked pics, deepfakes, creepy DMs. Play <b className="text-white">four short missions</b> to learn how to spot it, shut it down, report it and back up a friend.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link to="/actions" className="btn-primary">BUILD MY DIGITAL SHIELD <ArrowRight aria-hidden size={16} /></Link>
             <ScrollLink to="threats" className="btn-ghost">EXPLORE THE PROBLEM</ScrollLink>
           </div>
-          <p className="mt-4 text-sm text-slate-400">Four Experiences · No Login · Nothing you do here is sent anywhere.</p>
+          <p className="mt-4 text-sm text-slate-400">4 missions · about 35 min total · No login · Nothing you do here is sent anywhere.</p>
           <PipSays mood="wave" size={72} className="mt-6 animate-fadeUp">Hi, I'm <b className="text-pink">Pip</b>! I'll be your sidekick through all four games 💖</PipSays>
         </div>
         <PhoneHero />
@@ -96,17 +104,21 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-12">
-        <p className="eyebrow text-teal">Explore the solution</p>
-        <h2 className="h-display mt-2 text-3xl sm:text-4xl">FOUR EXPERIENCES. FOUR WAYS TO TAKE ACTION.</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {ACTIONS.map(a => (
-            <Link key={a.id} to={a.route} className="glass group flex flex-col p-5 transition hover:-translate-y-1" style={{ borderColor: a.hex + '66' }}>
-              <span className="text-xs font-extrabold tracking-widest" style={{ color: a.hex }}>{a.verb}</span>
+        <p className="eyebrow text-teal">How it works</p>
+        <h2 className="h-display mt-2 text-3xl sm:text-4xl">FOUR MISSIONS. ONE DIGITAL SHIELD.</h2>
+        <p className="mt-2 max-w-2xl text-slate-300">Each mission is a different kind of game, follows Ari's story, and unlocks one part of your shield. Finish all four for your <b className="text-white">Digital Survival Wrapped</b>.</p>
+        <ol className="relative mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div aria-hidden className="absolute left-[12%] right-[12%] top-9 hidden h-1 rounded-full bg-gradient-to-r from-teal via-violet to-pink opacity-40 lg:block" />
+          {ACTIONS.map(a => { const m = MISSION[a.id], done = p.done[a.id]
+            return <li key={a.id} className="relative"><Link to={a.route} className="glass group flex h-full flex-col p-5 transition hover:-translate-y-1" style={{ borderColor: a.hex + '66' }}>
+              <span className="relative z-10 grid h-9 w-9 place-items-center rounded-full font-display font-bold text-snow shadow" style={{ background: a.hex }}>{done ? '✓' : a.n}</span>
+              <span className="mt-3 text-xs font-extrabold tracking-widest" style={{ color: a.hex }}>MISSION {a.n} · {a.verb}</span>
               <span className="h-display mt-1 text-2xl">{a.feature}</span>
-              <span className="mt-2 flex-1 text-sm text-slate-300">{a.objective}</span>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold" style={{ color: a.hex }}>Open <ArrowRight aria-hidden size={14} className="transition group-hover:translate-x-1" /></span>
-            </Link>))}
-        </div>
+              <span className="mt-1 text-xs font-bold text-slate-400">{m.style} · ~{m.mins} min</span>
+              <span className="mt-3 flex-1 rounded-2xl bg-white/5 p-2.5 text-sm"><b>You'll learn to:</b> {m.skill}</span>
+              <span className="mt-3 flex items-center justify-between text-sm font-bold" style={{ color: a.hex }}><span>🏅 {a.badge}</span><ArrowRight aria-hidden size={14} className="transition group-hover:translate-x-1" /></span>
+            </Link></li> })}
+        </ol>
         <div className="mt-8 text-center"><Link to="/actions" className="btn-primary">DISCOVER YOUR FOUR DIGITAL SHIELDS</Link></div>
       </section>
     </div>
@@ -117,13 +129,12 @@ export default function Home() {
 function DailyNudge() {
   const { p } = useProgress()
   if (p.daily.last === today()) return null
-  const streak = p.daily.last === yesterday() ? p.daily.streak : 0
   return (
     <div className="mx-auto max-w-3xl px-4 pb-6">
       <Link to="/dashboard" className="glass flex items-center gap-3 p-3 pr-4 transition hover:-translate-y-0.5">
         <Mascot mood="wave" size={44} className="shrink-0" />
-        <span className="min-w-0 flex-1 text-sm"><b>Pip's daily check-in is ready!</b><span className="block text-xs text-slate-400">One message, one tap. {streak ? `Keep your ${streak}-day streak going.` : 'Start a streak today.'}</span></span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-sun/25 px-2.5 py-1 text-xs font-extrabold text-amber-200"><Flame aria-hidden size={13} /> {streak}</span>
+        <span className="min-w-0 flex-1 text-sm"><b>Today's "What would you do?" is ready</b><span className="block text-xs text-slate-400">New scenario: #{todaysDaily().theme}. One decision, about 30 seconds.</span></span>
+        <span className="text-xs font-extrabold text-pink">Play →</span>
       </Link>
     </div>
   )

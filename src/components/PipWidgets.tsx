@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
-import { Check, Crown, Flame, Flag, ThumbsUp, Lock } from 'lucide-react'
+import { Check, Crown, RotateCcw } from 'lucide-react'
 import { ACTIONS } from '../data/actions'
-import { ROUNDS } from '../data/spotIt'
-import { QUESTS, PIP_GEAR, today, yesterday } from '../data/pip'
-import { useProgress, CHAMPION } from '../hooks/useProgress'
+import { todaysDaily, type Verdict } from '../data/daily'
+import { PIP_GEAR, today } from '../data/pip'
+import { useState } from 'react'
+import { useProgress } from '../hooks/useProgress'
 import Mascot from './Mascot'
 import Rich from './Rich'
 
@@ -33,62 +34,43 @@ export function PipJourney() {
   )
 }
 
-/** One message a day from Pip. Gentle streak: missing a day just starts a new one, no penalty. */
+const VERDICT: Record<Verdict, { label: string; cls: string; mood: 'cheer' | 'think' | 'oops' }> = {
+  good: { label: 'Strong move', cls: 'border-emerald-400 bg-emerald-500/10', mood: 'cheer' },
+  okay: { label: "Okay, but there's a better move", cls: 'border-amber-400 bg-amber-400/10', mood: 'think' },
+  risky: { label: 'Risky', cls: 'border-coral bg-coral/10', mood: 'oops' },
+}
+
+/** Daily "What would you do?": one new scenario a day, with consequences for each choice. You can try every option. No streaks, no penalty. */
 export function DailyPip() {
   const { p, patch } = useProgress()
-  const t = today()
-  const day = Math.floor(Date.parse(t) / 864e5)
-  const q = ROUNDS[((day % ROUNDS.length) + ROUNDS.length) % ROUNDS.length]
-  const pick = p.daily.last === t ? p.daily.pick : null
-  const streak = p.daily.last === t || p.daily.last === yesterday() ? p.daily.streak : 0
-  const answer = (flag: boolean) => patch(s => {
-    if (s.daily.last === t) return s
-    const n = s.daily.last === yesterday() ? s.daily.streak + 1 : 1
-    return { ...s, daily: { last: t, streak: n, best: Math.max(s.daily.best, n), total: s.daily.total + 1, pick: flag } }
-  })
-  const right = pick === q.flag
+  const t = today(), d = todaysDaily()
+  const first = p.daily.last === t && typeof p.daily.pick === 'number' ? p.daily.pick : null
+  const [seen, setSeen] = useState<number | null>(first)
+  const choose = (i: number) => {
+    setSeen(i)
+    if (first === null) patch(s => ({ ...s, daily: { last: t, pick: i, days: s.daily.days + 1, good: s.daily.good + (d.opts[i].v === 'good' ? 1 : 0) } }))
+  }
+  const o = seen === null ? null : d.opts[seen]
   return (
     <div className="glass relative overflow-hidden p-5">
       <div aria-hidden className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-sun/30 blur-2xl" />
-      <div className="relative flex items-center justify-between gap-2">
-        <p className="eyebrow text-coral">Pip's daily check-in</p>
-        <span className="inline-flex items-center gap-1 rounded-full bg-sun/25 px-2.5 py-1 text-xs font-extrabold text-amber-200"><Flame aria-hidden size={13} /> {streak} day{streak === 1 ? '' : 's'}</span>
+      <div className="relative flex flex-wrap items-center justify-between gap-2">
+        <p className="eyebrow text-coral">Today: What would you do?</p>
+        <span className="rounded-full bg-white/5 px-2.5 py-1 text-[11px] font-bold text-slate-400">#{d.theme}</span>
       </div>
       <div className="relative mt-3 flex items-start gap-3">
-        <Mascot key={String(pick)} mood={pick === null ? 'think' : right ? 'cheer' : 'oops'} size={52} className="shrink-0 animate-pop" />
+        <Mascot key={String(seen)} mood={o ? VERDICT[o.v].mood : 'think'} size={52} className="shrink-0 animate-pop" />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold text-slate-400">{q.from} sent:</p>
-          <p className="mt-1 w-fit rounded-2xl rounded-tl-sm bg-white/5 px-3 py-2 text-sm">{q.text}</p>
+          <p className="text-xs text-slate-400">{d.context}</p>
+          <p className="mt-1 text-xs font-bold">{d.from}</p>
+          <p className="mt-0.5 w-fit rounded-2xl rounded-tl-sm bg-white/5 px-3 py-2 text-sm">{d.msg}</p>
         </div>
       </div>
-      {pick === null ? <div className="relative mt-3 grid grid-cols-2 gap-2">
-        <button className="btn !min-h-[44px] border-2 border-coral/50 bg-coral/10 text-coral hover:bg-coral/20" onClick={() => answer(true)}><Flag aria-hidden size={16} /> Red flag</button>
-        <button className="btn !min-h-[44px] border-2 border-teal/50 bg-teal/10 text-teal hover:bg-teal/20" onClick={() => answer(false)}><ThumbsUp aria-hidden size={16} /> Seems okay</button>
-      </div>
-        : <div className="relative mt-3 animate-fadeUp rounded-2xl bg-white/5 p-3 text-sm" aria-live="polite">
-          <b className={right ? 'text-emerald-300' : 'text-amber-300'}>{right ? 'You got it! ' : 'Not quite. '}</b><Rich text={q.why} />
-          <p className="mt-2 text-xs font-bold text-slate-400">Come back tomorrow for a new one 💌</p></div>}
-    </div>
-  )
-}
-
-/** Side quests: replay challenges that unlock once a game is done. */
-export function SideQuests() {
-  const { p } = useProgress()
-  const done = QUESTS.filter(q => q.have(p) >= q.goal).length
-  return (
-    <div className="glass p-5">
-      <div className="flex items-center justify-between"><p className="eyebrow text-teal">Pip's side quests</p><span className="text-xs font-bold text-slate-400">{done}/{QUESTS.length} done</span></div>
-      <ul className="mt-3 space-y-2">
-        {QUESTS.map(q => { const locked = q.need && !p.done[q.need], have = Math.min(q.have(p), q.goal), ok = have >= q.goal
-          const need = q.need && ACTIONS.find(a => a.id === q.need)!
-          return <li key={q.id}>
-            <Link to={locked ? need!.route : q.to} className={`flex items-center gap-3 rounded-2xl border-2 p-3 transition hover:-translate-y-0.5 ${ok ? 'border-emerald-400/40 bg-emerald-500/10' : 'border-white/10 bg-snow'} ${locked ? 'opacity-60' : ''}`}>
-              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${ok ? 'bg-emerald-400 text-snow' : 'bg-white/5 text-slate-400'}`}>{ok ? <Check aria-hidden size={16} /> : locked ? <Lock aria-hidden size={14} /> : <span className="text-[11px] font-extrabold">{have}/{q.goal}</span>}</span>
-              <span className="min-w-0 flex-1 text-sm font-semibold">{q.label}{locked && <span className="block text-xs font-normal text-slate-400">Finish {need!.feature} to unlock</span>}</span>
-            </Link></li> })}
-      </ul>
-      {p.badges.includes(CHAMPION) && done === QUESTS.length && <p className="mt-3 text-center text-sm font-bold text-pink">Every side quest done. You're a legend! 🌟</p>}
+      <ul className="relative mt-3 space-y-2">{d.opts.map((x, i) => { const on = seen === i
+        return <li key={i}><button onClick={() => choose(i)} aria-pressed={on} className={`w-full rounded-2xl border-2 p-3 text-left text-sm font-semibold transition ${on ? VERDICT[x.v].cls : 'border-white/10 bg-snow hover:-translate-y-0.5'}`}>{x.t}</button>
+          {on && <p className="mt-1.5 animate-fadeUp px-1 text-sm text-slate-300" aria-live="polite"><b>{VERDICT[x.v].label}: </b><Rich text={x.then} /></p>}</li> })}</ul>
+      {o && <p className="relative mt-3 flex items-center gap-1.5 text-xs font-bold text-slate-400"><RotateCcw aria-hidden size={12} /> Curious? Tap the other options to see what happens. New scenario tomorrow 💌</p>}
+      {p.daily.days > 0 && <p className="relative mt-1 text-[11px] text-slate-400">You've practised on {p.daily.days} day{p.daily.days === 1 ? '' : 's'}. Come back whenever. There's no streak to lose.</p>}
     </div>
   )
 }

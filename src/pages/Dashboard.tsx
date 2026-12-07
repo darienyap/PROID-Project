@@ -7,7 +7,7 @@ import AchievementBadge from '../components/AchievementBadge'
 import { useState } from 'react'
 import { PipSays } from '../components/Mascot'
 import Rich from '../components/Rich'
-import { PipJourney, DailyPip, SideQuests } from '../components/PipWidgets'
+import { PipJourney, DailyPip } from '../components/PipWidgets'
 
 export default function Dashboard() {
   const { p, completed, allDone, reset } = useProgress()
@@ -38,12 +38,11 @@ export default function Dashboard() {
             <p className="eyebrow text-slate-400">Continue learning</p>
             {next ? <div className="mt-2 flex flex-wrap items-center justify-between gap-3"><div><p className="font-display text-xl font-semibold" style={{ color: next.hex }}>{next.feature}</p><p className="text-sm text-slate-300">{STORY[next.id].title}: {next.objective}</p></div>
               <Link to={next.route} className="btn-primary">Start <ArrowRight aria-hidden size={16} /></Link></div>
-              : <div className="mt-2 flex flex-wrap items-center justify-between gap-3"><p className="font-semibold">All four experiences complete.</p><Link to="/journey-complete" className="btn-primary">See my journey summary</Link></div>}
+              : <div className="mt-2 flex flex-wrap items-center justify-between gap-3"><p className="font-semibold">All four experiences complete.</p><span className="flex flex-wrap gap-2"><Link to="/wrapped" className="btn-pink">✨ My Wrapped</Link><Link to="/journey-complete" className="btn-ghost">Journey summary</Link></span></div>}
           </div>
           <DailyPip />
         </div>
       </div>
-      <div className="mt-6"><SideQuests /></div>
       <h2 className="h-display mt-10 text-2xl">Achievements</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {ACTIONS.map(a => <AchievementBadge key={a.id} name={a.badge} desc={a.badgeDesc} hex={a.hex} earned={p.badges.includes(a.badge)} />)}

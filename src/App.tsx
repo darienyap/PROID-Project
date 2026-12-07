@@ -14,6 +14,7 @@ import Dashboard from './pages/Dashboard'
 import Resources from './pages/Resources'
 import JourneyComplete from './pages/JourneyComplete'
 import NotFound from './pages/NotFound'
+import Wrapped from './pages/Wrapped'
 
 export default function App() {
   const { pathname } = useLocation()
@@ -24,7 +25,8 @@ export default function App() {
       <Navbar />
       <main id="main" className="min-h-[70vh]">
         {/* Keyed by path so the fade-up replays on every page change */}
-        <div key={pathname} className="animate-fadeUp">
+        {/* fill-mode "backwards": once the fade ends the wrapper keeps no transform, so fixed pop-ups inside pages stay pinned to the screen */}
+        <div key={pathname} className="animate-fadeUp [animation-fill-mode:backwards]">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/actions" element={<FourSafetyActions />} />
@@ -35,6 +37,7 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/support" element={<Resources />} />
           <Route path="/journey-complete" element={<JourneyComplete />} />
+          <Route path="/wrapped" element={<Wrapped />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         </div>

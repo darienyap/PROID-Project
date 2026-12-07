@@ -10,18 +10,23 @@ export interface Progress {
   badges: string[]
   optional: { daily: number; scanner: number; redesign: number; cases: string[] }
   best: { shieldion: number }
-  room: { pieces: number[]; explored: string[]; mirror: boolean; door: boolean }
+  /** Unsent Room: current room (0–3), solved puzzle ids, mirror cleared, and the seed for this run's door codes. */
+  room: { stage: number; solved: string[]; mirror: boolean; seed: number; sparks: string[] }
   /** "Would you spot it?" best score out of 4 (used by a side quest). */
   spotit: { best: number; plays: number }
-  /** Pip's daily check-in. `pick` is today's answer so it survives a reload. */
-  daily: { last: string; streak: number; best: number; total: number; pick: boolean | null }
+  /** Daily "What would you do?": `pick` is today's first choice (survives reload), `days` = days practised, `good` = days the first pick was a good one. No streaks. */
+  daily: { last: string; pick: number | null; days: number; good: number }
+  /** SHIELDION "hidden knowledge" answers the player marked as new to them / already known ("qId:conceptId"). Feeds the Wrapped recap. */
+  lessons: string[]
+  known: string[]
 }
 const empty = (): Progress => ({
   xp: 0, done: { boundaries:false, think:false, report:false, support:false }, badges: [],
   optional: { daily:0, scanner:0, redesign:0, cases:[] }, best: { shieldion: 0 },
-  room: { pieces: [], explored: [], mirror: false, door: false },
+  room: { stage: 0, solved: [], mirror: false, seed: 0, sparks: [] },
   spotit: { best: 0, plays: 0 },
-  daily: { last: '', streak: 0, best: 0, total: 0, pick: null },
+  daily: { last: '', pick: null, days: 0, good: 0 },
+  lessons: [], known: [],
 })
 interface Ctx {
   p: Progress; completed: number; allDone: boolean; toast: string | null

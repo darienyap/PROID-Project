@@ -1,16 +1,16 @@
 import { useState } from 'react'
 export type Obj = 'phone' | 'laptop' | 'drawer' | 'mirror' | 'board' | 'diary' | 'door'
 export const OBJ_LABEL: Record<Obj, string> = { phone:'Smartphone', laptop:'Laptop', drawer:'Desk drawer', mirror:'Mirror', board:'Noticeboard', diary:'Locked digital diary', door:'Door' }
-interface Props { onOpen: (o: Obj) => void; solved: Set<Obj>; clearedMirror: boolean; doorOpen: boolean }
+interface Props { onOpen: (o: Obj) => void; solved: Set<Obj>; clearedMirror: boolean; doorOpen: boolean; only?: Obj[] }
 /** Hotspot boxes in viewBox units. `above` puts the hover label over the object instead of under it
  *  (the noticeboard's label would otherwise sit on top of the diary shelf). */
 const POS: Record<Obj, { x: number; y: number; w: number; h: number; above?: boolean }> = {
   door: { x: 3, y: 22, w: 27, h: 58 }, mirror: { x: 35, y: 24, w: 18, h: 32 }, board: { x: 108, y: 12, w: 42, h: 32, above: true },
   diary: { x: 111, y: 44, w: 14, h: 8 }, drawer: { x: 112, y: 72, w: 30, h: 10 }, laptop: { x: 84, y: 58, w: 26, h: 12 }, phone: { x: 69, y: 59, w: 9, h: 9 },
 }
-export default function Scene({ onOpen, solved, clearedMirror, doorOpen }: Props) {
+export default function Scene({ onOpen, solved, clearedMirror, doorOpen, only }: Props) {
   const [hover, setHover] = useState<Obj | null>(null)
-  const hot = (o: Obj) => { const { x, y, w, h } = POS[o]; return (
+  const hot = (o: Obj) => { if (only && !only.includes(o)) return null; const { x, y, w, h } = POS[o]; return (
     <g key={o} role="button" tabIndex={0} aria-label={`${OBJ_LABEL[o]}${solved.has(o) ? ', done' : ''}`} className="group cursor-pointer outline-none"
       onClick={() => onOpen(o)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(o) } }}
       onMouseEnter={() => setHover(o)} onMouseLeave={() => setHover(h => h === o ? null : h)} onFocus={() => setHover(o)} onBlur={() => setHover(h => h === o ? null : h)}>

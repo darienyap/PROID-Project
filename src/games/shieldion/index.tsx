@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Send, Lightbulb, SkipForward, Zap, CalendarDays, RotateCcw, ArrowRight, CheckCircle2, ShieldAlert, Timer, TimerOff } from 'lucide-react'
+import { Send, Lightbulb, SkipForward, Zap, CalendarDays, RotateCcw, ShieldAlert, Timer, TimerOff } from 'lucide-react'
 import GameHeader from '../../components/GameHeader'
 import Mascot from '../../components/Mascot'
 import CompletionScreen from '../../components/CompletionScreen'
@@ -8,7 +8,7 @@ import { QUESTIONS, DAILY_POOL, TIERS, ROUNDS, type Concept, type Question } fro
 import { validate } from '../../utils/answerValidation'
 import { dailyIndexes } from '../../utils/scoring'
 import { useProgress } from '../../hooks/useProgress'
-import RarityReveal from './RarityReveal'
+import AnswerPopup from './AnswerPopup'
 import { usePersistedState } from '../../hooks/usePersistedState'
 import Rich, { SAFETY_KEYS } from '../../components/Rich'
 
@@ -210,19 +210,8 @@ export default function Shieldion() {
               {showEx && <ul className="mt-3 space-y-1.5 text-sm text-slate-200 animate-fadeUp">{q.examples.map(x => <li key={x} className="rounded-lg bg-white/5 px-3 py-2">{x}</li>)}</ul>}
             </form>
           ) : (
-            <div className="mt-6 animate-fadeUp" aria-live="polite">
-              {current.concept ? <>
-                <RarityReveal tier={current.concept.tier} />
-                <p className="mt-4 flex items-start gap-2 text-lg font-semibold"><CheckCircle2 aria-hidden className="mt-1 shrink-0 text-teal" size={20} /> {current.concept.label}</p>
-                <p className="mt-1 text-sm text-slate-400">You answered: "{current.answer}"</p>
-                <p className="mt-3 rounded-xl bg-black/30 p-4 text-slate-100"><b className="text-violet">Why it matters: </b><Rich text={current.concept.why} keys={SAFETY_KEYS} smart /></p>
-              </> : current.timedOut
-                ? <div className="animate-shake rounded-xl border border-coral/50 bg-coral/10 p-4 text-slate-200"><p className="flex items-center gap-2 text-lg font-bold text-coral"><Timer aria-hidden size={20} /> Time's up!</p><p className="mt-1">No points this round. Some valid answers: {q.examples.join(' · ')}.</p></div>
-                : <p className="rounded-xl bg-black/30 p-4 text-slate-200">Round skipped, no points this time. Some valid answers: {q.examples.join(' · ')}.</p>}
-              <details className="mt-3 text-sm text-slate-300"><summary className="cursor-pointer font-semibold">Other valid answers in this round</summary>
-                <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">{q.concepts.filter(c => c.id !== current.concept?.id).map(c => <li key={c.id} className="rounded-lg bg-white/5 px-3 py-2"><span className="text-[10px] font-bold" style={{ color: TIERS[c.tier].color }}>{TIERS[c.tier].label}</span> {c.label}</li>)}</ul></details>
-              <button className="btn-violet mt-5" onClick={next} autoFocus>{idx + 1 >= questions.length ? 'See my results' : 'Next round'} <ArrowRight aria-hidden size={16} /></button>
-            </div>
+            <div className="mt-6 text-center text-sm text-slate-400" aria-live="polite">Round {idx + 1} done.
+              <AnswerPopup key={q.id} q={q} concept={current.concept} answer={current.answer} timedOut={current.timedOut} last={idx + 1 >= questions.length} onNext={next} /></div>
           )}
         </div>
         <div className="mt-4 flex justify-between text-xs text-slate-400"><button className="underline" onClick={() => setMode('menu')}>Exit to menu</button><button className="inline-flex items-center gap-1 underline" onClick={() => start(mode)}><RotateCcw aria-hidden size={12} /> Restart</button></div>

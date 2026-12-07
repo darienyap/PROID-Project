@@ -1,84 +1,146 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { X, RotateCcw, ArrowRight, DoorOpen, Moon } from 'lucide-react'
+import { X, RotateCcw, DoorOpen, Moon, Lock, Check, Sparkles } from 'lucide-react'
 import GameHeader from '../../components/GameHeader'
 import CompletionScreen from '../../components/CompletionScreen'
+import Mascot from '../../components/Mascot'
 import { useProgress } from '../../hooks/useProgress'
-import Scene, { OBJ_LABEL, type Obj } from './Scene'
-import { MessagePuzzle, MirrorPuzzle, TrustMap, ConversationPuzzle, Drawer, Diary, FinalDoor, PIECES } from './Puzzles'
+import RoomWorld from './RoomWorld'
+import { ROOM_INTRO, OUTRO, ROOM_READY, OBJECTIVE, ALL_SPARKS, type Line, type Spark } from './story'
+import { sfx, setSoundOn } from './sfx'
+import { usePersistedState } from '../../hooks/usePersistedState'
+import { MessagePuzzle, MirrorPuzzle, TrustMap, ConversationPuzzle, Drawer, Diary } from './Puzzles'
+import { ROOMS, PUZZLE_INFO, Keypad, PipHint, digitFor, EvidencePuzzle, FinalPlan, type PuzzleId } from './Rooms'
 
-const PIECE_OF: Partial<Record<Obj, number>> = { phone: 1, mirror: 2, board: 3, laptop: 4 }
-const TITLE: Record<Obj, string> = { phone:'The Unsent Message', mirror:'The Mirror of Blame', board:'The Trust Map', laptop:'Be Their Safe Person', drawer:'The Desk Drawer', diary:'The Locked Digital Diary', door:'Open the Door' }
+/**
+ * The Unsent Room: a four-room escape. Each room's puzzles drop clue cards (digits); the clues open that room's keypad door.
+ * Room 1 Bedroom (fear + self-blame) → Room 2 Evidence Desk (safe receipts) → Room 3 Hallway of Help (who can help, reaching out) → Front Door (plan the next steps).
+ */
+const newSeed = () => Math.floor(Math.random() * 1e6) + 1
+type Open = PuzzleId | 'diary' | 'door' | 'final' | 'journal' | null
 
 export default function SafetyRoom() {
   const { p, patch, complete } = useProgress()
-  const saved = p.room
-  const hasSaved = saved.pieces.length > 0 || saved.explored.length > 0
+  // Older saves used a different shape, so fill any missing fields.
+  const saved = { stage: 0, solved: [] as string[], mirror: false, seed: 0, sparks: [] as string[], ...(p.room as Partial<typeof p.room>) }
+  const hasSaved = saved.stage > 0 || saved.solved.length > 0
   const [entered, setEntered] = useState(false)
-  const [open, setOpen] = useState<Obj | null>(null)
-  const [pieces, setPieces] = useState<Set<number>>(() => new Set(saved.pieces))
-  const [explored, setExplored] = useState<Set<Obj>>(() => new Set(saved.explored as Obj[]))
+  const [stage, setStage] = useState(saved.stage)
+  const [solved, setSolved] = useState<Set<PuzzleId>>(() => new Set(saved.solved as PuzzleId[]))
   const [mirrorClear, setMirrorClear] = useState(saved.mirror)
-  const [doorOpen, setDoorOpen] = useState(saved.door)
+  const [seed, setSeed] = useState(saved.seed || newSeed())
+  const [open, setOpen] = useState<Open>(null)
   const [finished, setFinished] = useState(false)
+  const [sparks, setSparks] = useState<Set<string>>(() => new Set(saved.sparks))
+  const [queue, setQueue] = useState<Line[]>([])
+  const [sound, setSound] = usePersistedState('room.sound', true)
+  const [confetti, setConfetti] = useState(0)
+  const introFor = useRef(-1)
+  useEffect(() => { setSoundOn(sound) }, [sound])
+  const say = (lines: Line[]) => setQueue(q => [...q, ...lines])
+  // Each room opens with a short scene (once per visit to that room).
+  useEffect(() => { if (entered && introFor.current !== stage) { introFor.current = stage; say(ROOM_INTRO[stage]) } }, [entered, stage])
 
-  // Keep room progress in saved progress so leaving the page doesn't restart it.
-  useEffect(() => {
-    patch(s => ({ ...s, room: { pieces: [...pieces], explored: [...explored], mirror: mirrorClear, door: doorOpen } }))
-  }, [pieces, explored, mirrorClear, doorOpen, patch])
+  // Keep progress so leaving the page doesn't restart the escape.
+  useEffect(() => { patch(s => ({ ...s, room: { stage, solved: [...solved], mirror: mirrorClear, seed, sparks: [...sparks] } })) }, [stage, solved, mirrorClear, seed, sparks, patch])
 
-  const solve = (o: Obj) => () => { const n = PIECE_OF[o]; if (n) setPieces(s => new Set(s).add(n)); setExplored(e => new Set(e).add(o)) }
-  const reset = () => { setEntered(false); setOpen(null); setPieces(new Set()); setExplored(new Set()); setMirrorClear(false); setDoorOpen(false); setFinished(false) }
-  const finish = () => { complete('support'); setFinished(true); setOpen(null); setPieces(new Set()); setExplored(new Set()); setMirrorClear(false); setDoorOpen(false) }
-  const solved = new Set<Obj>(explored)
-  const hasPiece = (o: Obj) => { const n = PIECE_OF[o]; return n ? pieces.has(n) : explored.has(o) }
-  const objs = Object.keys(OBJ_LABEL) as Obj[]
+  const room = ROOMS[stage]
+  const solve = (id: PuzzleId) => () => {
+    if (solved.has(id)) return
+    const n = new Set(solved).add(id)
+    setSolved(n); sfx.solve()
+    say([...OUTRO[id], ...(ROOMS[stage].puzzles.every(x => n.has(x)) ? ROOM_READY : [])])
+  }
+  const onSpark = useCallback((sp: Spark) => setSparks(s => new Set(s).add(sp.id)), [])
+  const advance = useCallback(() => setQueue(q => q.slice(1)), [])
+  const clear = () => { setStage(0); setSolved(new Set()); setMirrorClear(false); setSeed(newSeed()); setOpen(null); setQueue([]); introFor.current = -1 }
+  const reset = () => { clear(); setEntered(false); setFinished(false) }
+  const finish = () => { complete('support'); clear(); setFinished(true) }
+  const unlock = () => { setOpen(null); sfx.unlock(); setConfetti(c => c + 1); setStage(s => s + 1) }
+  // Diary entries open as the matching puzzles are solved (phone, mirror, board, laptop).
+  const diaryPieces = new Set((['phone', 'mirror', 'board', 'laptop'] as PuzzleId[]).map((id, i) => solved.has(id) ? i + 1 : 0).filter(Boolean))
+  const roomDone = room.puzzles.every(x => solved.has(x))
+  const objective = room.puzzles.find(x => !solved.has(x)) ?? (stage < 3 ? 'door' : 'final')
+  const header = <GameHeader id="support" title="The Unsent Room" tagline="SOMETIMES, THE HARDEST STEP IS SPEAKING UP." />
 
   if (finished) return (
-    <div><GameHeader id="support" title="The Unsent Room" tagline="SOMETIMES, THE HARDEST STEP IS SPEAKING UP." />
-      <div className="px-4 py-8"><CompletionScreen id="support" title="THE UNSENT ROOM COMPLETED" unlocked="SUPPORTIVE ALLY" onReplay={reset} replayLabel="Revisit the room" ctaLabel="ACTIVATE MY DIGITAL SHIELD" /></div></div>)
+    <div>{header}
+      <div className="px-4 py-8"><CompletionScreen id="support" title="YOU ESCAPED THE UNSENT ROOM" unlocked="SUPPORTIVE ALLY" onReplay={reset} replayLabel="Play again (new codes)" ctaLabel="ACTIVATE MY DIGITAL SHIELD" /></div></div>)
 
   if (!entered) return (
-    <div><GameHeader id="support" title="The Unsent Room" tagline="SOMETIMES, THE HARDEST STEP IS SPEAKING UP." />
+    <div>{header}
       <div className="mx-auto mt-6 max-w-3xl px-4"><div className="relative overflow-hidden rounded-3xl border border-pink/40 bg-gradient-to-br from-pink/20 via-snow to-violet/10 p-6 sm:p-10">
         <Moon aria-hidden className="absolute right-6 top-6 animate-float text-pink/40" size={64} />
-        <p className="eyebrow text-pink">An exploration game</p><h2 className="h-display mt-2 text-3xl sm:text-4xl">Ari is afraid to tell anyone.</h2>
-        <p className="mt-3 max-w-xl text-slate-200">Ari, 19, has discovered that an AI-generated intimate image of them is circulating online. This is a fictional story, and nothing in it is graphic. The room represents the thoughts and choices around speaking up. Explore it at your own pace, find four pieces, and open the door.</p>
-        <ul className="mt-4 space-y-1.5 text-sm text-slate-300"><li>• No timers. No penalties. You can retry anything.</li><li>• Nobody has to solve puzzles to deserve help. You can skip any puzzle.</li><li>• Ari isn't escaping from being a victim. The room is about finding support.</li></ul>
+        <p className="eyebrow text-pink">A digital escape room</p><h2 className="h-display mt-2 text-3xl sm:text-4xl">Ari is afraid to tell anyone.</h2>
+        <p className="mt-3 max-w-xl text-slate-200">Ari, 19, found out an AI-generated intimate image of them is going around online. It's fictional and nothing is graphic. Escape <b>four rooms</b>: solve puzzles, collect clue cards, crack each door's code.</p>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{ROOMS.map((r, i) => <div key={r.id} className="rounded-2xl bg-snow/80 p-3 text-center shadow-sm"><p className="text-2xl">{r.emoji}</p><p className="text-xs font-bold">{i + 1}. {r.name}</p></div>)}</div>
+        <ul className="mt-4 space-y-1 text-sm text-slate-300"><li>• No timers. No penalties. Pip has hints if you get stuck.</li><li>• Every puzzle can be skipped. Nobody has to solve anything to deserve help.</li><li>• New door codes every time you play.</li></ul>
         {(hasSaved || p.done.support) && <p className="mt-4 rounded-xl border border-teal/40 bg-teal/10 p-3 text-sm text-teal">
-          {p.done.support ? 'You\'ve completed the Unsent Room before. Replaying won\'t award more XP, but you can revisit it anytime.' : `Welcome back. You've collected ${pieces.size} of 4 pieces so far, and your progress is saved.`}</p>}
-        <div className="mt-6 flex flex-wrap gap-3"><button className="btn-pink" onClick={() => setEntered(true)}><DoorOpen aria-hidden size={16} /> {hasSaved ? 'CONTINUE IN THE ROOM' : 'ENTER THE ROOM'}</button>
+          {hasSaved ? `Welcome back. You're in room ${saved.stage + 1} of 4: ${ROOMS[saved.stage].name}.` : 'You\'ve escaped before. Replaying won\'t award more XP, but the codes are new.'}</p>}
+        <div className="mt-6 flex flex-wrap gap-3"><button className="btn-pink" onClick={() => setEntered(true)}><DoorOpen aria-hidden size={16} /> {hasSaved ? 'CONTINUE THE ESCAPE' : 'ENTER THE FIRST ROOM'}</button>
           {hasSaved && <button className="btn-ghost" onClick={reset}><RotateCcw aria-hidden size={14} /> Start over</button>}
           <Link to="/actions" className="btn-ghost">Not now</Link></div>
         <p className="mt-4 text-xs text-slate-400">If this topic feels close to home, it is okay to stop. Support is on the Get Support page, and call 999 if in immediate danger.</p></div></div></div>)
 
+  const doorClick = () => setOpen('door')
   return (
     <div>
-      <GameHeader id="support" title="The Unsent Room" tagline="SOMETIMES, THE HARDEST STEP IS SPEAKING UP." />
+      {header}
       <div className="mx-auto mt-5 max-w-5xl px-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-2" aria-label={`${pieces.size} of 4 pieces collected`}>{PIECES.map(p => <span key={p.n} title={p.label} className={`grid h-10 w-10 place-items-center rounded-xl border transition ${pieces.has(p.n) ? 'border-pink bg-pink text-ink' : 'border-white/20 text-white/40'}`}><p.Icon aria-hidden size={18} /><span className="sr-only">{p.label}: {pieces.has(p.n) ? 'collected' : 'not yet found'}</span></span>)}<span className="ml-2 self-center text-sm font-bold text-slate-300">{pieces.size}/4 pieces</span></div>
-          <div className="flex gap-3 text-xs"><button className="inline-flex items-center gap-1 underline text-slate-300" onClick={reset}><RotateCcw aria-hidden size={12} /> Restart room</button><Link to="/actions" className="underline text-slate-300">Leave the room</Link></div>
+        {/* Room map */}
+        <ol className="flex items-center gap-1 sm:gap-2" aria-label="Rooms">{ROOMS.map((r, i) => <li key={r.id} className="flex flex-1 items-center gap-1 sm:gap-2">
+          <span className={`flex w-full items-center justify-center gap-1.5 rounded-2xl border-2 px-2 py-2 text-xs font-bold transition ${i < stage ? 'border-emerald-400/50 bg-emerald-500/10' : i === stage ? 'border-pink bg-pink/10' : 'border-white/10 text-slate-400'}`} aria-current={i === stage ? 'step' : undefined}>
+            <span aria-hidden>{i < stage ? <Check size={14} /> : i > stage ? <Lock size={13} /> : r.emoji}</span><span className="hidden sm:inline">{r.name}</span><span className="sm:hidden">{i + 1}</span></span></li>)}</ol>
+
+        <div key={stage} className="mt-4 animate-fadeUp">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="max-w-2xl"><p className="eyebrow text-pink">Room {stage + 1} of 4</p><h2 className="h-display text-2xl sm:text-3xl">{room.emoji} {room.name}</h2><p className="mt-1 text-sm text-slate-300">{room.goal}</p></div>
+            <PipHint key={stage} room={room} />
+          </div>
+
+          <div className="mt-4"><RoomWorld stage={stage} roomName={room.name} solved={solved} roomDone={roomDone} mirrorClear={mirrorClear} paused={open !== null} onUse={t => setOpen(t)}
+            objective={objective} objectiveText={OBJECTIVE[objective]} clues={room.puzzles.map(x => ({ symbol: '?', digit: solved.has(x) ? digitFor(seed, x) : null }))}
+            dialogue={open === null ? queue[0] ?? null : null} onAdvance={advance} collected={sparks} onSpark={onSpark}
+            sound={sound} onToggleSound={() => setSound(v => !v)} onJournal={() => setOpen('journal')} /></div>
+          {/* Accessible shortcut: open anything in the room without walking */}
+          <details className="mt-3 text-sm"><summary className="cursor-pointer font-bold text-slate-400">Prefer not to walk? Open objects directly</summary>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {room.puzzles.map(x => <button key={x} onClick={() => setOpen(x)} className={`rounded-full border-2 px-3 py-1.5 text-xs font-bold ${solved.has(x) ? 'border-emerald-400/50 text-emerald-300' : 'border-white/15 bg-snow'}`}>{PUZZLE_INFO[x].emoji} {PUZZLE_INFO[x].label}{solved.has(x) ? ' ✓' : ''}</button>)}
+              {stage === 0 && <button onClick={() => setOpen('diary')} className="rounded-full border-2 border-white/15 bg-snow px-3 py-1.5 text-xs font-bold">📔 Diary</button>}
+              {stage < 3 ? <button onClick={doorClick} className="rounded-full border-2 border-white/15 bg-snow px-3 py-1.5 text-xs font-bold">{roomDone ? '🚪 Enter the code' : '🔒 Door'}</button>
+                : <button onClick={() => setOpen('final')} className="rounded-full border-2 border-white/15 bg-snow px-3 py-1.5 text-xs font-bold">🚪 Front door</button>}
+            </div></details>
+
+          <div className="mt-4 flex gap-3 text-xs"><button className="inline-flex items-center gap-1 text-slate-300 underline" onClick={() => { clear() }}><RotateCcw aria-hidden size={12} /> Restart the escape</button><Link to="/actions" className="text-slate-300 underline">Leave for now (progress saved)</Link></div>
         </div>
-        <div className="mx-auto max-w-4xl"><Scene onOpen={o => setOpen(o)} solved={new Set([...solved].filter(hasPiece))} clearedMirror={mirrorClear} doorOpen={doorOpen} /></div>
-        <p className="mt-2 text-center text-sm text-slate-300">Click or tap an object. Hover to see what it is.</p>
-        <div className="mt-3 flex flex-wrap justify-center gap-2" role="group" aria-label="Room objects">{objs.map(o => <button key={o} onClick={() => setOpen(o)} className={`rounded-full border px-3 py-2 text-xs font-bold transition ${hasPiece(o) ? 'border-teal/60 bg-teal/10 text-teal' : 'border-white/20 hover:bg-white/10'}`}>{OBJ_LABEL[o]}{hasPiece(o) ? ' ✓' : ''}</button>)}</div>
-        {doorOpen && <div className="mt-6 text-center"><button className="btn-pink" onClick={finish}>Step through <ArrowRight aria-hidden size={16} /></button></div>}
       </div>
 
-      {open && <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={TITLE[open]} onKeyDown={e => { if (e.key === 'Escape') setOpen(null) }}>
+      {confetti > 0 && createPortal(<div key={confetti} aria-hidden className="pointer-events-none fixed inset-0 z-[70] overflow-hidden">{[...Array(40)].map((_, k) =>
+        <span key={k} className="absolute top-0 h-3 w-2 rounded-sm" style={{ left: `${(k * 37) % 100}%`, background: ['#F06BB0', '#8B5CF6', '#12B3A4', '#FFC94D', '#FF6B7A'][k % 5], animation: `confetti ${1.6 + (k % 7) * .2}s ${(k % 5) * .08}s ease-in forwards` }} />)}</div>, document.body)}
+      {open && createPortal(<div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" onKeyDown={e => { if (e.key === 'Escape') setOpen(null) }}>
         <div className="max-h-[92vh] w-full max-w-2xl animate-fadeUp overflow-y-auto rounded-t-3xl border border-pink/40 bg-navy p-5 shadow-2xl sm:rounded-3xl sm:p-7">
-          <div className="mb-3 flex items-start justify-between gap-3"><div><p className="eyebrow text-pink">{OBJ_LABEL[open]}</p><h2 className="h-display text-2xl">{TITLE[open]}</h2></div>
+          <div className="mb-3 flex items-start justify-between gap-3">
+            <div><p className="eyebrow text-pink">{room.name}</p><h2 className="h-display text-2xl">{open === 'journal' ? 'Spark journal' : open === 'final' ? 'The front door' : open === 'door' ? 'The door' : open === 'diary' ? '📔 Ari\'s diary' : PUZZLE_INFO[open].title}</h2></div>
             <button className="btn-ghost !px-3" onClick={() => setOpen(null)} aria-label="Close and return to the room" autoFocus><X aria-hidden size={18} /></button></div>
-          {open === 'phone' && <MessagePuzzle solved={pieces.has(1)} onSolve={solve('phone')} />}
-          {open === 'mirror' && <MirrorPuzzle solved={pieces.has(2)} onSolve={solve('mirror')} onClear={() => setMirrorClear(true)} />}
-          {open === 'board' && <TrustMap solved={pieces.has(3)} onSolve={solve('board')} />}
-          {open === 'laptop' && <ConversationPuzzle solved={pieces.has(4)} onSolve={solve('laptop')} />}
-          {open === 'drawer' && <Drawer solved={explored.has('drawer')} onSolve={solve('drawer')} />}
-          {open === 'diary' && <Diary pieces={pieces} solved={false} />}
-          {open === 'door' && <FinalDoor pieces={pieces} opened={doorOpen} onOpen={() => { setDoorOpen(true); setExplored(e => new Set(e).add('door')) }} />}
+          {open === 'phone' && <MessagePuzzle solved={solved.has('phone')} onSolve={solve('phone')} />}
+          {open === 'mirror' && <MirrorPuzzle solved={solved.has('mirror')} onSolve={solve('mirror')} onClear={() => setMirrorClear(true)} />}
+          {open === 'evidence' && <EvidencePuzzle solved={solved.has('evidence')} onSolve={solve('evidence')} />}
+          {open === 'drawer' && <Drawer solved={solved.has('drawer')} onSolve={solve('drawer')} />}
+          {open === 'board' && <TrustMap solved={solved.has('board')} onSolve={solve('board')} />}
+          {open === 'laptop' && <ConversationPuzzle solved={solved.has('laptop')} onSolve={solve('laptop')} />}
+          {open === 'diary' && <Diary pieces={diaryPieces} solved={false} />}
+          {open === 'journal' && <div><p className="text-sm text-slate-300">Each glowing spark you walk over saves a real tip here. {sparks.size} of {ALL_SPARKS.length} found{sparks.size < ALL_SPARKS.length ? ', some are tucked in corners' : '. You found them all!'}.</p>
+            <ul className="mt-3 space-y-2">{ALL_SPARKS.map((sp, k) => sparks.has(sp.id)
+              ? <li key={sp.id} className="flex gap-2 rounded-2xl border-2 border-sun/50 bg-sun/10 p-3 text-sm"><Sparkles aria-hidden size={16} className="mt-0.5 shrink-0 text-amber-300" />{sp.tip}</li>
+              : <li key={sp.id} className="flex gap-2 rounded-2xl border-2 border-dashed border-white/10 p-3 text-sm text-slate-400"><Lock aria-hidden size={14} className="mt-0.5 shrink-0" />Spark {k + 1} · Room {Math.floor(k / 3) + 1}</li>)}</ul></div>}
+          {open === 'final' && <><p className="mb-4 text-sm text-slate-300">Jamie is waiting outside. Before Ari opens the door, help them plan the next three small steps.</p><FinalPlan onDone={finish} /></>}
+          {open === 'door' && (roomDone ? <Keypad room={room} seed={seed} onUnlock={unlock} />
+            : <div className="py-4 text-center"><Mascot mood="think" size={64} className="mx-auto" /><p className="mt-2 font-semibold">The door is locked with a {room.puzzles.length}-digit code.</p>
+              <p className="mt-1 text-sm text-slate-300">Solve the {room.puzzles.map(x => PUZZLE_INFO[x].label.toLowerCase()).join(' and ')} puzzles to find the clue cards.</p></div>)}
+          {open !== 'door' && open !== 'diary' && open !== 'final' && open !== 'journal' && solved.has(open) && <div className="mt-4 rounded-2xl border-2 border-pink/40 bg-pink/10 p-3 text-center text-sm font-bold">{PUZZLE_INFO[open].symbol} Clue card collected! Check the bottom of the room.</div>}
           <div className="mt-5 flex justify-end"><button className="btn-ghost" onClick={() => setOpen(null)}>Back to the room</button></div>
-        </div></div>}
+        </div></div>, document.body)}
     </div>
   )
 }
