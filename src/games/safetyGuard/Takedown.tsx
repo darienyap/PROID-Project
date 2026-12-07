@@ -67,7 +67,7 @@ export default function Takedown({ onDone }: { onDone: () => void }) {
     setFlags(f); setPlayed(p => [...p, c.id]); setLog(l => [...l, c]); setLast(c)
   }
   const ready = !done && ph.needs(flags)
-  const next = () => { setLast(null); const n = phase + 1; setPhase(n); if (n >= PHASES.length) onDone() }
+  const next = () => { setLast(null); setPhase(phase + 1) }
   const worked = log.filter(c => c.tone === 'good'), didnt = log.filter(c => c.tone !== 'good')
 
   const Tracker = ({ place, label }: { place: Place; label: string }) => { const off = flags.removed[place]
@@ -105,6 +105,8 @@ export default function Takedown({ onDone }: { onDone: () => void }) {
           <div className="rounded-2xl bg-emerald-500/10 p-3"><p className="text-xs font-extrabold uppercase tracking-widest text-emerald-300">What worked</p><ul className="mt-1 space-y-1 text-sm">{worked.map(c => <li key={c.id}>✓ {c.title}</li>)}</ul></div>
           <div className="rounded-2xl bg-coral/10 p-3"><p className="text-xs font-extrabold uppercase tracking-widest text-coral">What didn't help</p><ul className="mt-1 space-y-1 text-sm">{didnt.length ? didnt.map(c => <li key={c.id}>✗ {c.title}</li>) : <li className="text-slate-400">Nothing. Clean run!</li>}</ul></div>
         </div>
+        <p className="mt-4 rounded-2xl bg-white/5 p-3 text-sm"><b>The takeaway:</b> reporting works, but not always on the first try. If one route stalls, there's another, and support goes alongside it.</p>
+        <button className="btn-coral mt-4" onClick={onDone}>Finish chapter 3 <ArrowRight aria-hidden size={16} /></button>
       </div>}
 
       {/* timeline */}

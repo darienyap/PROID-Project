@@ -1,10 +1,16 @@
 export type Tier = 'common' | 'less' | 'rare' | 'ultra'
-export const TIERS: Record<Tier, { label: string; pts: number; color: string }> = {
-  common: { label: 'COMMON', pts: 10, color: '#94a3b8' },
-  less: { label: 'LESS COMMON', pts: 30, color: '#12B3A4' },
-  rare: { label: 'RARE', pts: 60, color: '#8B5CF6' },
-  ultra: { label: 'ULTRA RARE', pts: 100, color: '#F5C451' },
+/**
+ * Rarity scoring: less common valid answers earn more. Each tier also has a short positive line,
+ * so a Common answer still reads as a good answer (it is often the most important one to know).
+ */
+export const TIERS: Record<Tier, { label: string; pts: number; color: string; blurb: string }> = {
+  common: { label: 'COMMON', pts: 10, color: '#94a3b8', blurb: 'Most people say this, and it\'s one of the most important to know.' },
+  less: { label: 'LESS COMMON', pts: 30, color: '#12B3A4', blurb: 'Good thinking. Not everyone gets this one.' },
+  rare: { label: 'RARE', pts: 60, color: '#8B5CF6', blurb: 'Most people miss this one. Nice depth.' },
+  ultra: { label: 'ULTRA RARE', pts: 100, color: '#F5C451', blurb: 'Almost nobody thinks of this. A real find.' },
 }
+/** Display order: most common first. */
+export const TIER_ORDER: Tier[] = ['common', 'less', 'rare', 'ultra']
 export interface Concept { id: string; label: string; tier: Tier; aliases: string[]; why: string }
 export interface UnsafeRule { patterns: RegExp[]; why: string }
 export interface Question { id: string; title: string; prompt: string; note?: string; concepts: Concept[]; unsafe: UnsafeRule[]; examples: string[] }

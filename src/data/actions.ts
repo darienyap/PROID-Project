@@ -20,7 +20,7 @@ export const ACTIONS: ActionInfo[] = [
     feature:'SHIELDION', verb:'PLAY', route:'/shieldion',
     rootCause:'Misconceptions & Normalisation of Sexual Online Harm', rootShort:'Normalisation',
     meaning:'Pausing to recognise risk, question excuses like "it is just a joke", and make choices that respect other people\'s digital consent.',
-    objective:'Name harmful misconceptions, consent violations and respectful responses. Valid, less common answers score higher.',
+    objective:'Name harmful misconceptions, consent violations and respectful responses. Valid, less common answers score higher, and every answer teaches you something.',
     takeaway:'Naming a misconception makes it easier to challenge. Respecting digital consent is a choice we make every time we send, forward or create something.',
     summary:'I can recognise misconceptions about sexual harassment and digital consent.',
     badge:'Smart Thinker', badgeDesc:'Completed SHIELDION',

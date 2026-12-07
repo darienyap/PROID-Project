@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowRight, CheckCircle2, Timer, SkipForward } from 'lucide-react'
-import { TIERS, type Concept, type Question } from '../../data/shieldionAnswerBank'
+import { TIERS, TIER_ORDER, type Concept, type Question } from '../../data/shieldionAnswerBank'
 import { useProgress } from '../../hooks/useProgress'
 import Mascot from '../../components/Mascot'
 import Rich, { SAFETY_KEYS } from '../../components/Rich'
@@ -59,7 +59,7 @@ export default function AnswerPopup({ q, concept, answer, timedOut, last, onNext
 
         {/* everything else, on demand */}
         <button className="mt-4 text-sm font-bold text-violet underline" onClick={() => setAll(v => !v)} aria-expanded={all}>{all ? 'Hide' : 'See'} all {q.concepts.length} answers that count</button>
-        {all && <ul className="mt-2 grid animate-fadeUp gap-1.5 text-sm sm:grid-cols-2">{[...q.concepts].sort((a, b) => TIERS[b.tier].pts - TIERS[a.tier].pts).map(c =>
+        {all && <ul className="mt-2 grid animate-fadeUp gap-1.5 text-sm sm:grid-cols-2">{[...q.concepts].sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier)).map(c =>
           <li key={c.id} className="rounded-xl border bg-snow px-3 py-2" style={{ borderColor: TIERS[c.tier].color + '55' }}><span className="text-[10px] font-extrabold tracking-widest" style={{ color: TIERS[c.tier].color }}>{TIERS[c.tier].label}</span><br />{c.label}</li>)}</ul>}
         <p className="mt-3 text-[11px] text-slate-400">Rarity tiers are a demo estimate from a predefined answer bank, not real player data.</p>
 

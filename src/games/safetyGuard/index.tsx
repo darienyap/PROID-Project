@@ -105,7 +105,7 @@ export default function SafetyGuard() {
             </div>
 
             <div key={tab} className="animate-fadeUp">
-            {tab === 'case' && <Takedown onDone={() => { complete('report'); setTimeout(() => setTakedown(true), 2200) }} />}
+            {tab === 'case' && <Takedown onDone={() => { complete('report'); setTakedown(true); window.scrollTo(0, 0) }} />}
             {tab === 'chat' && <>
               {!kase && msgs.length === 0 && <div className="animate-fadeUp">
                 <div className="flex items-start gap-3"><Mascot mood="wave" size={44} className="shrink-0" />

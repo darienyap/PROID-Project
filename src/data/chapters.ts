@@ -35,7 +35,7 @@ export const CHAPTERS: Record<ActionId, Chapter> = {
     barrier: '"It\'s just a joke" makes harm feel normal',
     practise: 'Name the excuses people use, and think before you laugh, share or forward',
     previously: 'Ari blocked the stranger. Then Mei sent a screenshot: a photo of Ari is going round the class chat, and people are laughing.',
-    now: 'Now I can see past "it\'s just a joke" and think before I laugh, share or forward.',
+    now: 'Now I can see past \'it\'s just a joke\' and think before I laugh, share or forward.',
     cliff: { lead: 'Ari looks closer at the photo…', chat: [
       { from: 'Ari', text: 'wait. that\'s not even my photo', me: true },
       { from: 'Ari', text: 'someone made it with AI', me: true },

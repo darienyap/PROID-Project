@@ -119,11 +119,13 @@ export default function Shieldion() {
             <div>
               <p className="eyebrow text-violet">A rare-answer word game</p>
               <h2 className="h-display mt-2 text-3xl sm:text-4xl">Name it. Make it count.</h2>
-              <p className="mt-3 text-slate-200">Five rounds, drawn at random from a bank of {QUESTIONS.length} questions, so every game is different. You get {ROUND_SECONDS} seconds per round. Each one asks you to name something about online sexual harm, digital consent or how to respond. Your answer must be <b>correct, relevant and safe</b> first. Only then does rarity score it: less common valid answers earn more.</p>
-              <div className="mt-5 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-                {Object.values(TIERS).map(t => <div key={t.label} className="rounded-xl border p-3 text-center" style={{ borderColor: t.color + '88' }}><p className="text-[11px] font-extrabold tracking-widest" style={{ color: t.color }}>{t.label}</p><p className="h-display text-2xl">{t.pts}</p></div>)}
+              {/* how to play, in three glances */}
+              <ol className="mt-4 grid gap-2 sm:grid-cols-3">{[['1', 'Read the prompt', `${ROUNDS} quick rounds`], ['2', 'Type an answer', 'Any correct answer counts'], ['3', 'Rarer = more points', 'Think past the obvious']].map(([n, t, d]) =>
+                <li key={n} className="flex items-center gap-2.5 rounded-2xl bg-snow/80 p-3 shadow-sm"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-violet font-display font-bold text-snow">{n}</span><span><b className="block leading-tight">{t}</b><span className="text-xs text-slate-400">{d}</span></span></li>)}</ol>
+              <div className="mt-4 grid grid-cols-4 gap-2 text-sm">
+                {Object.values(TIERS).map(t => <div key={t.label} className="rounded-xl border p-2 text-center" style={{ borderColor: t.color + '88' }}><p className="text-[10px] font-extrabold tracking-widest" style={{ color: t.color }}>{t.label}</p><p className="h-display text-xl">{t.pts}</p></div>)}
               </div>
-              <p className="mt-3 text-xs text-slate-400">Rarity tiers are a demo, based on a predefined answer bank. They do not reflect real community response frequencies.</p>
+              <p className="mt-2 text-sm"><b>Tiers = how often people think of it, not how good it is.</b> <span className="text-slate-400">Common answers are often the most important.</span></p>
               <div className="mt-6 flex flex-wrap gap-3">
                 {canResume && saved && <button className="btn-violet" onClick={resume}><RotateCcw aria-hidden size={16} /> CONTINUE {saved.mode === 'daily' ? 'DAILY CHALLENGE' : 'GAME'} · ROUND {saved.idx + 1} OF {saved.qIds.length}</button>}
                 <button className={canResume ? 'btn-ghost' : 'btn-violet'} onClick={() => start('main')}><Zap aria-hidden size={16} /> {canResume ? 'START A NEW GAME' : p.done.think ? 'REPLAY SHIELDION' : 'START SHIELDION'}</button>
@@ -132,12 +134,12 @@ export default function Shieldion() {
               <button role="switch" aria-checked={timed} onClick={() => setTimed(t => !t)} className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/10">
                 {timed ? <Timer aria-hidden size={14} className="text-violet" /> : <TimerOff aria-hidden size={14} />} {ROUND_SECONDS}-second timer: {timed ? 'On' : 'Off'}
                 <span className={`relative h-4 w-7 rounded-full transition ${timed ? 'bg-violet' : 'bg-slate-600'}`}><span className={`absolute top-0.5 h-3 w-3 rounded-full bg-snow transition-all ${timed ? 'left-[14px]' : 'left-0.5'}`} /></span></button>
-              <p className="mt-1 text-xs text-slate-400">Need more time to read or type? Turn the timer off. Scoring stays the same.</p>
-              {p.best.shieldion > 0 && <p className="mt-3 text-sm text-slate-300">Your best score: <b className="text-white">{p.best.shieldion}</b> / 500</p>}
+              <p className="mt-1 text-xs text-slate-400">Timer off = same scoring. Tiers are a demo, not real player data.</p>
+              {p.best.shieldion > 0 && <p className="mt-3 text-sm text-slate-300">Your best score: <b className="text-white">{p.best.shieldion}</b> / {ROUNDS * TIERS.ultra.pts}</p>}
             </div>
             <div className="hidden items-center md:flex"><div className="w-full space-y-3" aria-hidden>
-              {(['ultra','rare','less','common'] as const).map((t, i) => <div key={t} className="animate-fadeUp rounded-2xl border bg-black/30 p-3" style={{ borderColor: TIERS[t].color + '88', animationDelay: `${i * 120}ms`, marginLeft: i * 14 }}>
-                <p className="text-[10px] font-extrabold tracking-widest" style={{ color: TIERS[t].color }}>{TIERS[t].label} · +{TIERS[t].pts}</p><p className="text-sm text-slate-300">{['Challenge a norm among friends','Spot how feeds reward it','Name a consent violation','"It\'s just a joke."'][i]}</p></div>)}
+              {(['common','less','rare','ultra'] as const).map((t, i) => <div key={t} className="animate-fadeUp rounded-2xl border bg-black/30 p-3" style={{ borderColor: TIERS[t].color + '88', animationDelay: `${i * 120}ms`, marginLeft: i * 14 }}>
+                <p className="text-[10px] font-extrabold tracking-widest" style={{ color: TIERS[t].color }}>{TIERS[t].label} · +{TIERS[t].pts}</p><p className="text-sm text-slate-300">{['"It\'s just a joke."','Name a consent violation','Spot how feeds reward it','Challenge a norm among friends'][i]}</p></div>)}
             </div></div>
           </div>
         </div>
