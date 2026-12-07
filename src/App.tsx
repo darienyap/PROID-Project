@@ -15,6 +15,7 @@ import Resources from './pages/Resources'
 import JourneyComplete from './pages/JourneyComplete'
 import NotFound from './pages/NotFound'
 import Wrapped from './pages/Wrapped'
+import Finale from './pages/Finale'
 
 export default function App() {
   const { pathname } = useLocation()
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="/support" element={<Resources />} />
           <Route path="/journey-complete" element={<JourneyComplete />} />
           <Route path="/wrapped" element={<Wrapped />} />
+          <Route path="/finale" element={<Finale />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         </div>

@@ -9,6 +9,7 @@ import { validate } from '../../utils/answerValidation'
 import { dailyIndexes } from '../../utils/scoring'
 import { useProgress } from '../../hooks/useProgress'
 import AnswerPopup from './AnswerPopup'
+import GroupChat from './GroupChat'
 import { usePersistedState } from '../../hooks/usePersistedState'
 import Rich, { SAFETY_KEYS } from '../../components/Rich'
 
@@ -39,6 +40,8 @@ export default function Shieldion() {
   const [showEx, setShowEx] = useState(false)
   const [tries, setTries] = useState(0)
   const [finished, setFinished] = useState(false)
+  // after the 5 word rounds, chapter 2 ends in the group chat; the badge comes after it
+  const [chat, setChat] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const lastMain = useRef<Set<string>>(new Set())
   const [questions, setQuestions] = useState<Question[]>([])
@@ -101,7 +104,7 @@ export default function Shieldion() {
     if (idx + 1 >= questions.length) {
       setFinished(true)
       const total = all.reduce((s, r) => s + r.points, 0)
-      if (mode === 'main') { patch(s => ({ ...s, best: { shieldion: Math.max(s.best.shieldion, total) } })); complete('think') }
+      if (mode === 'main') { patch(s => ({ ...s, best: { shieldion: Math.max(s.best.shieldion, total) } })); setChat(true) }
       else patch(s => ({ ...s, optional: { ...s.optional, daily: s.optional.daily + 1 } }))
     } else { setIdx(idx + 1); setRound(r => r + 1); setLeft(ROUND_SECONDS); setTimeout(() => input.current?.focus(), 50) }
   }
@@ -141,6 +144,10 @@ export default function Shieldion() {
       </div>
     </div>
   )
+
+  if (finished && chat && mode === 'main') return <div><GameHeader id="think" title="SHIELDION" tagline="THINK BEFORE YOU ACT." /><GroupChat onDone={() => { complete('think'); setChat(false); window.scrollTo(0, 0) }} /></div>
+
+  if (finished && chat && mode === 'main') return <div><GameHeader id="think" title="SHIELDION" tagline="THINK BEFORE YOU ACT." /><GroupChat onDone={() => { complete('think'); setChat(false); window.scrollTo(0, 0) }} /></div>
 
   if (finished) {
     const found = results.filter(r => r.concept)

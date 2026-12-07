@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Download, Share2, X } from 'lucide-react'
 import { ACTIONS, type ActionId } from '../data/actions'
+import { CHAPTERS, ORDER } from '../data/chapters'
 import { QUESTIONS, DAILY_POOL } from '../data/shieldionAnswerBank'
 import { useProgress, type Progress } from '../hooks/useProgress'
 import Mascot from '../components/Mascot'
@@ -40,7 +41,7 @@ export default function Wrapped() {
   const top = ACTIONS.find(a => a.id === ranked[0])!
   const lessonKey = p.lessons[p.lessons.length - 1]
   const lesson = lessonKey && (() => { const [qid, cid] = lessonKey.split(':'); return ALL_Q.find(q => q.id === qid)?.concepts.find(c => c.id === cid) })()
-  const SLIDES = 5
+  const SLIDES = 6
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'ArrowRight') setI(n => Math.min(n + 1, SLIDES - 1)); if (e.key === 'ArrowLeft') setI(n => Math.max(n - 1, 0)) }
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
@@ -71,6 +72,13 @@ export default function Wrapped() {
         <div className="flex items-center justify-between gap-2"><p className="font-display text-lg font-bold">{a.badge}</p><span className="text-xs font-bold" style={{ color: a.hex }}>{a.short}</span></div>
         <div className="mt-1.5 h-2 rounded-full bg-white/10"><div className="h-2 rounded-full transition-all duration-1000" style={{ width: `${Math.round(scores[a.id] * 100)}%`, background: a.hex }} /></div></li>)}</ul>
     </div>,
+    <div key="b" className="flex h-full flex-col justify-center text-snow">
+      <p className="eyebrow text-snow/80">The barriers you beat</p>
+      <ul className="mt-4 space-y-2.5">{ORDER.map((x, n) => <li key={x} className="animate-fadeUp rounded-2xl bg-snow/90 p-3 text-ink" style={{ animationDelay: `${n * 150}ms` }}>
+        <p className="text-xs font-extrabold uppercase tracking-widest text-pink">{CHAPTERS[x].goal}</p>
+        <p className="text-sm font-bold line-through decoration-coral/70">{CHAPTERS[x].barrier}</p>
+        <p className="mt-0.5 text-xs">{CHAPTERS[x].now}{p.finale?.[x] ? ' ✓ First try in the finale.' : ''}</p></li>)}</ul>
+    </div>,
     <div key="2" className="flex h-full flex-col items-center justify-center text-center text-snow">
       <p className="eyebrow text-snow/80">Your strongest skill</p>
       <p className="mt-6 text-7xl">{ARCHETYPE[top.id].emoji}</p>
@@ -96,7 +104,7 @@ export default function Wrapped() {
       <p className="mt-4 rounded-2xl bg-snow/20 p-3 text-sm">👯 Challenge a friend: send them the site and see if they get a different title.</p>
     </div>,
   ]
-  const BG = ['from-pink via-violet to-teal', 'from-violet to-pink', 'from-teal to-violet', 'from-coral to-pink', 'from-violet via-pink to-sun']
+  const BG = ['from-pink via-violet to-teal', 'from-violet to-pink', 'from-coral via-pink to-violet', 'from-teal to-violet', 'from-coral to-pink', 'from-violet via-pink to-sun']
   return (
     <div className="mx-auto max-w-md px-4 py-6">
       <div className={`relative aspect-[9/16] w-full overflow-hidden rounded-[2rem] bg-gradient-to-br ${BG[i]} p-6 shadow-2xl transition-colors`}>

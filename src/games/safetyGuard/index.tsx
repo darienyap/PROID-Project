@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bot, RotateCcw, ExternalLink, ChevronRight, Check, Search, Compass, Route, FileSearch, ScanLine, LifeBuoy, ArrowRight, X, Heart, Camera } from 'lucide-react'
+import { FolderOpen, Bot, RotateCcw, ExternalLink, ChevronRight, Check, Search, Compass, Route, FileSearch, ScanLine, LifeBuoy, ArrowRight, X, Heart, Camera } from 'lucide-react'
 import Mascot from '../../components/Mascot'
 import Rich, { REPORT_KEYS } from '../../components/Rich'
 import { RES_ICON, KIND_ICON, CASE_STYLE, NAV_ICON, TOPIC_ICON, OUTCOME_ICON, iconFor } from './icons'
 import GameHeader from '../../components/GameHeader'
+import Takedown from './Takedown'
 import CompletionScreen from '../../components/CompletionScreen'
 import { CASES, TOPICS, OUTCOMES, NAVIGATOR, type Case, type TopicId } from '../../data/reportingCases'
 import { RESOURCES, DIFFS } from '../../data/safetyResources'
@@ -12,13 +13,13 @@ import { SAMPLES, scan, type ScanResult } from '../../utils/detection'
 import { useProgress } from '../../hooks/useProgress'
 import { usePersistedState } from '../../hooks/usePersistedState'
 
-type Tab = 'chat' | 'navigator' | 'journey' | 'outcomes' | 'scanner'
+type Tab = 'case' | 'chat' | 'navigator' | 'journey' | 'outcomes' | 'scanner'
 interface Msg { from: 'bot' | 'me'; text: string; topic?: TopicId; part?: 'lead' | 'body' }
 const res = (id: string) => RESOURCES.find(r => r.id === id)!
 
 export default function SafetyGuard() {
   const { p, patch, complete } = useProgress()
-  const [tab, setTab] = usePersistedState<Tab>('guard.tab', 'chat')
+  const [tab, setTab] = usePersistedState<Tab>('guard.tab2', 'case')
   const [kaseId, setKaseId] = usePersistedState<string | null>('guard.case', null)
   const kase = CASES.find(c => c.id === kaseId) ?? null
   const setKase = (c: Case | null) => setKaseId(c?.id ?? null)
@@ -33,6 +34,8 @@ export default function SafetyGuard() {
   const [submitted, setSubmitted] = usePersistedState('guard.submitted', false)
   const [outSeen, setOutSeen] = usePersistedState<Set<string>>('guard.outSeen', new Set())
   const [finished, setFinished] = usePersistedState('guard.finished', false)
+  // Chapter 3's main mission: the Takedown case file
+  const [takedown, setTakedown] = usePersistedState('guard.takedown', false)
   const [showCases, setShowCases] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
   const [typing, setTyping] = useState(false)
@@ -49,7 +52,7 @@ export default function SafetyGuard() {
     })
   }
 
-  const reset = () => { stopTyping(); setTab('chat'); setKase(null); setMsgs([]); setExplored(new Set()); setStage(1); setVisited(new Set([1])); setHarmPick(null); setInfoSel(new Set()); setInfoChecked(false); setChannelsSeen(new Set()); setSubmitted(false); setOutSeen(new Set()); setFinished(false); setShowCases(false) }
+  const reset = () => { stopTyping(); setTakedown(false); setTab('case'); setKase(null); setMsgs([]); setExplored(new Set()); setStage(1); setVisited(new Set([1])); setHarmPick(null); setInfoSel(new Set()); setInfoChecked(false); setChannelsSeen(new Set()); setSubmitted(false); setOutSeen(new Set()); setFinished(false); setShowCases(false) }
   const pickCase = (c: Case) => {
     reset(); setKase(c); setShowCases(false)
     setMsgs([{ from: 'me', text: c.title }])
@@ -72,6 +75,10 @@ export default function SafetyGuard() {
   }
   const progressPct = kase ? Math.round(((explored.size / 5) * 0.4 + (visited.size / 5) * 0.4 + (submitted ? 0.1 : 0) + (finished ? 0.1 : 0)) * 100) : 0
 
+  if (takedown) return (
+    <div><GameHeader id="report" title="Safety Guard AI" tagline="Your interactive online sexual harm guide." pip={false} />
+      <div className="px-4 py-8"><CompletionScreen id="report" title="CASE CLOSED" unlocked="REPORTING READY" onReplay={reset} replayLabel="Replay the case" /></div></div>)
+
   if (finished && kase) return (
     <div><GameHeader id="report" title="Safety Guard AI" tagline="Your interactive online sexual harm guide." pip={false} />
       <div className="px-4 py-8"><CompletionScreen id="report" title="YOU'VE EXPLORED YOUR REPORTING OPTIONS" unlocked="REPORTING READY" onReplay={reset} replayLabel="EXPLORE ANOTHER CASE" ctaLabel="CONTINUE MY DIGITAL SHIELD JOURNEY"
@@ -82,7 +89,7 @@ export default function SafetyGuard() {
           <Box t="Follow-up options"><ul className="list-disc pl-4">{kase.followUps.slice(0, 3).map(f => <li key={f}>{f}</li>)}</ul></Box>
           <div className="sm:col-span-2"><Box t="Support resources">SHECARES and AWARE SACC offer support. <Link to="/support" className="underline">Open the Get Support page</Link>. This prototype does not submit reports.</Box></div></div>} /></div></div>)
 
-  const tabs: [Tab, string, typeof Bot][] = [['chat', 'Guide chat', Bot], ['navigator', 'Reporting navigator', Compass], ['journey', 'Reporting journey', Route], ['outcomes', 'Outcome explorer', FileSearch], ['scanner', 'Message scanner', ScanLine]]
+  const tabs: [Tab, string, typeof Bot][] = [['case', 'Case file: Takedown', FolderOpen], ['chat', 'Guide chat', Bot], ['navigator', 'Reporting navigator', Compass], ['journey', 'Reporting journey', Route], ['outcomes', 'Outcome explorer', FileSearch], ['scanner', 'Message scanner', ScanLine]]
   return (
     <div>
       <GameHeader id="report" title="Safety Guard AI" tagline="Your interactive online sexual harm guide." pip={false} />
@@ -98,6 +105,7 @@ export default function SafetyGuard() {
             </div>
 
             <div key={tab} className="animate-fadeUp">
+            {tab === 'case' && <Takedown onDone={() => { complete('report'); setTimeout(() => setTakedown(true), 2200) }} />}
             {tab === 'chat' && <>
               {!kase && msgs.length === 0 && <div className="animate-fadeUp">
                 <div className="flex items-start gap-3"><Mascot mood="wave" size={44} className="shrink-0" />

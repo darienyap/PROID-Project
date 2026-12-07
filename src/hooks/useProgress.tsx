@@ -18,6 +18,8 @@ export interface Progress {
   daily: { last: string; pick: number | null; days: number; good: number }
   /** SHIELDION "hidden knowledge" answers the player marked as new to them / already known ("qId:conceptId"). Feeds the Wrapped recap. */
   lessons: string[]
+  /** Finale: which of the four skills were got right on the first try (null until played). */
+  finale?: Partial<Record<ActionId, boolean>>
   known: string[]
 }
 const empty = (): Progress => ({
