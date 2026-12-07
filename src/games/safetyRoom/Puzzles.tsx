@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, RotateCcw, ExternalLink, Lock, Heart, CloudOff, Users, MessageCircle } from 'lucide-react'
-import { FRAGMENTS, MIRROR, NEEDS, SOURCES, JAMIE_1, JAMIE_2, type Choice } from '../../data/conversationBranches'
+import { MIRROR, JAMIE_1, JAMIE_2, type Choice } from '../../data/conversationBranches'
 import { RESOURCES } from '../../data/safetyResources'
 import Rich from '../../components/Rich'
 
@@ -15,33 +15,60 @@ const Skip = ({ onSkip, solved }: { onSkip: () => void; solved: boolean }) => so
   <button className="mt-4 text-xs text-slate-400 underline" onClick={onSkip}>Skip this puzzle and take the piece. You don't have to solve anything to deserve support.</button>
 const Takeaway = ({ children }: { children: React.ReactNode }) => <p className="mt-4 animate-fadeUp rounded-xl border border-pink/40 bg-pink/10 p-3 text-sm" aria-live="polite"><b className="text-pink">Learning takeaway: </b>{children}</p>
 
-/* 1 · Smartphone */
+/* 1 · Smartphone: "Text Jamie" — build the first message bubble by bubble from suggested replies, then send. */
+const TEXT_STEPS: { prompt: string; opts: { t: string; ok: boolean; why: string }[] }[] = [
+  { prompt: 'Start the chat', opts: [
+    { t: 'hey, can I talk to you about something?', ok: true, why: 'Simple and low pressure.' },
+    { t: 'nvm it\'s nothing', ok: false, why: 'This shuts the door before it opens. You deserve the chat.' },
+    { t: 'could we talk somewhere private?', ok: true, why: 'Asking for privacy is totally okay.' },
+  ] },
+  { prompt: 'Say a little (not everything)', opts: [
+    { t: 'it\'s all my fault and I\'m so stupid', ok: false, why: 'Self-blame talking. Someone else chose to make and share it.' },
+    { t: 'something happened online and I\'m finding it hard', ok: true, why: 'Enough to explain, without the whole story.' },
+    { t: 'I\'m not ready to explain everything yet', ok: true, why: 'Setting your pace is a strength.' },
+  ] },
+  { prompt: 'Say what you need', opts: [
+    { t: 'I just need someone to listen rn', ok: true, why: 'Clear and kind to yourself.' },
+    { t: 'forget I said anything', ok: false, why: 'Taking it back makes it harder to ask again later.' },
+    { t: 'pls go gently, I\'m scared you\'ll judge me', ok: true, why: 'Naming the fear helps them respond well.' },
+  ] },
+]
 export function MessagePuzzle({ onSolve, solved }: Done) {
-  const [chosen, setChosen] = useState<string[]>([])
-  const [msg, setMsg] = useState<string | null>(null)
-  const items = chosen.map(id => FRAGMENTS.find(f => f.id === id)!)
-  const bad = items.find(f => f.kind === 'bad')
-  const hasOpen = items.some(f => f.kind === 'open' || f.kind === 'need')
-  const hasCtx = items.some(f => f.kind === 'context' || f.kind === 'need')
-  const ok = items.length >= 2 && hasOpen && hasCtx && !bad
-  const toggle = (id: string) => { setMsg(null); setChosen(c => c.includes(id) ? c.filter(x => x !== id) : c.length < 4 ? [...c, id] : c) }
-  const send = () => { if (ok) { setMsg('ok'); onSolve() } else setMsg('retry') }
+  const [sent, setSent] = useState<string[]>([])
+  const [oops, setOops] = useState<string | null>(null)
+  const [phase, setPhase] = useState<'write' | 'sending' | 'typing' | 'reply'>(solved ? 'reply' : 'write')
+  const step = TEXT_STEPS[sent.length]
+  const end = useRef<HTMLDivElement>(null)
+  useEffect(() => { end.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [sent, phase, oops])
+  const pick = (o: { t: string; ok: boolean; why: string }) => {
+    if (!o.ok) { setOops(o.why); return }
+    setOops(null); const n = [...sent, o.t]; setSent(n)
+    if (n.length === TEXT_STEPS.length) { setPhase('sending'); setTimeout(() => setPhase('typing'), 700); setTimeout(() => { setPhase('reply'); if (!solved) onSolve() }, 2200) }
+  }
+  const final = solved && sent.length === 0 ? ['hey, can I talk to you about something?', 'something happened online and I\'m finding it hard', 'I just need someone to listen rn'] : sent
   return <div>
-    <div className="rounded-2xl border border-white/10 bg-black/30 p-3 text-sm"><p className="eyebrow text-slate-400">Unsent drafts on Ari's phone</p>
-      <ul className="mt-1 space-y-1 text-slate-400">{['"Can I talk to you about something?"', '"I\'m scared you\'ll judge me."', '"Something happened online..."'].map(t => <li key={t} className="italic">{t} <span className="text-[10px] not-italic">· not sent</span></li>)}</ul></div>
-    <p className="mt-3 text-sm text-slate-200">Build a first message to someone Ari trusts. Tap fragments to add (up to four), tap again to remove. Many combinations work.</p>
-    <div className="mt-2 grid gap-2 sm:grid-cols-2">{FRAGMENTS.map(f => { const on = chosen.includes(f.id)
-      return <button key={f.id} aria-pressed={on} onClick={() => toggle(f.id)} className={`rounded-xl border p-2.5 text-left text-sm transition ${on ? 'border-pink bg-pink/20' : 'border-white/15 bg-white/5 hover:bg-white/10'}`}>{f.text}</button> })}</div>
-    <div className="mt-3 min-h-[64px] rounded-2xl border border-pink/40 bg-base/60 p-3" aria-live="polite"><p className="text-[10px] font-bold uppercase tracking-widest text-pink">Your message</p>
-      {items.length ? <p className="mt-1 text-sm">{items.map(i => i.text).join(' ')}</p> : <p className="mt-1 text-sm text-slate-500">Nothing yet…</p>}</div>
-    {bad && <p className="mt-2 rounded-lg bg-amber-400/10 p-2 text-xs text-amber-200"><Rich text={bad.why ?? ''} /></p>}
-    {msg === 'retry' && !bad && <p className="mt-2 rounded-lg bg-white/5 p-2 text-xs text-slate-300">Almost. A good first message usually asks for a chat <i>and</i> says what you need, like privacy or someone to listen.</p>}
-    <div className="mt-3 flex gap-2"><button className="btn-pink" onClick={send} disabled={solved || items.length === 0}>Send to Jamie</button><button className="btn-ghost" onClick={() => { setChosen([]); setMsg(null) }}><RotateCcw aria-hidden size={14} /> Clear</button></div>
-    {(msg === 'ok' || solved) && <div className="mt-4 animate-fadeUp rounded-2xl border border-white/10 bg-black/30 p-3 text-sm"><p className="eyebrow text-slate-400">Conversation preview (fictional)</p>
-      <p className="mt-2 ml-auto w-fit max-w-[85%] rounded-2xl bg-pink px-3 py-2 text-ink">{items.length ? items.map(i => i.text).join(' ') : 'Hey, can I talk to you about something? Could we talk somewhere private?'}</p>
-      <p className="mt-2 w-fit max-w-[85%] rounded-2xl bg-white/10 px-3 py-2">Of course. Thank you for telling me. Where would feel comfortable?</p></div>}
-    {(msg === 'ok' || solved) && <Takeaway>Seeking support doesn't require explaining everything at once. Starting with a simple request for a private conversation can be a manageable first step.</Takeaway>}
-    <Skip solved={solved} onSkip={onSolve} />
+    {/* phone */}
+    <div className="mx-auto max-w-sm overflow-hidden rounded-[2rem] border-[6px] border-[#2D2A3E] bg-[#F7F4FF] shadow-xl">
+      <div className="flex items-center gap-2 border-b border-black/5 bg-snow px-4 py-2.5"><span className="grid h-8 w-8 place-items-center rounded-full bg-teal font-display font-bold text-snow">J</span>
+        <div><p className="text-sm font-bold leading-tight">Jamie</p><p className="text-[11px] text-slate-400">{phase === 'typing' ? 'typing…' : 'online'}</p></div></div>
+      <div className="h-56 space-y-1.5 overflow-y-auto px-3 py-3 text-sm">
+        <p className="mx-auto w-fit rounded-full bg-black/5 px-2.5 py-0.5 text-[10px] font-bold text-slate-400">2:16 AM</p>
+        {final.map((t, i) => <p key={i} className="ml-auto w-fit max-w-[80%] origin-bottom-right animate-pop rounded-2xl rounded-br-md bg-pink px-3 py-2 text-snow">{t}</p>)}
+        {(phase === 'typing' || phase === 'reply') && final.length > 0 && <p className="ml-auto w-fit text-[10px] font-bold text-slate-400">Delivered ✓✓</p>}
+        {phase === 'typing' && <p className="flex w-fit items-center gap-1 rounded-2xl bg-snow px-3 py-3 shadow-sm">{[0, 150, 300].map(d => <span key={d} className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400" style={{ animationDelay: `${d}ms` }} />)}</p>}
+        {phase === 'reply' && <><p className="w-fit max-w-[80%] origin-bottom-left animate-pop rounded-2xl rounded-bl-md bg-snow px-3 py-2 shadow-sm">of course. thank you for telling me 💗</p>
+          <p className="w-fit max-w-[80%] origin-bottom-left animate-pop rounded-2xl rounded-bl-md bg-snow px-3 py-2 shadow-sm" style={{ animationDelay: '400ms' }}>want to call, or meet tmr?</p></>}
+        <div ref={end} />
+      </div>
+      {/* suggested replies */}
+      {phase === 'write' && step && <div className="border-t border-black/5 bg-snow p-2.5">
+        <p className="px-1 text-[10px] font-extrabold uppercase tracking-widest text-pink">{step.prompt} · {sent.length + 1}/{TEXT_STEPS.length}</p>
+        <div className="mt-1.5 flex flex-col gap-1.5">{step.opts.map(o => <button key={o.t} onClick={() => pick(o)} className="rounded-full border-2 border-pink/30 bg-pink/5 px-3 py-1.5 text-left text-sm font-semibold transition hover:border-pink hover:bg-pink/10 active:scale-[.98]">{o.t}</button>)}</div>
+        {oops && <p className="mt-2 animate-shake rounded-xl bg-amber-400/10 px-3 py-2 text-xs"><b className="text-amber-300">Hmm, delete that? </b>{oops}</p>}
+      </div>}
+    </div>
+    {phase === 'reply' && <Takeaway>You don't have to explain everything at once. A simple "can we talk?" is a brave first step.</Takeaway>}
+    {phase === 'write' && <Skip solved={solved} onSkip={onSolve} />}
   </div>
 }
 
@@ -84,26 +111,74 @@ export function MirrorPuzzle({ onSolve, solved, onClear }: Done & { onClear: () 
   </div>
 }
 
-/* 3 · Noticeboard */
+/* 3 · Noticeboard: "Who's got Ari?" — 4 quick rounds, tap who can help. Short lines, more than one right answer. */
+type Verdict = 'good' | 'soft' | 'bad'
+interface Contact { name: string; role: string; color: string; v: Verdict; line: string }
+const SQUAD_ROUNDS: { need: string; options: Contact[] }[] = [
+  { need: 'I just need someone to listen tonight.', options: [
+    { name: 'Jamie', role: 'Best friend', color: '#12B3A4', v: 'good', line: 'A friend can just listen. No forms, no pressure.' },
+    { name: 'Class group chat', role: '40 people', color: '#8C8AA3', v: 'bad', line: 'Big chats spread things fast. Keep it to someone you trust.' },
+    { name: 'Mr Tan', role: 'Teacher', color: '#5B9BF0', v: 'soft', line: 'Kind, but teachers may need to act on it. Maybe not for just venting.' },
+  ] },
+  { need: 'How do I get this taken down?', options: [
+    { name: 'Wait it out', role: 'Do nothing', color: '#8C8AA3', v: 'bad', line: 'Fakes can keep spreading. There are faster routes.' },
+    { name: 'Online Safety Commission', role: 'Government', color: '#8B5CF6', v: 'good', line: 'They can act on intimate image abuse, AI fakes included.' },
+    { name: 'Ms Lim', role: 'School counsellor', color: '#F06BB0', v: 'good', line: 'Counsellors can walk you through every reporting option.' },
+  ] },
+  { need: 'I\'m scared to tell my mum.', options: [
+    { name: 'SHECARES', role: 'Support service', color: '#FF6B7A', v: 'good', line: 'Free and confidential. They can help you plan what to say.' },
+    { name: 'Keep it secret', role: 'Forever', color: '#8C8AA3', v: 'bad', line: 'Secrets make it heavier. You deserve backup.' },
+    { name: 'Ms Lim', role: 'School counsellor', color: '#F06BB0', v: 'good', line: 'A counsellor can be there when you tell her, if you want.' },
+  ] },
+  { need: 'I feel really low and can\'t stop thinking about it.', options: [
+    { name: 'Scroll it away', role: 'Doomscroll', color: '#8C8AA3', v: 'bad', line: 'It numbs for a bit but usually makes it worse.' },
+    { name: 'Samaritans (SOS)', role: '1767 · 24/7', color: '#12B3A4', v: 'good', line: 'Someone to talk to any time, day or night. Call 1767.' },
+    { name: 'Mum or Dad', role: 'Trusted adult', color: '#FFC94D', v: 'good', line: 'A trusted adult can check in on you and get you help.' },
+  ] },
+]
 export function TrustMap({ onSolve, solved }: Done) {
-  const [links, setLinks] = useState<Record<string, string[]>>({})
-  const toggle = (need: string, src: string) => setLinks(l => { const cur = l[need] ?? []; return { ...l, [need]: cur.includes(src) ? cur.filter(x => x !== src) : [...cur, src] } })
-  const reasonable = (id: string) => (links[id] ?? []).some(s => NEEDS.find(n => n.id === id)!.good.includes(s))
-  const all = NEEDS.every(n => reasonable(n.id))
-  const [fin, setFin] = useState(false)
+  const [round, setRound] = useState(0)
+  const [pick, setPick] = useState<number | null>(null)
+  const [squad, setSquad] = useState<Contact[]>([])
+  const [tries, setTries] = useState(0)
+  const [streak, setStreak] = useState(0)
+  const done = round >= SQUAD_ROUNDS.length
+  const r = SQUAD_ROUNDS[Math.min(round, SQUAD_ROUNDS.length - 1)]
+  const chosen = pick === null ? null : r.options[pick]
+  const choose = (i: number) => {
+    if (chosen?.v === 'good') return
+    const c = r.options[i]; setPick(i); setTries(t => t + 1)
+    if (c.v === 'good') { setSquad(s => s.some(x => x.name === c.name) ? s : [...s, c]); setStreak(st => tries === 0 ? st + 1 : 0) }
+  }
+  const next = () => { setPick(null); setTries(0); const n = round + 1; setRound(n); if (n >= SQUAD_ROUNDS.length && !solved) onSolve() }
+  const Avatar = ({ c, size = 40 }: { c: Contact; size?: number }) => <span className="grid shrink-0 place-items-center rounded-full font-display font-bold text-snow shadow" style={{ width: size, height: size, background: c.color, fontSize: size * .42 }}>{c.name[0]}</span>
   return <div>
-    <p className="text-sm text-slate-200">Ari finds notes on the board. For each need, connect it to people or services who could help. There's more than one good path, so pick as many as make sense.</p>
-    <div className="mt-3 space-y-3">{NEEDS.map(n => <div key={n.id} className="rounded-2xl border border-white/10 bg-white/5 p-3">
-      <p className="font-semibold">"{n.text}"</p>
-      <div className="mt-2 flex flex-wrap gap-1.5">{SOURCES.map(s => { const on = (links[n.id] ?? []).includes(s.id); const good = n.good.includes(s.id)
-        return <button key={s.id} aria-pressed={on} onClick={() => toggle(n.id, s.id)} className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${on ? (good ? 'border-teal bg-teal/20' : 'border-amber-400 bg-amber-400/15') : 'border-white/20 hover:bg-white/10'}`}>{s.label}</button> })}</div>
-      {(links[n.id] ?? []).length > 0 && <ul className="mt-2 space-y-1 text-xs text-slate-300">{(links[n.id] ?? []).map(sid => { const good = n.good.includes(sid); const s = SOURCES.find(x => x.id === sid)!
-        const verdict = good ? 'A reasonable pathway.' : n.soft.includes(sid) ? 'Can help a little, but there may be better choices.' : 'May not be the best fit for this need.'
-        return <li key={sid}>{good ? '✓' : '→'} <b>{s.label}:</b> <span className={good ? 'text-teal' : 'text-amber-300'}>{verdict}</span>{n.why[sid] ? <> <Rich text={n.why[sid]} /></> : ''}</li> })}</ul>}
-    </div>)}</div>
-    <button className="btn-pink mt-4" disabled={!all || solved} onClick={() => { setFin(true); onSolve() }}>{all ? 'Reveal the clue' : 'Connect each need to at least one good source'}</button>
-    {(fin || solved) && <><p className="mt-4 animate-pop rounded-xl bg-pink/15 p-3 text-center font-semibold">A clue is revealed behind the notes: "Trusted Support."</p><Takeaway>Support can take different forms. Friends, family, school staff and professional services each help in different ways, and you can start with whoever feels safest.</Takeaway></>}
-    <Skip solved={solved || fin} onSkip={() => { setFin(true); onSolve() }} />
+    {/* Ari's squad: fills up as you pick helpers */}
+    <div className="flex items-center justify-between gap-2 rounded-2xl bg-pink/10 px-3 py-2">
+      <div className="flex items-center gap-2"><span className="text-xs font-extrabold uppercase tracking-widest text-pink">Ari's squad</span>
+        <div className="flex -space-x-2">{squad.map(c => <span key={c.name} className="animate-pop rounded-full ring-2 ring-snow"><Avatar c={c} size={30} /></span>)}{squad.length === 0 && <span className="text-xs text-slate-400">empty… for now</span>}</div></div>
+      {!done && <div className="flex items-center gap-2 text-xs font-bold text-slate-400">{streak >= 2 && <span className="animate-pop rounded-full bg-sun/30 px-2 py-0.5 text-amber-200">Streak x{streak}</span>}{round + 1}/{SQUAD_ROUNDS.length}</div>}
+    </div>
+    {!done ? <div key={round} className="animate-fadeUp">
+      {/* Ari's message */}
+      <div className="mt-4 flex items-end gap-2"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-pink font-display font-bold text-snow">A</span>
+        <p className="max-w-[85%] rounded-2xl rounded-bl-sm bg-white/5 px-4 py-3 text-lg font-semibold">{r.need}</p></div>
+      <p className="mt-4 text-sm font-bold text-slate-300">Who's got Ari? Tap one.</p>
+      <div className="mt-2 grid gap-2 sm:grid-cols-3">{r.options.map((c, i) => { const on = pick === i
+        return <button key={c.name + i} onClick={() => choose(i)} disabled={chosen?.v === 'good' && !on}
+          className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition sm:flex-col sm:text-center ${on ? (c.v === 'good' ? 'scale-[1.03] border-emerald-400 bg-emerald-500/10' : c.v === 'soft' ? 'border-amber-400 bg-amber-400/10' : 'animate-shake border-coral bg-coral/10') : chosen?.v === 'good' ? 'border-white/10 opacity-40' : 'border-white/10 bg-snow hover:-translate-y-1 hover:shadow-md'}`}>
+          <Avatar c={c} /><span><span className="block font-bold leading-tight">{c.name}</span><span className="text-xs text-slate-400">{c.role}</span></span></button> })}</div>
+      {chosen && <div className={`mt-3 flex animate-pop items-center justify-between gap-3 rounded-2xl p-3 text-sm ${chosen.v === 'good' ? 'bg-emerald-500/10' : chosen.v === 'soft' ? 'bg-amber-400/10' : 'bg-coral/10'}`}>
+        <p><b className={chosen.v === 'good' ? 'text-emerald-300' : chosen.v === 'soft' ? 'text-amber-300' : 'text-coral'}>{chosen.v === 'good' ? 'Added to the squad! ' : chosen.v === 'soft' ? 'Hmm, maybe. ' : 'Not this one. '}</b>{chosen.line}</p>
+        {chosen.v === 'good' ? <button className="btn-pink !min-h-[40px] shrink-0 !py-2" onClick={next}>{round + 1 < SQUAD_ROUNDS.length ? 'Next' : 'Done'}</button> : <span className="shrink-0 text-xs font-bold text-slate-400">Try another</span>}
+      </div>}
+    </div>
+    : <div className="mt-4 animate-fadeUp text-center">
+      <p className="font-display text-2xl font-bold">Ari's got a squad.</p>
+      <div className="mt-3 flex flex-wrap justify-center gap-3">{squad.map(c => <div key={c.name} className="flex animate-pop flex-col items-center gap-1"><Avatar c={c} size={52} /><span className="text-xs font-bold">{c.name}</span></div>)}</div>
+      <Takeaway>Different people help in different ways. You don't have to start with the scariest one.</Takeaway>
+    </div>}
+    {!done && !solved && <Skip solved={false} onSkip={() => { setRound(SQUAD_ROUNDS.length); onSolve() }} />}
   </div>
 }
 
@@ -151,19 +226,46 @@ export function ConversationPuzzle({ onSolve, solved }: Done) {
 }
 
 /* Drawer */
+const MYTHS: { t: string; fact: boolean; why: string }[] = [
+  { t: 'It has to be really serious before I can ask for help.', fact: false, why: 'If it bothers you, it counts. You don\'t need to be sure.' },
+  { t: 'Most apps let you report a post or an account.', fact: true, why: 'Report buttons are usually in the ••• menu. It\'s often the first step.' },
+  { t: 'If the image is fake, it\'s not real harm.', fact: false, why: 'AI fakes cause real fear and damage. Making or sharing them isn\'t harmless.' },
+  { t: 'If you\'re under 18, you\'ll get in trouble for asking for help.', fact: false, why: 'You won\'t. A trusted adult or counsellor can help you report.' },
+  { t: 'SHECARES and AWARE offer free, confidential support.', fact: true, why: 'Real people, no judgement, and it\'s free.' },
+]
 export function Drawer({ onSolve, solved }: Done) {
-  const [open, setOpen] = useState<Set<number>>(new Set())
-  const items = [
-    { t:'Folded note: "You don\'t need to be sure it counts."', b:'You don\'t have to be certain what happened is serious enough before reaching out. If it bothers you, it matters.' },
-    { t:'Sticky note: "Platforms have report buttons."', b:'Many platforms let you report messages, posts and accounts. It is often the first official step for harassment, though outcomes are not guaranteed.' },
-    { t:'Leaflet: Singapore support', b:'SHECARES and AWARE SACC offer support. The Online Safety Commission can act on some online harms. The police handle suspected crimes. If someone is in immediate danger, call 999.' },
-    { t:'Card: "Under 18?"', b:'Tell a trusted adult, a teacher or a school counsellor. You are not in trouble for asking for help.' },
-  ]
-  const toggle = (i: number) => { setOpen(o => { const n = new Set(o); if (n.has(i)) n.delete(i); else n.add(i); if (n.size >= 3) onSolve(); return n }) }
-  return <div><p className="text-sm text-slate-200">Ari keeps a few things in the drawer. Open at least three.</p>
-    <ul className="mt-3 space-y-2">{items.map((it, i) => <li key={it.t} className="rounded-xl border border-white/10 bg-white/5"><button className="w-full p-3 text-left text-sm font-semibold" aria-expanded={open.has(i)} onClick={() => toggle(i)}>{it.t}</button>{open.has(i) && <p className="border-t border-white/10 p-3 text-sm text-slate-300 animate-fadeUp">{it.b}</p>}</li>)}</ul>
-    <Link to="/support" className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-pink underline">Open the full Get Support page <ExternalLink aria-hidden size={13} /></Link>
-    {(solved || open.size >= 3) && <p className="mt-3 text-xs text-teal">Clues gathered: this adds to Ari's diary.</p>}
+  const [i, setI] = useState(0)
+  const [ans, setAns] = useState<boolean | null>(null)
+  const [score, setScore] = useState(0)
+  const [streak, setStreak] = useState(0)
+  const done = i >= MYTHS.length
+  const c = MYTHS[Math.min(i, MYTHS.length - 1)]
+  const right = ans !== null && ans === c.fact
+  const answer = (v: boolean) => { if (ans !== null) return; setAns(v); if (v === c.fact) { setScore(n => n + 1); setStreak(n => n + 1) } else setStreak(0) }
+  const next = () => { setAns(null); const n = i + 1; setI(n); if (n >= MYTHS.length && !solved) onSolve() }
+  return <div>
+    <p className="text-sm text-slate-300">Ari's drawer is full of things people say. Myth or fact? Go with your gut.</p>
+    {!done ? <>
+      <div className="mt-3 flex items-center justify-between text-xs font-bold text-slate-400"><span>Card {i + 1}/{MYTHS.length}</span>{streak >= 2 && <span className="animate-pop rounded-full bg-sun/30 px-2 py-0.5 text-amber-200">Streak x{streak}</span>}<span>Score {score}</span></div>
+      {/* the card stack */}
+      <div className="relative mt-2 h-48">
+        {[2, 1].map(d => i + d < MYTHS.length && <div key={d} className="absolute inset-x-0 top-0 h-full rounded-3xl border-2 border-white/10 bg-snow" style={{ transform: `translateY(${d * 8}px) scale(${1 - d * .04})`, opacity: .6 }} />)}
+        <div key={i} className={`absolute inset-0 flex animate-pop flex-col justify-center rounded-3xl border-2 p-5 text-center shadow-lg transition-colors ${ans === null ? 'border-pink/40 bg-snow' : right ? 'border-emerald-400 bg-emerald-500/10' : 'animate-shake border-amber-400 bg-amber-400/10'}`}>
+          {ans !== null && <p className={`text-xs font-extrabold uppercase tracking-widest ${c.fact ? 'text-teal' : 'text-coral'}`}>{c.fact ? 'Fact' : 'Myth'} · {right ? 'you got it!' : 'not quite'}</p>}
+          <p className="mt-1 font-display text-xl font-semibold leading-snug">"{c.t}"</p>
+          {ans !== null && <p className="mt-2 animate-fadeUp text-sm text-slate-300">{c.why}</p>}
+        </div>
+      </div>
+      {ans === null ? <div className="mt-4 grid grid-cols-2 gap-2">
+        <button className="btn border-2 border-coral bg-coral/10 text-coral hover:bg-coral/20" onClick={() => answer(false)}>Myth</button>
+        <button className="btn border-2 border-teal bg-teal/10 text-teal hover:bg-teal/20" onClick={() => answer(true)}>Fact</button></div>
+        : <button className="btn-pink mt-4 w-full" onClick={next}>{i + 1 < MYTHS.length ? 'Next card' : 'Finish'}</button>}
+      <Skip solved={solved} onSkip={() => { setI(MYTHS.length); onSolve() }} />
+    </> : <div className="mt-4 animate-fadeUp text-center">
+      <p className="font-display text-3xl font-bold">{score}/{MYTHS.length}</p>
+      <p className="text-sm text-slate-300">{score === MYTHS.length ? 'Myth-buster! Every single one.' : score >= 3 ? 'Nice instincts. Now you know the rest too.' : 'These myths fool loads of people. Now you know.'}</p>
+      <Link to="/support" className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-pink underline">See all support in Singapore <ExternalLink aria-hidden size={13} /></Link>
+    </div>}
   </div>
 }
 

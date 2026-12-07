@@ -32,10 +32,10 @@ export const ROOM_INTRO: Line[][] = [
 
 /** After each puzzle: the lesson, said by a character, plus the clue reward. */
 export const OUTRO: Record<PuzzleId, Line[]> = {
-  phone: [{ who: 'ari', text: 'Okay. It doesn\'t have to be the whole story. Just "can we talk?"' }, { who: 'pip', text: 'That first message is the bravest part. You found a clue card!' }],
+  phone: [{ who: 'ari', text: 'Sent. Jamie replied so fast… and so kindly.' }, { who: 'pip', text: 'That first message is the bravest part. You found a clue card!' }],
   mirror: [{ who: 'ari', text: 'I didn\'t make that picture. Someone else chose to make it and share it.' }, { who: 'pip', text: 'Exactly. The blame is theirs, not yours. Another clue card!' }],
   evidence: [{ who: 'pip', text: 'Link, account name, dates. Those are your receipts. Never spread the image itself.' }, { who: 'ari', text: 'Got it. Proof, not reposts.' }],
-  drawer: [{ who: 'ari', text: '"You don\'t need to be sure it counts." …I really needed to read that.' }, { who: 'pip', text: 'If it bothers you, it matters. Clue card collected!' }],
+  drawer: [{ who: 'ari', text: 'So many myths. "It has to be serious enough"… nope.' }, { who: 'pip', text: 'If it bothers you, it matters. Clue card collected!' }],
   board: [{ who: 'ari', text: 'Jamie. The school counsellor. SHECARES. Way more people than I thought.' }, { who: 'pip', text: 'You don\'t have to start with the scariest one. Clue card!' }],
   laptop: [{ who: 'jamie', text: 'Hey. Whatever it is, I believe you. I\'m not going anywhere.' }, { who: 'ari', text: '…Thank you. That actually helps a lot.' }],
 }
@@ -69,9 +69,21 @@ export const SPARKS: Spark[][] = [
 ]
 export const ALL_SPARKS = SPARKS.flat()
 
+/** Where sparks can appear. Each run picks 3 of these 5 per room (seeded), so exploring stays fresh on replays. */
+export const SPARK_SPOTS: [number, number][][] = [
+  [[30, 74], [90, 90], [140, 72], [60, 40], [120, 88]],
+  [[40, 50], [98, 88], [120, 46], [70, 74], [148, 32]],
+  [[62, 30], [82, 90], [132, 48], [30, 62], [120, 86]],
+  [[40, 62], [122, 62], [80, 48], [65, 80], [140, 40]],
+]
+export function sparksFor(stage: number, seed: number): Spark[] {
+  const spots = SPARK_SPOTS[stage].map((p, i) => ({ p, k: (Math.imul(seed + i * 7919, 2654435761) >>> 0) % 1000 })).sort((a, b) => a.k - b.k)
+  return SPARKS[stage].map((sp, i) => ({ ...sp, x: spots[i].p[0], y: spots[i].p[1] }))
+}
+
 /** What the objective tracker says for each step. */
 export const OBJECTIVE: Record<PuzzleId | 'door' | 'final', string> = {
-  phone: 'Check Ari\'s phone', mirror: 'Look in the mirror', evidence: 'Sort the receipts on the laptop', drawer: 'Search the desk drawer',
+  phone: 'Text Jamie on the phone', mirror: 'Look in the mirror', evidence: 'Sort the receipts on the laptop', drawer: 'Bust the myths in the drawer',
   board: 'Read the noticeboard', laptop: 'Message Jamie on the tablet', door: 'Unlock the door with your clue cards', final: 'Open the front door',
 }
 

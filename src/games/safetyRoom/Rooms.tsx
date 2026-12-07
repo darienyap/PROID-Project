@@ -20,13 +20,16 @@ export const ROOMS: RoomDef[] = [
     hints: ['Use what you learned in each room: support first, save receipts safely, then report.'] },
 ]
 export const PUZZLE_INFO: Record<PuzzleId, { label: string; emoji: string; symbol: string; title: string }> = {
-  phone: { label: 'Phone', emoji: '📱', symbol: '💬', title: 'The Unsent Message' },
+  phone: { label: 'Phone', emoji: '📱', symbol: '💬', title: 'Text Jamie' },
   mirror: { label: 'Mirror', emoji: '🪞', symbol: '✨', title: 'The Mirror of Blame' },
   evidence: { label: 'Laptop', emoji: '💻', symbol: '🧾', title: 'Sort the Receipts' },
-  drawer: { label: 'Desk drawer', emoji: '🗄️', symbol: '📎', title: 'The Desk Drawer' },
-  board: { label: 'Noticeboard', emoji: '📌', symbol: '🫂', title: 'The Trust Map' },
+  drawer: { label: 'Desk drawer', emoji: '🗄️', symbol: '📎', title: 'Myth or Fact?' },
+  board: { label: 'Noticeboard', emoji: '📌', symbol: '🫂', title: "Who's got Ari?" },
   laptop: { label: 'Tablet', emoji: '📲', symbol: '💗', title: 'Be Their Safe Person' },
 }
+
+/** Short names for each puzzle's clue card, used on the HUD, the reward card and the keypad. */
+export const CLUE_NAME: Record<PuzzleId, string> = { phone: 'Phone', mirror: 'Mirror', evidence: 'Laptop', drawer: 'Drawer', board: 'Noticeboard', laptop: 'Tablet' }
 
 /** Each run gets its own door codes (seeded), so replays don't reuse the same digits. */
 export function digitFor(seed: number, p: PuzzleId) {
@@ -56,12 +59,14 @@ export function Keypad({ room, seed, onUnlock }: { room: RoomDef; seed: number; 
   }
   const ok = v === code
   return <div className="mx-auto max-w-xs text-center">
-    <p className="text-sm text-slate-300">The lock shows these symbols, in this order:</p>
-    <div className="mt-2 flex justify-center gap-3 text-3xl" aria-label={`Symbols: ${room.puzzles.map(p => PUZZLE_INFO[p].label).join(', then ')}`}>{room.puzzles.map(p => <span key={p} className="grid h-14 w-14 place-items-center rounded-2xl bg-white/5">{PUZZLE_INFO[p].symbol}</span>)}</div>
+    <p className="text-sm text-slate-300">Enter your clue cards in this order:</p>
+    <div className="mt-2 flex items-center justify-center gap-2">{room.puzzles.map((p, i) => <div key={p} className="flex items-center gap-2">
+      {i > 0 && <span className="text-xs font-bold text-slate-400">then</span>}
+      <div className="w-24 rounded-2xl border-2 border-pink/50 bg-pink/10 p-2 text-center shadow-sm"><p className="text-[10px] font-extrabold uppercase tracking-widest text-pink">{CLUE_NAME[p]}</p><p className="h-display text-3xl">{digitFor(seed, p)}</p></div></div>)}</div>
     <div key={bad} className={`mt-4 flex justify-center gap-2 ${bad && !ok && v.length === 0 ? 'animate-shake' : ''}`} aria-live="polite">
       {code.split('').map((_, i) => <span key={i} className={`grid h-12 w-10 place-items-center rounded-xl border-2 font-display text-2xl font-bold ${ok ? 'border-emerald-400 bg-emerald-500/10 text-emerald-300' : 'border-white/20 bg-snow'}`}>{v[i] ?? ''}</span>)}
     </div>
-    {bad > 0 && !ok && <p className="mt-2 text-xs font-bold text-amber-300">Not quite. Match each symbol to its clue card. No penalty, try again!</p>}
+    {bad > 0 && !ok && <p className="mt-2 text-xs font-bold text-amber-300">Not quite. Type the clue numbers in the order shown. No penalty, try again!</p>}
     <div className="mt-4 grid grid-cols-3 gap-2">
       {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => <button key={d} onClick={() => press(d)} className="h-12 rounded-2xl border-2 border-white/10 bg-snow font-display text-xl font-bold transition hover:bg-pink/10 active:scale-95">{d}</button>)}
       <span />

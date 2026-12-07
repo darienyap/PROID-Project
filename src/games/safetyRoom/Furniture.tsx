@@ -79,10 +79,17 @@ export function Look({ kind, prop, mirrorClear, locked }: { kind: Kind; prop?: P
     case 'frontdoor': return <div className={`${abs} inset-x-[6%] -bottom-[4%] top-[6%] rounded-t-lg border-[3px] border-[#7A4C2F] shadow-[0_3px_8px_rgba(0,0,0,.25)]`} style={{ background: 'linear-gradient(90deg,#B37A4B,#C98D5B 50%,#B37A4B)' }}>
       <div className={`${abs} inset-[10%_14%_52%] rounded-sm border-2 border-[#9A6640]`} /><div className={`${abs} inset-[56%_14%_8%] rounded-sm border-2 border-[#9A6640]`} />
       <span className={`${abs} right-[12%] top-[48%] h-[9%] w-[7%] rounded-full bg-[#FFD15C] shadow`} /><div className={`${abs} -bottom-[3px] inset-x-0 h-[4px] bg-[#FFE9A8] blur-[2px]`} /></div>
-    case 'sidedoor': return <div className={`${abs} inset-0 rounded-l-md border-y-[3px] border-l-[3px] border-[#7A4C2F] shadow-[-3px_2px_6px_rgba(0,0,0,.2)]`} style={{ background: 'linear-gradient(90deg,#A06D42,#C38955)' }}>
-      <div className={`${abs} inset-[8%_22%_54%] rounded-sm border border-[#86562F]`} /><div className={`${abs} inset-[52%_22%_8%] rounded-sm border border-[#86562F]`} />
-      <span className={`${abs} left-[18%] top-[48%] h-[6%] w-[22%] rounded-full bg-[#FFD15C]`} />
-      <svg viewBox="0 0 20 24" className={`${abs} left-1/2 top-[38%] h-[20%] -translate-x-1/2`}><path d={locked ? 'M5 11 V7 a5 5 0 0 1 10 0 V11' : 'M5 11 V7 a5 5 0 0 1 10 0 V5'} stroke="#8C8AA3" strokeWidth="2.4" fill="none" /><rect x="2" y="10" width="16" height="13" rx="3" fill={locked ? '#FFC94D' : '#7DD3A8'} /><circle cx="10" cy="16" r="1.8" fill="#7A4C2F" /></svg></div>
+    case 'sidedoor': return <svg viewBox="0 0 70 260" preserveAspectRatio="none" className={`${abs} inset-0 h-full w-full overflow-visible drop-shadow-[-3px_3px_4px_rgba(58,42,92,.25)]`}>
+      {/* a door set into the right-hand wall, drawn in perspective (the near edge is taller) */}
+      <path d="M4 26 L66 4 V256 L4 246Z" fill="#7A4C2F" />
+      <path d="M12 34 L62 16 V250 L12 240Z" fill="#C38955" /><path d="M12 34 L62 16 V250 L12 240Z" fill="#000" opacity=".08" />
+      <path d="M20 50 L54 38 V120 L20 128Z M20 146 L54 140 V230 L20 228Z" fill="none" stroke="#9A6640" strokeWidth="3" />
+      <ellipse cx="20" cy="140" rx="4" ry="6" fill="#FFD15C" stroke="#C99A2E" strokeWidth="1.5" />
+      <g transform="translate(26 118)">
+        <path d={locked ? 'M4 14 V9 a7 7 0 0 1 14 0 V14' : 'M4 14 V9 a7 7 0 0 1 14 0 V6'} stroke="#8C8AA3" strokeWidth="3.4" fill="none" />
+        <rect x="0" y="13" width="22" height="18" rx="4" fill={locked ? '#FFC94D' : '#7DD3A8'} /><circle cx="11" cy="21" r="2.6" fill="#7A4C2F" />
+      </g>
+    </svg>
     default: return null
   }
 }

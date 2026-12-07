@@ -11,19 +11,26 @@ import { ROOM_INTRO, OUTRO, ROOM_READY, OBJECTIVE, ALL_SPARKS, type Line, type S
 import { sfx, setSoundOn } from './sfx'
 import { usePersistedState } from '../../hooks/usePersistedState'
 import { MessagePuzzle, MirrorPuzzle, TrustMap, ConversationPuzzle, Drawer, Diary } from './Puzzles'
-import { ROOMS, PUZZLE_INFO, Keypad, PipHint, digitFor, EvidencePuzzle, FinalPlan, type PuzzleId } from './Rooms'
+import { ROOMS, PUZZLE_INFO, Keypad, PipHint, digitFor, CLUE_NAME, EvidencePuzzle, FinalPlan, type PuzzleId } from './Rooms'
 
 /**
  * The Unsent Room: a four-room escape. Each room's puzzles drop clue cards (digits); the clues open that room's keypad door.
  * Room 1 Bedroom (fear + self-blame) → Room 2 Evidence Desk (safe receipts) → Room 3 Hallway of Help (who can help, reaching out) → Front Door (plan the next steps).
  */
 const newSeed = () => Math.floor(Math.random() * 1e6) + 1
+/** A fresh seed whose door codes all differ from the previous run's, so a remembered code never works again. */
+const freshSeed = (prev: number) => {
+  const codes = (sd: number) => ROOMS.slice(0, 3).map(r => r.puzzles.map(x => digitFor(sd, x)).join(''))
+  const old = codes(prev)
+  for (let i = 0; i < 50; i++) { const sd = newSeed(); if (codes(sd).every((c, k) => c !== old[k])) return sd }
+  return newSeed()
+}
 type Open = PuzzleId | 'diary' | 'door' | 'final' | 'journal' | null
 
 export default function SafetyRoom() {
   const { p, patch, complete } = useProgress()
   // Older saves used a different shape, so fill any missing fields.
-  const saved = { stage: 0, solved: [] as string[], mirror: false, seed: 0, sparks: [] as string[], ...(p.room as Partial<typeof p.room>) }
+  const saved = { stage: 0, solved: [] as string[], mirror: false, seed: 0, sparks: [] as string[], time: 0, runSparks: 0, best: 0, ...(p.room as Partial<typeof p.room>) }
   const hasSaved = saved.stage > 0 || saved.solved.length > 0
   const [entered, setEntered] = useState(false)
   const [stage, setStage] = useState(saved.stage)
@@ -36,6 +43,11 @@ export default function SafetyRoom() {
   const [queue, setQueue] = useState<Line[]>([])
   const [sound, setSound] = usePersistedState('room.sound', true)
   const [confetti, setConfetti] = useState(0)
+  const [time, setTime] = useState(saved.time)          // active seconds this run (only counts while playing)
+  const [runSparks, setRunSparks] = useState(saved.runSparks)
+  const [best, setBest] = useState(saved.best)
+  const [report, setReport] = useState<{ time: number; sparks: number; pb: boolean } | null>(null)
+  const [reward, setReward] = useState<{ k: number; name: string; digit: number } | null>(null)
   const introFor = useRef(-1)
   useEffect(() => { setSoundOn(sound) }, [sound])
   const say = (lines: Line[]) => setQueue(q => [...q, ...lines])
@@ -43,20 +55,29 @@ export default function SafetyRoom() {
   useEffect(() => { if (entered && introFor.current !== stage) { introFor.current = stage; say(ROOM_INTRO[stage]) } }, [entered, stage])
 
   // Keep progress so leaving the page doesn't restart the escape.
-  useEffect(() => { patch(s => ({ ...s, room: { stage, solved: [...solved], mirror: mirrorClear, seed, sparks: [...sparks] } })) }, [stage, solved, mirrorClear, seed, sparks, patch])
+  useEffect(() => { patch(s => ({ ...s, room: { stage, solved: [...solved], mirror: mirrorClear, seed, sparks: [...sparks], time, runSparks, best } })) }, [stage, solved, mirrorClear, seed, sparks, time, runSparks, best, patch])
+  useEffect(() => {
+    if (!entered || finished) return
+    const t = setInterval(() => { if (document.visibilityState === 'visible') setTime(x => x + 1) }, 1000)
+    return () => clearInterval(t)
+  }, [entered, finished])
 
   const room = ROOMS[stage]
   const solve = (id: PuzzleId) => () => {
     if (solved.has(id)) return
     const n = new Set(solved).add(id)
-    setSolved(n); sfx.solve()
+    setSolved(n); sfx.solve(); setReward({ k: Date.now(), name: CLUE_NAME[id], digit: digitFor(seed, id) })
     say([...OUTRO[id], ...(ROOMS[stage].puzzles.every(x => n.has(x)) ? ROOM_READY : [])])
   }
-  const onSpark = useCallback((sp: Spark) => setSparks(s => new Set(s).add(sp.id)), [])
+  const onSpark = useCallback((sp: Spark) => { setSparks(s => new Set(s).add(sp.id)); setRunSparks(n => n + 1) }, [])
   const advance = useCallback(() => setQueue(q => q.slice(1)), [])
-  const clear = () => { setStage(0); setSolved(new Set()); setMirrorClear(false); setSeed(newSeed()); setOpen(null); setQueue([]); introFor.current = -1 }
+  const clear = () => { setStage(0); setSolved(new Set()); setMirrorClear(false); setSeed(freshSeed(seed)); setOpen(null); setQueue([]); introFor.current = -1; setTime(0); setRunSparks(0) }
   const reset = () => { clear(); setEntered(false); setFinished(false) }
-  const finish = () => { complete('support'); clear(); setFinished(true) }
+  const finish = () => {
+    const pb = !best || time < best
+    setReport({ time, sparks: runSparks, pb }); if (pb) setBest(time)
+    complete('support'); clear(); setFinished(true)
+  }
   const unlock = () => { setOpen(null); sfx.unlock(); setConfetti(c => c + 1); setStage(s => s + 1) }
   // Diary entries open as the matching puzzles are solved (phone, mirror, board, laptop).
   const diaryPieces = new Set((['phone', 'mirror', 'board', 'laptop'] as PuzzleId[]).map((id, i) => solved.has(id) ? i + 1 : 0).filter(Boolean))
@@ -66,7 +87,7 @@ export default function SafetyRoom() {
 
   if (finished) return (
     <div>{header}
-      <div className="px-4 py-8"><CompletionScreen id="support" title="YOU ESCAPED THE UNSENT ROOM" unlocked="SUPPORTIVE ALLY" onReplay={reset} replayLabel="Play again (new codes)" ctaLabel="ACTIVATE MY DIGITAL SHIELD" /></div></div>)
+      <div className="px-4 py-8"><CompletionScreen id="support" title="YOU ESCAPED THE UNSENT ROOM" unlocked="SUPPORTIVE ALLY" extra={report && <EscapeReport {...report} best={best} total={ALL_SPARKS.length} journal={sparks.size} />} onReplay={reset} replayLabel="Play again (new codes)" ctaLabel="ACTIVATE MY DIGITAL SHIELD" /></div></div>)
 
   if (!entered) return (
     <div>{header}
@@ -99,8 +120,11 @@ export default function SafetyRoom() {
             <PipHint key={stage} room={room} />
           </div>
 
-          <div className="mt-4"><RoomWorld stage={stage} roomName={room.name} solved={solved} roomDone={roomDone} mirrorClear={mirrorClear} paused={open !== null} onUse={t => setOpen(t)}
-            objective={objective} objectiveText={OBJECTIVE[objective]} clues={room.puzzles.map(x => ({ symbol: '?', digit: solved.has(x) ? digitFor(seed, x) : null }))}
+          <div className="mt-4"><RoomWorld stage={stage} seed={seed} roomName={room.name} solved={solved} roomDone={roomDone} mirrorClear={mirrorClear} paused={open !== null} onUse={t => setOpen(t)}
+            objective={objective} roomTitle={`Room ${stage + 1} · ${room.name}`} reward={reward}
+            steps={[...room.puzzles.map(x => ({ text: OBJECTIVE[x], state: solved.has(x) ? 'done' as const : x === objective ? 'now' as const : 'next' as const })),
+              { text: stage < 3 ? 'Unlock the door' : OBJECTIVE.final, state: objective === 'door' || objective === 'final' ? 'now' as const : 'next' as const }]}
+            clues={room.puzzles.map(x => ({ name: CLUE_NAME[x], digit: solved.has(x) ? digitFor(seed, x) : null }))}
             dialogue={open === null ? queue[0] ?? null : null} onAdvance={advance} collected={sparks} onSpark={onSpark}
             sound={sound} onToggleSound={() => setSound(v => !v)} onJournal={() => setOpen('journal')} /></div>
           {/* Accessible shortcut: open anything in the room without walking */}
@@ -138,9 +162,29 @@ export default function SafetyRoom() {
           {open === 'door' && (roomDone ? <Keypad room={room} seed={seed} onUnlock={unlock} />
             : <div className="py-4 text-center"><Mascot mood="think" size={64} className="mx-auto" /><p className="mt-2 font-semibold">The door is locked with a {room.puzzles.length}-digit code.</p>
               <p className="mt-1 text-sm text-slate-300">Solve the {room.puzzles.map(x => PUZZLE_INFO[x].label.toLowerCase()).join(' and ')} puzzles to find the clue cards.</p></div>)}
-          {open !== 'door' && open !== 'diary' && open !== 'final' && open !== 'journal' && solved.has(open) && <div className="mt-4 rounded-2xl border-2 border-pink/40 bg-pink/10 p-3 text-center text-sm font-bold">{PUZZLE_INFO[open].symbol} Clue card collected! Check the bottom of the room.</div>}
+          {open !== 'door' && open !== 'diary' && open !== 'final' && open !== 'journal' && solved.has(open) && <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border-2 border-pink/40 bg-pink/10 p-3 text-sm font-bold">
+            <span>Clue card found: <span className="h-display text-2xl text-pink">{digitFor(seed, open)}</span><span className="block text-xs font-semibold text-slate-300">It's saved under CLUES at the top of the game.</span></span>
+            <button className="btn-pink !min-h-[40px] !py-2" onClick={() => setOpen(null)}>Keep exploring</button></div>}
           <div className="mt-5 flex justify-end"><button className="btn-ghost" onClick={() => setOpen(null)}>Back to the room</button></div>
         </div></div>, document.body)}
     </div>
   )
+}
+
+const mmss = (t: number) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
+/** End-of-run card: time, sparks, a playful rank and personal best. */
+function EscapeReport({ time, sparks, pb, best, total, journal }: { time: number; sparks: number; pb: boolean; best: number; total: number; journal: number }) {
+  const rank = sparks >= total ? 'Completionist' : sparks >= 8 ? 'Explorer' : time < 300 ? 'Speedrunner' : sparks >= 4 ? 'Curious Mind' : 'First Escape'
+  return <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-pink via-violet to-teal p-[3px]">
+    <div className="rounded-[1.4rem] bg-snow p-5 text-center">
+      <p className="text-xs font-extrabold uppercase tracking-widest text-pink">Escape report</p>
+      <p className="h-display mt-1 text-3xl">{rank}</p>
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        {[['Time', mmss(time)], ['Sparks', `${sparks}/${total}`], ['Best', best ? mmss(best) : mmss(time)]].map(([l, v]) =>
+          <div key={l} className="rounded-2xl bg-white/5 p-3"><p className="h-display text-2xl">{v}</p><p className="text-[11px] font-bold text-slate-400">{l}</p></div>)}
+      </div>
+      {pb && <p className="mt-3 inline-block animate-pop rounded-full bg-sun/30 px-3 py-1 text-xs font-extrabold text-amber-200">New personal best!</p>}
+      <p className="mt-3 text-sm text-slate-300">{journal < total ? `Journal: ${journal}/${total} tips found. Sparks show up in new spots every run.` : 'Your journal is complete. Legend.'}</p>
+    </div>
+  </div>
 }

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Hand, Check, Target as TargetIcon, Sparkles, Volume2, VolumeX } from 'lucide-react'
+import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Hand, Check, Sparkles, Volume2, VolumeX } from 'lucide-react'
 import Mascot from '../../components/Mascot'
 import type { PuzzleId } from './Rooms'
 import { Look, type Kind } from './Furniture'
 import type { PropName } from './Props'
-import { SPARKS, ALL_SPARKS, type Line, type Spark } from './story'
+import { sparksFor, ALL_SPARKS, type Line, type Spark } from './story'
 import { Portrait, NAME, COLOR } from './Portraits'
 import { sfx } from './sfx'
 
@@ -19,8 +19,8 @@ interface Item {
   solid?: boolean; wall?: boolean; under?: boolean
   at?: [number, number] // where Pip stands to use it (defaults to just in front)
 }
-const W = 160, H = 100, SPEED = 48, REACH = 15, ZOOM = 1.55
-const DOOR: Item = { id: 'door', label: 'Door', kind: 'sidedoor', x: 153, y: 62, w: 7, h: 26, solid: true, at: [145, 76] }
+const W = 160, H = 100, SPEED = 48, REACH = 15, ZOOM = 1.25
+const DOOR: Item = { id: 'door', label: 'Door', kind: 'sidedoor', x: 153, y: 48, w: 7, h: 30, solid: true, at: [145, 70] }
 /** Shorthands: a floor prop (casts a shadow), something sitting on furniture (always drawn on top), a wall decoration. */
 const floor = (prop: PropName, x: number, y: number, w: number, h: number, solid = true): Item => ({ kind: 'prop', prop, x, y, w, h, solid })
 const on = (prop: PropName, x: number, y: number, w: number, h: number): Item => ({ kind: 'gadget', prop, x, y, w, h })
@@ -54,7 +54,6 @@ const ROOM_MAPS: { floor: string; wall: string; spawn: [number, number]; items: 
       floor('slippers', 10, 55, 9, 7, false),
       floor('basket', 6, 64, 11, 10),
       floor('tallplant', 5, 80, 12, 16),
-      floor('succulent', 104, 84, 7, 9),
       DOOR,
     ] },
   { // 1 · Evidence desk (study)
@@ -134,11 +133,13 @@ const VERB: Record<Target, string> = {
 const spotOf = (i: Item): [number, number] => i.at ?? [i.x + i.w / 2, i.y + i.h + 6]
 const pct = (v: number, of: number) => `${(v / of) * 100}%`
 
-export interface Clue { symbol: string; digit: number | null }
+export interface Clue { name: string; digit: number | null }
+export interface Step { text: string; state: 'done' | 'now' | 'next' }
+export interface Reward { k: number; name: string; digit: number }
 
-export default function RoomWorld({ stage, roomName, solved, roomDone, mirrorClear, paused, onUse, objective, objectiveText, clues, dialogue, onAdvance, collected, onSpark, sound, onToggleSound, onJournal }: {
-  stage: number; roomName: string; solved: Set<PuzzleId>; roomDone: boolean; mirrorClear: boolean; paused: boolean; onUse: (t: Target) => void
-  objective: Target | null; objectiveText: string; clues: Clue[]
+export default function RoomWorld({ stage, seed, roomName, solved, roomDone, mirrorClear, paused, onUse, objective, steps, roomTitle, clues, reward, dialogue, onAdvance, collected, onSpark, sound, onToggleSound, onJournal }: {
+  stage: number; seed: number; roomName: string; solved: Set<PuzzleId>; roomDone: boolean; mirrorClear: boolean; paused: boolean; onUse: (t: Target) => void
+  objective: Target | null; steps: Step[]; roomTitle: string; clues: Clue[]; reward: Reward | null
   dialogue: Line | null; onAdvance: () => void
   collected: Set<string>; onSpark: (s: Spark) => void
   sound: boolean; onToggleSound: () => void; onJournal: () => void
@@ -151,17 +152,28 @@ export default function RoomWorld({ stage, roomName, solved, roomDone, mirrorCle
   const [nudge, setNudge] = useState<string | null>(null)
   const [tip, setTip] = useState<string | null>(null)
   const [shown, setShown] = useState(0) // typewriter: characters of the current line shown
+  const [walked, setWalked] = useState(false)
+  const [listOpen, setListOpen] = useState(true)
+  const stepKey = steps.map(x => x.state).join()
+  useEffect(() => { setListOpen(true); const t = setTimeout(() => setListOpen(false), 4500); return () => clearTimeout(t) }, [stepKey, stage])
+  const [rewardOn, setRewardOn] = useState<Reward | null>(null)
   const [puffs, setPuffs] = useState<{ k: number; x: number; y: number }[]>([])
   const keys = useRef(new Set<string>())
   const posRef = useRef(pos)
   const frame = useRef<HTMLDivElement>(null)
   const got = useRef(collected); got.current = collected
   const frozen = paused || !!dialogue
-  const sparks = SPARKS[stage].filter(sp => !collected.has(sp.id))
+  const roomSparks = sparksFor(stage, seed)
+  const sparks = roomSparks.filter(sp => !collected.has(sp.id))
 
   // new room: respawn, show its name, bring the game into view
   useEffect(() => { posRef.current = map.spawn; setPos(map.spawn); setBanner(true); if (frame.current) window.scrollTo({ top: frame.current.getBoundingClientRect().top + window.scrollY - 84, behavior: 'smooth' }); const t = setTimeout(() => setBanner(false), 1600); return () => clearTimeout(t) }, [stage, map.spawn])
   useEffect(() => { if (!nudge) return; const t = setTimeout(() => setNudge(null), 1600); return () => clearTimeout(t) }, [nudge])
+  // clue card reward: shown once the puzzle window closes, then it settles into the CLUES panel
+  const rewardSeen = useRef(0)
+  useEffect(() => { if (reward && !paused && rewardSeen.current !== reward.k) { rewardSeen.current = reward.k; setRewardOn(reward) } }, [reward, paused])
+  useEffect(() => { if (!rewardOn) return; const t = setTimeout(() => setRewardOn(null), 2300); return () => clearTimeout(t) }, [rewardOn])
+  useEffect(() => { setRewardOn(null) }, [stage])
   useEffect(() => { if (!tip) return; const t = setTimeout(() => setTip(null), 4200); return () => clearTimeout(t) }, [tip])
   // typewriter
   useEffect(() => { setShown(0) }, [dialogue])
@@ -214,8 +226,9 @@ export default function RoomWorld({ stage, roomName, solved, roomDone, mirrorCle
         if (!hits(x, ny)) y = ny
         posRef.current = [x, y]; setPos([x, y])
         if (dx) setFace(dx > 0 ? 1 : -1)
+        setWalked(true)
         stepT += dt; if (stepT > .28) { stepT = 0; sfx.step(); const k = t; setPuffs(p => [...p.slice(-5), { k, x: x - dx * 3, y: y - .5 }]) }
-        const sp = SPARKS[stage].find(s => !got.current.has(s.id) && !taken.has(s.id) && Math.hypot(s.x - x, s.y - y) < 7)
+        const sp = sparksFor(stage, seed).find(s => !got.current.has(s.id) && !taken.has(s.id) && Math.hypot(s.x - x, s.y - y) < 7)
         if (sp) { taken.add(sp.id); sfx.spark(); onSpark(sp); setTip(sp.tip) }
       }
       if (mv !== wasMoving) { wasMoving = mv; setMoving(mv) }
@@ -223,7 +236,7 @@ export default function RoomWorld({ stage, roomName, solved, roomDone, mirrorCle
     }
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)
-  }, [frozen, map, stage, onSpark])
+  }, [frozen, map, stage, onSpark, seed])
 
   const hold = (dir: string) => ({
     onPointerDown: (e: React.PointerEvent) => { e.preventDefault(); if (!frozen) keys.current.add(dir) },
@@ -237,6 +250,10 @@ export default function RoomWorld({ stage, roomName, solved, roomDone, mirrorCle
   const Z = banner ? 1 : ZOOM
   const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi)
   const cam = { z: Z, x: clamp(pos[0] / W * Z - .5, 0, Z - 1), y: clamp((pos[1] - 8) / H * Z - .5, 0, Z - 1) }
+  // Screen position (0–1) of a world point, so the HUD can step aside when it would cover Pip or the object in use.
+  const toScreen = (x: number, y: number) => ({ x: x / W * Z - cam.x, y: y / H * Z - cam.y })
+  const hot = [toScreen(pos[0], pos[1] - 12), ...(near ? [toScreen(near.x + near.w / 2, near.y + near.h / 2)] : []), ...(obj ? [toScreen(obj.x + obj.w / 2, obj.y + obj.h / 2)] : [])]
+  const coversLeft = hot.some(h => h.x < .4 && h.y < .3), coversRight = hot.some(h => h.x > .6 && h.y < .22)
   // Objective outside the view → an arrow on the screen edge pointing at it.
   const edge = (() => {
     if (!obj || Z === 1) return null
@@ -266,8 +283,11 @@ export default function RoomWorld({ stage, roomName, solved, roomDone, mirrorCle
           <div className="absolute inset-x-0 bottom-0 h-[10%] bg-[#FFFDF9] shadow-[0_2px_0_rgba(0,0,0,.08)]" />
         </div>
         <div aria-hidden className="absolute inset-x-0 top-[16%] h-[7%] bg-gradient-to-b from-[#3A2A5C]/20 to-transparent" />
-        <div aria-hidden className="absolute bottom-0 left-0 top-[16%] w-[2.5%] bg-gradient-to-r from-[#3A2A5C]/25 to-transparent" />
-        <div aria-hidden className="absolute bottom-0 right-0 top-[16%] w-[2.5%] bg-gradient-to-l from-[#3A2A5C]/25 to-transparent" />
+        {/* side walls seen at an angle: a strip of the same wallpaper, shaded, with a skirting board */}
+        {(['left', 'right'] as const).map(sd => <div key={sd} aria-hidden className="absolute bottom-0 top-[16%] w-[2.6%]" style={{ [sd]: 0, background: map.wall, clipPath: sd === 'left' ? 'polygon(0 0,100% 4%,100% 100%,0 100%)' : 'polygon(0 4%,100% 0,100% 100%,0 100%)' }}>
+          <div className="absolute inset-0" style={{ background: `linear-gradient(${sd === 'left' ? 90 : 270}deg,rgba(58,42,92,.32),rgba(58,42,92,.12))` }} />
+          <div className={`absolute inset-y-0 w-[22%] bg-[#FFFDF9]/90 ${sd === 'left' ? 'right-0' : 'left-0'}`} />
+        </div>)}
         {map.items.map((i, n) => {
           const isUse = !!i.id, ok = done(i), locked = i.id === 'door' && !roomDone
           const Tag = isUse ? 'button' : 'div'
@@ -300,7 +320,8 @@ export default function RoomWorld({ stage, roomName, solved, roomDone, mirrorCle
           const side = near.wall ? (near.x + near.w + 30 < W ? 'right' : 'left') : null
           const style = side === 'right' ? { left: `calc(${pct(near.x + near.w, W)} + 0.6%)`, top: pct(near.y + near.h / 2, H), transform: 'translateY(-50%)' }
             : side === 'left' ? { left: `calc(${pct(near.x, W)} - 0.6%)`, top: pct(near.y + near.h / 2, H), transform: 'translate(-100%, -50%)' }
-            : { left: pct(near.x + near.w / 2, W), top: pct(near.y, H), transform: 'translate(-50%, calc(-100% - 0.5cqw))' }
+            : near.x + near.w / 2 > W - 18 ? { left: pct(near.x + near.w - .5, W), top: pct(near.y, H), transform: 'translate(-100%, calc(-100% - 0.5cqw))' }
+            : { left: pct(Math.max(near.x + near.w / 2, 18), W), top: pct(near.y, H), transform: 'translate(-50%, calc(-100% - 0.5cqw))' }
           return <div key={near.id} className="pointer-events-none absolute z-[230]" style={style}>
             <div className="flex animate-pop flex-col items-center">
               <div className="flex items-center gap-[0.5cqw] whitespace-nowrap rounded-lg bg-snow py-[0.35cqw] pl-[0.35cqw] pr-[0.8cqw] text-[max(0.95cqw,8px)] font-bold text-ink shadow-[0_3px_10px_rgba(58,42,92,.35)] ring-[1.5px] ring-pink/60">
@@ -315,12 +336,22 @@ export default function RoomWorld({ stage, roomName, solved, roomDone, mirrorCle
 
         {/* HUD */}
         <div className="pointer-events-none absolute inset-x-[1.5%] top-[2%] z-[220] flex items-start justify-between gap-2">
-          {objectiveText && <div key={objectiveText} className="flex max-w-[55%] animate-pop items-center gap-[0.8cqw] rounded-2xl bg-ink/85 px-[1.4cqw] py-[0.8cqw] text-snow shadow-lg backdrop-blur">
-            <TargetIcon aria-hidden className="h-[2.2cqw] min-h-[14px] w-[2.2cqw] min-w-[14px] shrink-0 text-pink" />
-            <span className="leading-tight"><span className="block text-[max(1.1cqw,9px)] font-extrabold uppercase tracking-widest text-pink">Objective</span><span className="text-[max(1.6cqw,11px)] font-bold">{objectiveText}</span></span></div>}
-          <div className="ml-auto flex items-center gap-[0.8cqw]">
-            {clues.length > 0 && <div className="flex items-center gap-[0.5cqw] rounded-full bg-ink/85 px-[1cqw] py-[0.5cqw] text-snow shadow-lg" aria-label="Clue cards">
-              {clues.map((c, k) => <span key={k} className={`grid h-[3.4cqw] min-h-[22px] w-[3.4cqw] min-w-[22px] place-items-center rounded-lg text-[max(1.7cqw,11px)] font-extrabold ${c.digit ? 'animate-pop bg-pink text-snow' : 'bg-snow/15 text-snow/60'}`}>{c.digit ?? c.symbol}</span>)}</div>}
+          <div onMouseEnter={() => setListOpen(true)} onMouseLeave={() => setListOpen(false)}
+            className={`pointer-events-auto min-w-[150px] max-w-[34%] rounded-2xl bg-ink/85 px-[1.2cqw] py-[0.8cqw] text-snow shadow-lg backdrop-blur transition-opacity duration-300 ${coversLeft && !listOpen ? 'pointer-events-none opacity-25' : 'opacity-100'}`}>
+            <div className="flex items-center justify-between gap-[1cqw]">
+              <p className="truncate text-[max(1cqw,9px)] font-extrabold uppercase tracking-widest text-pink">{roomTitle}</p>
+              <span className="flex shrink-0 gap-[0.3cqw]">{steps.map((st, k) => <span key={k} className={`h-[0.8cqw] min-h-[6px] w-[0.8cqw] min-w-[6px] rounded-full ${st.state === 'done' ? 'bg-emerald-400' : st.state === 'now' ? 'bg-pink' : 'bg-snow/25'}`} />)}</span>
+            </div>
+            {listOpen
+              ? <ol className="mt-[0.6cqw] space-y-[0.5cqw]">{steps.map((st, k) => <li key={k} className={`flex items-center gap-[0.8cqw] text-[max(1.35cqw,11px)] leading-tight ${st.state === 'now' ? 'font-extrabold text-snow' : st.state === 'done' ? 'text-snow/55 line-through' : 'text-snow/55'}`}>
+                <span className={`grid h-[1.8cqw] min-h-[13px] w-[1.8cqw] min-w-[13px] shrink-0 place-items-center rounded-full ${st.state === 'done' ? 'bg-emerald-400' : st.state === 'now' ? 'bg-pink ring-[3px] ring-pink/30' : 'border-2 border-snow/30'}`}>{st.state === 'done' && <Check aria-hidden className="h-3/4 w-3/4 text-snow" strokeWidth={3.5} />}</span>{st.text}</li>)}</ol>
+              : <p className="mt-[0.3cqw] flex items-center gap-[0.7cqw] text-[max(1.35cqw,11px)] font-extrabold"><span className="h-[1.2cqw] min-h-[9px] w-[1.2cqw] min-w-[9px] shrink-0 rounded-full bg-pink ring-[3px] ring-pink/30" />{steps.find(x => x.state === 'now')?.text}</p>}
+          </div>
+          <div className={`ml-auto flex items-center gap-[0.8cqw] transition-opacity duration-300 ${coversRight ? 'opacity-25' : 'opacity-100'}`}>
+            {clues.length > 0 && <div className="rounded-2xl bg-ink/85 px-[1cqw] py-[0.6cqw] text-snow shadow-lg" aria-label="Clue cards">
+              <p className="text-center text-[max(0.95cqw,8px)] font-extrabold uppercase tracking-widest text-pink">Clues</p>
+              <div className="mt-[0.3cqw] flex gap-[0.5cqw]">{clues.map((c, k) => <div key={k} className={`flex w-[5.2cqw] min-w-[38px] flex-col items-center rounded-lg py-[0.3cqw] ${c.digit ? `bg-pink ${rewardOn?.name === c.name ? 'animate-pop ring-4 ring-sun' : ''}` : 'border border-dashed border-snow/30'}`}>
+                <span className="text-[max(1.9cqw,13px)] font-extrabold leading-none">{c.digit ?? '?'}</span><span className="text-[max(0.85cqw,7px)] font-bold opacity-80">{c.name}</span></div>)}</div></div>}
             <button onClick={onJournal} className={btn} aria-label={`Journal: ${collected.size} of ${ALL_SPARKS.length} sparks`}><span className="flex items-center gap-1"><Sparkles aria-hidden className="h-[1.9cqw] min-h-[13px] w-[1.9cqw] min-w-[13px] text-sun" />{collected.size}/{ALL_SPARKS.length}</span></button>
             <button onClick={onToggleSound} className={btn} aria-label={sound ? 'Mute sound' : 'Turn sound on'}>{sound ? <Volume2 aria-hidden className="h-[1.9cqw] min-h-[13px] w-[1.9cqw] min-w-[13px]" /> : <VolumeX aria-hidden className="h-[1.9cqw] min-h-[13px] w-[1.9cqw] min-w-[13px]" />}</button>
           </div>
@@ -328,6 +359,12 @@ export default function RoomWorld({ stage, roomName, solved, roomDone, mirrorCle
 
         {edge && !dialogue && !banner && <div aria-hidden className="pointer-events-none absolute z-[215] -translate-x-1/2 -translate-y-1/2" style={{ left: `${edge.x * 100}%`, top: `${edge.y * 100}%`, width: '4%' }}>
           <svg viewBox="0 0 24 24" className="w-full animate-pulse drop-shadow-[0_2px_4px_rgba(0,0,0,.35)]" style={{ transform: `rotate(${edge.a}rad)` }}><circle cx="12" cy="12" r="11" fill="#F06BB0" stroke="#fff" strokeWidth="2" /><path d="M9 7l6 5-6 5" stroke="#fff" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg></div>}
+        {rewardOn && <div className="absolute inset-0 z-[270] grid cursor-pointer place-items-center bg-ink/25" onClick={() => setRewardOn(null)} role="status">
+          <div className="animate-pop rounded-3xl border-4 border-pink bg-snow px-[4cqw] py-[2cqw] text-center shadow-2xl">
+            <p className="text-[max(1.2cqw,10px)] font-extrabold uppercase tracking-widest text-pink">Clue card found!</p>
+            <p className="h-display text-[max(8cqw,48px)] leading-none">{rewardOn.digit}</p>
+            <p className="mt-[0.6cqw] text-[max(1.4cqw,11px)] font-bold text-slate-300">{rewardOn.name} clue · saved under CLUES ↗</p></div></div>}
+        {stage === 0 && !walked && !dialogue && !banner && !paused && <div className="pointer-events-none absolute inset-x-0 bottom-[5%] z-[225] flex justify-center"><p className="animate-pop rounded-full bg-ink/85 px-[2cqw] py-[0.8cqw] text-[max(1.5cqw,12px)] font-bold text-snow shadow-xl">Walk with <kbd className="rounded bg-snow/20 px-1">W A S D</kbd> or arrows · follow the pink arrow</p></div>}
         {tip && !dialogue && <div role="status" className="absolute inset-x-[12%] top-[16%] z-[240] flex animate-pop items-center gap-[1cqw] rounded-2xl border-2 border-sun/70 bg-snow px-[1.6cqw] py-[1cqw] shadow-xl">
           <Sparkles aria-hidden className="h-[2.6cqw] min-h-[16px] w-[2.6cqw] min-w-[16px] shrink-0 text-sun" />
           <span className="text-[max(1.6cqw,11px)] leading-snug"><b className="text-amber-200">Spark found! </b>{tip}</span></div>}

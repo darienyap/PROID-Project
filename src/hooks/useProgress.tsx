@@ -11,7 +11,7 @@ export interface Progress {
   optional: { daily: number; scanner: number; redesign: number; cases: string[] }
   best: { shieldion: number }
   /** Unsent Room: current room (0–3), solved puzzle ids, mirror cleared, and the seed for this run's door codes. */
-  room: { stage: number; solved: string[]; mirror: boolean; seed: number; sparks: string[] }
+  room: { stage: number; solved: string[]; mirror: boolean; seed: number; sparks: string[]; time?: number; runSparks?: number; best?: number }
   /** "Would you spot it?" best score out of 4 (used by a side quest). */
   spotit: { best: number; plays: number }
   /** Daily "What would you do?": `pick` is today's first choice (survives reload), `days` = days practised, `good` = days the first pick was a good one. No streaks. */

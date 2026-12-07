@@ -13,7 +13,8 @@ body{@apply bg-base text-slate-100 font-sans antialiased; background-image:radia
  .btn-coral{@apply btn bg-coral text-snow hover:brightness-110}
  .btn-pink{@apply btn bg-pink text-snow hover:brightness-110}
  .eyebrow{@apply text-xs font-bold uppercase tracking-[.18em]}
- .h-display{@apply font-display font-bold tracking-tight}
+ /* Fredoka's capitals collide (e.g. the I and V in SUPPORTIVE) with tight tracking, so keep a little space */
+ .h-display{@apply font-display font-bold tracking-[0.015em]; font-kerning:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .scrollbar-thin::-webkit-scrollbar{width:6px}.scrollbar-thin::-webkit-scrollbar-thumb{background:rgba(124,92,207,.3);border-radius:9px}
