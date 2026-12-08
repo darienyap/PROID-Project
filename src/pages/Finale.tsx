@@ -14,7 +14,7 @@ import Rich from '../components/Rich'
  */
 interface Opt { t: string; ok: boolean; why: string }
 const SCENES: Record<ActionId, { scene: string; from: string; msg: string; ask: string; opts: Opt[] }> = {
-  boundaries: { scene: 'Mei, your friend from CCA, shows you her phone.', from: 'unknown_acc_88', msg: 'ur cute. send a pic? don\'t tell ur friends ok 😉', ask: 'What should Mei do?', opts: [
+  boundaries: { scene: 'A few weeks later, Mei shows you her phone.', from: 'unknown_acc_88', msg: 'ur cute. send a pic? don\'t tell ur friends ok 😉', ask: 'What should Mei do?', opts: [
     { t: 'Reply "no thanks" and keep chatting', ok: false, why: 'Secrecy plus a pic request is a **red flag**. Chatting on gives them more chances.' },
     { t: 'Block, report the account, and hide message requests', ok: true, why: '**Use the app\'s own tools.** Block, report, then tighten who can message her.' },
     { t: 'Ignore it but leave requests open', ok: false, why: 'Better than replying, but **open requests let the next stranger in**.' },
@@ -62,7 +62,7 @@ export default function Finale() {
     <div className="mx-auto max-w-3xl px-4 py-10">
       <p className="eyebrow text-pink">Finale · Ari's story is done. Now it's your turn.</p>
       <h1 className="h-display mt-1 text-4xl sm:text-5xl">Mei's turn</h1>
-      <p className="mt-2 text-slate-300">A new friend, a new situation. Use everything you learned, one skill at a time.</p>
+      <p className="mt-2 text-slate-300">Remember Mei, who warned Ari about the photo? Now it’s happening to her. Use everything you learned, one skill at a time.</p>
       {/* four skills */}
       <div className="mt-5 grid grid-cols-4 gap-2">{ORDER.map((x, i) => { const ax = actionById(x)
         return <div key={x} className={`rounded-2xl border-2 p-2 text-center transition ${i < step ? 'border-emerald-400/50 bg-emerald-500/10' : i === step && !done ? 'bg-snow shadow-md' : 'border-white/10 opacity-60'}`} style={i === step && !done ? { borderColor: ax.hex } : undefined}>

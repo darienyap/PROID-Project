@@ -12,7 +12,7 @@ export interface RoomDef { id: number; name: string; emoji: string; goal: string
 export const ROOMS: RoomDef[] = [
   { id: 0, name: 'The Bedroom', emoji: '🛏️', goal: 'Ari can\'t bring themself to send a message. Help Ari get past the first wall: the fear and the self-blame.', puzzles: ['phone', 'mirror'],
     hints: ['Tap the glowing phone and the mirror. Each one hides a clue card with a number.', 'The door keypad shows two symbols. Type the number from each matching clue card, in that order.'] },
-  { id: 1, name: 'The Evidence Desk', emoji: '🗂️', goal: 'Before reporting, Ari needs "receipts", the safe way. Sort out what to keep and what to leave alone.', puzzles: ['evidence', 'drawer'],
+  { id: 1, name: 'The Evidence Desk', emoji: '🗂️', goal: 'The post is down, but Ari keeps checking if i’ back. Get ready, the safe way, in case it ever is.', puzzles: ['evidence', 'drawer'],
     hints: ['Open the laptop to sort the evidence, and check the drawer for notes.', 'Save things that show who, where and when. Don\'t spread the image itself, even "to warn people".'] },
   { id: 2, name: 'The Hallway of Help', emoji: '🧭', goal: 'Ari has more people to turn to than it feels like. Map who can help, then try reaching out to Jamie.', puzzles: ['board', 'laptop'],
     hints: ['Start with the noticeboard, then message Jamie on the tablet.', 'There\'s more than one good person for each need. Pick anyone who could genuinely help.'] },
@@ -134,7 +134,7 @@ export function EvidencePuzzle({ onSolve, solved }: { onSolve: () => void; solve
   const done = order.every(r => pick[r.id] === r.keep)
   const choose = (id: string, keep: boolean) => setPick(p => { const n = { ...p, [id]: keep }; if (order.every(r => n[r.id] === r.keep) && !solved) setTimeout(onSolve, 400); return n })
   return <div>
-    <p className="text-sm text-slate-200">Jamie sends Ari a link: the fake image is on a forum. Ari wants to report it. For each action, decide: <b>keep as a receipt</b> or <b>don't do it</b>.</p>
+    <p className="text-sm text-slate-200">The post is down, but Jamie says: "keep receipts in case it pops up again." For each action, decide: <b>keep as a receipt</b> or <b>don't do it</b>.</p>
     <ul className="mt-3 space-y-2">{order.map(r => { const v = pick[r.id], right = v === r.keep
       return <li key={r.id} className={`rounded-2xl border-2 p-3 transition ${v === undefined ? 'border-white/10 bg-snow' : right ? 'border-emerald-400/50 bg-emerald-500/10' : 'border-amber-400/50 bg-amber-400/10'}`}>
         <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold">{r.t}</p>
@@ -151,20 +151,20 @@ export function EvidencePuzzle({ onSolve, solved }: { onSolve: () => void; solve
 /* ───────────── Final room: plan the next steps ───────────── */
 
 const PLAN = [
-  { q: 'First, who should Ari tell?', opts: [
+  { q: 'First, who should Ari tell how they really feel?', opts: [
     { t: 'Jamie, the friend who replied kindly', ok: true, why: 'Starting with **someone safe** makes the next steps less lonely.' },
     { t: 'Nobody. Handle it alone so no one judges', ok: false, why: 'Very common, but staying silent is how this kind of harm **isolates** people. One safe person helps.' },
-    { t: 'A school counsellor or trusted adult', ok: true, why: 'They can help with **reporting and support**, and it\'s confidential.' },
+    { t: 'A school counsellor or trusted adult', ok: true, why: 'They can help with **feelings and next steps**, and i’ confidential.' },
   ] },
-  { q: 'Next, what does Ari do with the post?', opts: [
-    { t: 'Save the link, account and dates, then report it on the platform', ok: true, why: '**Receipts first, then report.** That gives the report the best chance.' },
-    { t: 'Message the poster and demand they take it down', ok: false, why: 'It can **escalate** and gives the poster more control. Let the platform act.' },
-    { t: 'Share it in a group chat to find out who made it', ok: false, why: 'This **spreads the harm** further, even if the aim is to help.' },
+  { q: 'Jamie asks: "what would help most right now?"', opts: [
+    { t: '"Can you come with me when I talk to the counsellor?"', ok: true, why: 'Asking for **one specific thing** makes it easy for people to help.' },
+    { t: '"Nothing, ’ fine"', ok: false, why: 'I’ okay not to be fine. **Saying what you need** lets people show up for you.' },
+    { t: '"Promise yo’l never tell anyone, ever"', ok: false, why: 'Privacy matters, but an **impossible promise** can leave Jamie stuck if you need more help later.' },
   ] },
-  { q: 'It\'s still up after the platform report. Now what?', opts: [
-    { t: 'Report intimate image abuse to the Online Safety Commission', ok: true, why: 'The **OSC** can act on intimate image abuse, including AI-generated images.' },
-    { t: 'Get support from SHECARES or AWARE SACC', ok: true, why: 'Support services help with **next steps and feelings**. You don\'t have to choose just one route.' },
-    { t: 'Give up. Nothing will change', ok: false, why: 'It can feel that way, but there are **more routes** after a platform report, and support is available.' },
+  { q: 'What if it ever gets posted again?', opts: [
+    { t: 'Use the receipts, report it again (the Online Safety Commission if needed), and tell Jamie', ok: true, why: '**Ari has a plan now**: the proof, the routes and the people.' },
+    { t: 'Delete every account and disappear', ok: false, why: '**I’ not Ar’ fault.** Ari should’ have to vanish because of what someone else did.' },
+    { t: 'Deal with it alone this time', ok: false, why: 'Ari already knows who has their back. **Nobody has to face it alone.**' },
   ] },
 ]
 

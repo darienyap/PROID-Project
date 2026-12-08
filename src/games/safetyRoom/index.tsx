@@ -94,7 +94,7 @@ export default function SafetyRoom() {
       <div className="mx-auto mt-6 max-w-3xl px-4"><div className="relative overflow-hidden rounded-3xl border border-pink/40 bg-gradient-to-br from-pink/20 via-snow to-violet/10 p-6 sm:p-10">
         <Moon aria-hidden className="absolute right-6 top-6 animate-float text-pink/40" size={64} />
         <p className="eyebrow text-pink">A digital escape room</p><h2 className="h-display mt-2 text-3xl sm:text-4xl">Ari is afraid to tell anyone.</h2>
-        <p className="mt-3 max-w-xl text-slate-200">Ari, 19, found out an AI-generated intimate image of them is going around online. It's fictional and nothing is graphic. Escape <b>four rooms</b>: solve puzzles, collect clue cards, crack each door's code.</p>
+        <p className="mt-3 max-w-xl text-slate-200">Ari's fake image has been taken down, but Ari feels ashamed and has stopped talking to everyone. It's fictional and nothing is graphic. Escape <b>four rooms</b>: solve puzzles, collect clue cards, crack each door's code.</p>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{ROOMS.map((r, i) => <div key={r.id} className="rounded-2xl bg-snow/80 p-3 text-center shadow-sm"><p className="text-2xl">{r.emoji}</p><p className="text-xs font-bold">{i + 1}. {r.name}</p></div>)}</div>
         <ul className="mt-4 space-y-1 text-sm text-slate-300"><li>• No timers. No penalties. Pip has hints if you get stuck.</li><li>• Every puzzle can be skipped. Nobody has to solve anything to deserve help.</li><li>• New door codes every time you play.</li></ul>
         {(hasSaved || p.done.support) && <p className="mt-4 rounded-xl border border-teal/40 bg-teal/10 p-3 text-sm text-teal">

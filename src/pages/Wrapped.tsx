@@ -106,7 +106,7 @@ export default function Wrapped() {
   ]
   const BG = ['from-pink via-violet to-teal', 'from-violet to-pink', 'from-coral via-pink to-violet', 'from-teal to-violet', 'from-coral to-pink', 'from-violet via-pink to-sun']
   return (
-    <div className="mx-auto max-w-md px-4 py-6">
+    <div className="mx-auto px-4 py-6" style={{ width: 'min(100%, 28rem, calc((100dvh - 120px) * 9 / 16 + 2rem))' }}>
       <div className={`relative aspect-[9/16] w-full overflow-hidden rounded-[2rem] bg-gradient-to-br ${BG[i]} p-6 shadow-2xl transition-colors`}>
         <div className="absolute inset-x-4 top-3 flex gap-1" aria-hidden>{Array.from({ length: SLIDES }, (_, n) => <span key={n} className="h-1 flex-1 overflow-hidden rounded-full bg-snow/30"><span className={`block h-full bg-snow transition-all duration-500 ${n <= i ? 'w-full' : 'w-0'}`} /></span>)}</div>
         <Link to="/dashboard" aria-label="Close Wrapped" className="absolute right-4 top-6 z-10 grid h-8 w-8 place-items-center rounded-full bg-snow/20 text-snow"><X aria-hidden size={16} /></Link>

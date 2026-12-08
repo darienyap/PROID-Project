@@ -128,7 +128,7 @@ const ROOM_MAPS: { floor: string; wall: string; spawn: [number, number]; items: 
 ]
 const VERB: Record<Target, string> = {
   phone: 'Check the phone', mirror: 'Look in the mirror', diary: 'Read the diary', evidence: 'Open the laptop', drawer: 'Open the drawer',
-  board: 'Read the noticeboard', laptop: 'Pick up the tablet', door: 'Try the door', final: 'Open the front door',
+  board: 'Read the noticeboard', laptop: 'Reply as Jamie', door: 'Try the door', final: 'Open the front door',
 }
 const spotOf = (i: Item): [number, number] => i.at ?? [i.x + i.w / 2, i.y + i.h + 6]
 const pct = (v: number, of: number) => `${(v / of) * 100}%`

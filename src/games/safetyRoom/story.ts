@@ -10,14 +10,14 @@ export interface Line { who: Who; text: string }
 export const ROOM_INTRO: Line[][] = [
   [
     { who: 'narrator', text: 'Ari\'s bedroom. 2:14 AM. The phone won\'t stop buzzing.' },
-    { who: 'ari', text: 'Someone made a fake picture of me. It\'s going around. I can\'t tell anyone… can I?' },
+    { who: 'ari', text: 'The fake picture is gone, but I still feel sick about it. I can’t tell anyone how I feel… can I?' },
     { who: 'pip', text: 'Hey Ari. I\'m here. We\'ll take this one small step at a time. Let\'s start with your phone.' },
     { who: 'pip', text: 'Oh, and see those glowing sparks on the floor? Each one hides a real safety tip. Walk over them to save them in your journal, top right!' },
   ],
   [
-    { who: 'narrator', text: 'The study. Jamie just sent a link: the fake is on a forum.' },
-    { who: 'ari', text: 'I want it gone NOW. Should I screenshot everything? Forward it so people know it\'s fake?' },
-    { who: 'pip', text: 'Let\'s collect the receipts the safe way first. Check the laptop.' },
+    { who: 'narrator', text: 'The study. The post is down, but Ari keeps checking if it’s back.' },
+    { who: 'ari', text: 'What if it comes back? Should I have kept proof? Should I warn everyone?' },
+    { who: 'pip', text: 'Let’s get ready, the safe way, just in case. Check the laptop.' },
   ],
   [
     { who: 'narrator', text: 'The hallway. Every door leads to someone who could help.' },
@@ -85,6 +85,6 @@ export function sparksFor(stage: number, seed: number): Spark[] {
 /** What the objective tracker says for each step. */
 export const OBJECTIVE: Record<PuzzleId | 'door' | 'final', string> = {
   phone: 'Text Jamie on the phone', mirror: 'Look in the mirror', evidence: 'Sort the receipts on the laptop', drawer: 'Bust the myths in the drawer',
-  board: 'Read the noticeboard', laptop: 'Message Jamie on the tablet', door: 'Unlock the door with your clue cards', final: 'Open the front door',
+  board: 'Read the noticeboard', laptop: 'Reply to Ari as Jamie', door: 'Unlock the door with your clue cards', final: 'Open the front door',
 }
 

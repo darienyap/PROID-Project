@@ -120,8 +120,8 @@ const SQUAD_ROUNDS: { need: string; options: Contact[] }[] = [
     { name: 'Class group chat', role: '40 people', color: '#8C8AA3', v: 'bad', line: 'Big chats spread things fast. Keep it to someone you trust.' },
     { name: 'Mr Tan', role: 'Teacher', color: '#5B9BF0', v: 'soft', line: 'Kind, but teachers may need to act on it. Maybe not for just venting.' },
   ] },
-  { need: 'How do I get this taken down?', options: [
-    { name: 'Wait it out', role: 'Do nothing', color: '#8C8AA3', v: 'bad', line: 'Fakes can keep spreading. There are faster routes.' },
+  { need: 'What if someone posts it again?', options: [
+    { name: 'Hope it does’ happen', role: 'No plan', color: '#8C8AA3', v: 'bad', line: 'Hoping is’ a plan. It helps to know who to go to.' },
     { name: 'Online Safety Commission', role: 'Government', color: '#8B5CF6', v: 'good', line: 'They can act on intimate image abuse, AI fakes included.' },
     { name: 'Ms Lim', role: 'School counsellor', color: '#F06BB0', v: 'good', line: 'Counsellors can walk you through every reporting option.' },
   ] },
